@@ -621,6 +621,11 @@ body.ny .micwrap::before{display:none}
 .dhist button.dh:active{background:rgba(255,255,255,.06)}
 .dhist .dh svg{width:16px;height:16px;flex:0 0 auto;color:var(--gold);opacity:.8}
 @media (max-width:360px){.debt .dhist{margin-left:0}}
+.ev .evedit{flex:0 0 auto;width:40px;height:40px;margin-left:6px;border-radius:12px;border:1px solid rgba(232,178,74,.35);background:rgba(232,178,74,.08);color:var(--gold);display:grid;place-items:center;padding:0}
+.ev .evedit svg{width:18px;height:18px}
+.ev{flex-wrap:wrap}
+.ev .evb{flex-basis:100%;display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.ev .evb button{margin-left:0;width:36px;height:36px}
 
 /* ---------- 14 февраля ---------- */
 body.val{--rose:rgba(255,120,160,.22);padding-top:calc(var(--st) + 22px)}
@@ -1285,7 +1290,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '58';
+const APP_V = '60';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -1816,6 +1821,7 @@ function prbEq(p){
   return `<span class="a2">≈ ${fmt(n / R[cur] * R.PRB)} р. ПМР</span>`;
 }
 function historyHtml(){
+  logDelSrc = [];
   const m = histMonth || curMonth();
   const log = monthLog(m);
   const st = ((state && state.stats) || []).find(s => s.m === m);
@@ -1892,7 +1898,11 @@ function histListHtml(){
       let evIc = 'info', evT = esc(e.a);
       for (const [re, n, l] of EV) if (re.test(e.a)) { evIc = n; evT = l; break; }
       const evId = /^❌/.test(String(e.a || '')) ? Number(String(e.id || '').replace('#', '')) || 0 : 0;   // отменённую запись можно удалить совсем
-      h += `<div class="ev">${ic(evIc)}<span class="tx"><b style="color:var(--text);font-weight:600">${esc(e.who)}</b> · ${evT}${e.id ? ' ' + esc(e.id) : ''}${e.d ? '<br><span style="color:var(--text-3)">' + esc(String(e.d).replace(/^\S+\s(?=[−+$€\d])/, '')) + '</span>' : ''}</span><time>${time}</time>${evId ? `<button class="evdel" data-del="${evId}" aria-label="Удалить запись ${esc(e.id)} навсегда" title="Удалить навсегда">${ic('trash-2')}</button>` : ''}</div>`;
+      const edId = !evId && /^✏/.test(String(e.a || '')) ? Number(String(e.id || '').replace('#', '')) || 0 : 0;   // «исправил(а) #218» — можно сразу открыть и поправить запись
+      // правку можно отменить (запись вернётся к «было»), заметки бота (дубль, вопрос и т.п.) — убрать
+      const ldK = !evId && !/^✅/.test(String(e.a || '')) && !e.secret ? (logDelSrc.push({ a: e.a, id: e.id || '', d: e.d || '', edit: !!edId }) - 1) : -1;
+      h += `<div class="ev">${ic(evIc)}<span class="tx"><b style="color:var(--text);font-weight:600">${esc(e.who)}</b> · ${evT}${e.id ? ' ' + esc(e.id) : ''}${e.d ? '<br><span style="color:var(--text-3)">' + esc(String(e.d).replace(/^\S+\s(?=[−+$€\d])/, '')) + '</span>' : ''}</span><time>${time}</time>${evId || edId || ldK >= 0 ? '<span class="evb">' : ''}${evId ? `<button class="evdel" data-del="${evId}" aria-label="Удалить запись ${esc(e.id)} навсегда" title="Удалить навсегда">${ic('trash-2')}</button>`
+        : edId ? `<button class="evedit" data-edit="${edId}" aria-label="Изменить запись ${esc(e.id)}" title="Изменить">${ic('pen-line')}</button>` : ''}${ldK >= 0 ? `<button class="evdel" data-logdel="${ldK}" aria-label="${edId ? 'Отменить эту правку' : 'Убрать строку'}" title="${edId ? 'Отменить правку' : 'Убрать'}">${ic(edId ? 'undo-2' : 'trash-2')}</button>` : ''}${evId || edId || ldK >= 0 ? '</span>' : ''}</div>`;
     });
     h += '</div>';
   });
@@ -1950,6 +1960,7 @@ function bindHistList(root){
   root.querySelectorAll('[data-undo]').forEach(b => b.onclick = e => { e.stopPropagation(); askUndo(Number(b.dataset.undo), String(b.dataset.line || '').replace(/^\S+\s(?=[−+$€\d])/, '')); });
   root.querySelectorAll('[data-edit]').forEach(b => b.onclick = e => { e.stopPropagation(); openEdit(Number(b.dataset.edit)); });
   root.querySelectorAll('[data-del]').forEach(b => b.onclick = e => { e.stopPropagation(); delOp(Number(b.dataset.del)); });
+  root.querySelectorAll('[data-logdel]').forEach(b => b.onclick = e => { e.stopPropagation(); delLogRow(Number(b.dataset.logdel)); });
   bindReveal(root);
 }
 
@@ -2463,6 +2474,19 @@ const ED_CUR = { PRB: 'р. ПМР', USD: '$', EUR: '€', RUB: '₽', MDL: 'ле
 const isDebtT = t => /^(долг_|возврат_)/.test(t), isOpT = t => t === 'расход' || t === 'доход', isFxT = t => t === 'обмен' || t === 'перевод';
 const ED_KEYS = ['type', 'amount', 'cur', 'wallet', 'cat', 'desc', 'cp', 'who', 'date', 'amount2', 'cur2', 'wallet2'];
 // Удалить запись полностью: пропадёт из Истории, журнала, бота и таблицы; остатки пересчитаются
+let logDelSrc = [];
+// убрать строку истории: правка отменяется (запись возвращается к «было»), заметка бота просто исчезает
+async function delLogRow(k){
+  const x = logDelSrc[k]; if (!x) return;
+  if (!confirm(x.edit ? 'Отменить эту правку?\n\nЗапись вернётся к тому, что было до неё («было: …»), остатки пересчитаются.' : 'Убрать эту строку из истории?')) return;
+  try {
+    const j = await api({ action: 'logDel', a: x.a, id: x.id, d: x.d }, 40000);
+    if (j.state) setState(j.state);
+    if (!j.ok) return toast(j.error || 'Не получилось');
+    toast(j.reverted ? 'Правка отменена' : 'Строка убрана');
+    Object.keys(logByMonth).forEach(m => delete logByMonth[m]); loadMonthLog(histMonth || curMonth()); renderPanel();
+  } catch(err){ toast('Нет связи — попробуйте ещё раз'); }
+}
 async function delOp(id){
   if (!confirm('Удалить запись #' + id + ' навсегда?\n\nОна пропадёт из Истории, бота и таблицы, остатки пересчитаются. Вернуть будет нельзя.')) return false;
   try {
@@ -2852,6 +2876,7 @@ function demoApi(b){
       r({ ok: true, items: [{ id, line: l }], state: st });
     } else if (b.action === 'confirm') { st.pending = []; if (b.keep) st.recent.unshift({ id: 777, line: '🔴 −3 500 р. ПМР · Квартира и коммуналка · квартира', who: cfg.who, rec: cfg.who, date: 'сейчас' }); r({ ok: true, items: [], state: st }); }
     else if (b.action === 'drop') { st.inbox = st.inbox.filter(x => x.cid !== b.cid); r({ ok: true, state: st }); }
+    else if (b.action === 'logDel') { const i = st.log.findIndex(x => x.a === b.a && (x.id || '') === b.id && (x.d || '') === b.d); if (i >= 0) st.log.splice(i, 1); r({ ok: i >= 0, reverted: /^✏/.test(b.a), state: st }); }
     else if (b.action === 'delete') { st.log = st.log.filter(x => x.id !== '#' + b.id); r({ ok: true, state: st }); }
     else if (b.action === 'getop') {
       const le = st.log.find(x => /^✅/.test(x.a) && x.id === '#' + b.id); if (!le) return r({ ok: false, error: 'Запись не найдена' });
