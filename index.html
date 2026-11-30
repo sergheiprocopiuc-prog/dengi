@@ -643,6 +643,11 @@ body.ny .micwrap::before{display:none}
 .cth img{width:100%;height:100%;object-fit:cover;display:block}
 .cth button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(0,0,0,.65);color:#fff}
 .cth button svg{width:14px;height:14px}
+/* дата в Истории закрепляется по центру сверху, пока листаешь её записи */
+.dgrp{position:relative}
+.day{position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:6;width:max-content;max-width:calc(100% - 24px);margin:18px auto 8px;justify-content:center;gap:6px;
+  padding:7px 14px;border-radius:999px;background:rgba(12,24,19,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line-2);box-shadow:0 6px 18px -8px rgba(0,0,0,.7);color:var(--text)}
+.day span:not(:empty)::before{content:'· '}
 
 /* ---------- 14 февраля ---------- */
 body.val{--rose:rgba(255,120,160,.22);padding-top:calc(var(--st) + 22px)}
@@ -958,7 +963,7 @@ function nySnowPiles(){
     if (!vis) { seg = mic = null; acts = []; return; }
     const s = $('seg').getBoundingClientRect(), m = $('mic').getBoundingClientRect();
     seg = s; mic = { cx: m.left + m.width / 2, cy: m.top + m.height / 2, r: m.width / 2 };
-    acts = [...document.querySelectorAll('.actions .act')].map((el, i) => { const b = el.getBoundingClientRect(); const top = b.top - 3, x0 = b.left + 10, x1 = b.right - 10;
+    acts = [...document.querySelectorAll('.actions .act')].filter(el => el.offsetWidth > 40).map((el, i) => { const b = el.getBoundingClientRect(); const top = b.top - 3, x0 = b.left + 10, x1 = b.right - 10;
       const w = Math.round((x1 - x0) / COL); if (!piles.has(i) || piles.get(i).w !== w) piles.set(i, { w, h: new Array(w).fill(0).map((_, k) => 5 + 4 * Math.sin(k / (w - 1) * Math.PI) + Math.sin(k * .9) * .8) });
       return { i, top, x0, x1 }; });
   };
@@ -1312,7 +1317,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '61';
+const APP_V = '62';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -1891,7 +1896,7 @@ function histListHtml(){
   if (!days.length) return `<div class="empty">${ic('search')}Ничего не найдено${q ? '<br><span style="font-size:14px;color:var(--text-3)">Попробуйте другое слово или сумму</span>' : ''}</div>`;
   days.forEach(d => {
     const dt = new Date((d.k || m + '-01') + 'T12:00'), ops = d.list.filter(x => x.p || x.e.secret).length;
-    h += `<div class="day">${dt.getDate()} ${MONTHS_G[dt.getMonth()]}, ${WD[dt.getDay()]}<span>${ops ? ops + ' ' + plural(ops, 'запись', 'записи', 'записей') : ''}</span></div><div class="list">`;
+    h += `<section class="dgrp"><div class="day">${dt.getDate()} ${MONTHS_G[dt.getMonth()]}, ${WD[dt.getDay()]}<span>${ops ? ops + ' ' + plural(ops, 'запись', 'записи', 'записей') : ''}</span></div><div class="list">`;
     d.list.forEach(({ e, p }) => {
       const time = esc((e.t || '').slice(6));
       if (e.secret) { h += `<div class="row op secret"><span class="tile">${ic('gift')}</span><span class="tx"><span class="t1">Секретная покупка</span><span class="t2">от ${esc(e.who)} · ${time} · сюрприз</span></span><span class="rt"><span class="a blur">−0 000</span></span></div>`; return; }
@@ -1926,7 +1931,7 @@ function histListHtml(){
       h += `<div class="ev">${ic(evIc)}<span class="tx"><b style="color:var(--text);font-weight:600">${esc(e.who)}</b> · ${evT}${e.id ? ' ' + esc(e.id) : ''}${e.d ? '<br><span style="color:var(--text-3)">' + esc(String(e.d).replace(/^\S+\s(?=[−+$€\d])/, '')) + '</span>' : ''}</span><time>${time}</time>${evId || edId || ldK >= 0 ? '<span class="evb">' : ''}${evId ? `<button class="evdel" data-del="${evId}" aria-label="Удалить запись ${esc(e.id)} навсегда" title="Удалить навсегда">${ic('trash-2')}</button>`
         : edId ? `<button class="evedit" data-edit="${edId}" aria-label="Изменить запись ${esc(e.id)}" title="Изменить">${ic('pen-line')}</button>` : ''}${ldK >= 0 ? `<button class="evdel" data-logdel="${ldK}" aria-label="${edId ? 'Отменить эту правку' : 'Убрать строку'}" title="${edId ? 'Отменить правку' : 'Убрать'}">${ic(edId ? 'undo-2' : 'trash-2')}</button>` : ''}${evId || edId || ldK >= 0 ? '</span>' : ''}</div>`;
     });
-    h += '</div>';
+    h += '</div></section>';
   });
   return h;
 }
@@ -2020,15 +2025,15 @@ function hsHtml(r){
   let cur = '';
   r.hits.forEach(x => {
     if (x.date !== cur) {
-      if (cur) h += '</div>';
+      if (cur) h += '</div></section>';
       cur = x.date; const dt = new Date(x.date + 'T12:00'), n = r.hits.filter(y => y.date === x.date).length;
-      h += `<div class="day">${dt.getDate()} ${MONTHS_G[dt.getMonth()]}${hsPer === 'y' ? '' : ', ' + WD[dt.getDay()]}<span>${n} ${plural(n, 'запись', 'записи', 'записей')}</span></div><div class="list">`;
+      h += `<section class="dgrp"><div class="day">${dt.getDate()} ${MONTHS_G[dt.getMonth()]}${hsPer === 'y' ? '' : ', ' + WD[dt.getDay()]}<span>${n} ${plural(n, 'запись', 'записи', 'записей')}</span></div><div class="list">`;
     }
     const sgn = x.type === 'расход' ? '−' : '+', other = x.cur !== 'PRB';
     h += `<button class="row op" data-edit="${x.id}" aria-label="Изменить: ${esc(x.name)}"><span class="tile">${ic(catIc(x.cat))}</span><span class="tx"><span class="t1">${esc(x.name)}</span><span class="t2">${x.store ? 'в чеке «' + esc(x.store) + '» · ' : esc(x.cat || '') + ' · '}${esc(x.who || '')}</span></span>
       <span class="rt"><span class="a ${x.type === 'расход' ? 'neg' : 'pos'}">${sgn}${esc(money(x.amount, x.sym))}</span>${other ? `<span class="a2">≈ ${fmt(x.main)} р. ПМР</span>` : ''}</span><span class="chev">${ic('pen-line')}</span></button>`;
   });
-  if (cur) h += '</div>';
+  if (cur) h += '</div></section>';
   if (r.more) h += `<div class="note">Показаны последние 200 записей; итог посчитан по всем ${r.count}.</div>`;
   return h;
 }
