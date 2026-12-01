@@ -653,6 +653,12 @@ body.ny .micwrap::before{display:none}
 .rt .fxrate{font-size:15px;color:var(--gold);white-space:nowrap}
 .row .rt:has(.fxrate){max-width:none}
 
+.lverd{font-size:var(--fs-sm);margin:2px 0 8px;font-weight:600}.lverd.neg{color:var(--neg)}.lverd.pos{color:var(--pos)}
+.lcur{margin:6px 0 2px;padding:8px 12px;border-radius:var(--r-md);background:var(--s2)}
+.lcur .lch{display:flex;justify-content:space-between;align-items:center;font-weight:700;padding:2px 0 4px}
+.nrow.sm{min-height:34px;font-size:var(--fs-sm)}
+.lcur .lch>*{white-space:nowrap}.lcur .lch b{font-size:var(--fs-sm)}.lcur .lch{gap:10px}
+
 /* ---------- 14 февраля ---------- */
 body.val{--rose:rgba(255,120,160,.22);padding-top:calc(var(--st) + 22px)}
 body.val .app{min-height:calc(100dvh - var(--st) - 22px)}
@@ -1321,7 +1327,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '64';
+const APP_V = '65';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -1731,14 +1737,25 @@ function statsHtml(){
   // Кредиты и долги за месяц: только разница «взяли − вернули», платежи по кредиту — не траты
   const loans = (st.loans || []).filter(r => r.took || r.paid || r.lent || r.back);
   if (!inc && loans.length) {
+    const R = getRates(), toP = (v, c) => R[c] && R.PRB ? v / R[c] * R.PRB : v;
+    const T = loans.reduce((t, r) => { t.took += toP(r.took, r.cur); t.paid += toP(r.paid, r.cur); t.lent += toP(r.lent, r.cur); t.back += toP(r.back, r.cur); return t; }, { took: 0, paid: 0, lent: 0, back: 0 });
+    const tn = Math.round(T.took - T.paid), lo = openSec.has('#loans'), multi = loans.length > 1 || loans[0].cur !== 'PRB';
     h += `<div class="card netcard"><div class="lb">${ic('credit-card')}Кредиты и долги за ${MONTHS_P[mi]}</div>`;
-    loans.forEach(r => {
-      const mm = v => money(v, r.sym);
-      if (r.took || r.paid) h += `<b class="big ${r.net > 0 ? 'neg' : 'pos'}">${r.net > 0 ? 'Взяли ' + mm(r.net) : r.net < 0 ? 'Погасили ' + mm(-r.net) : 'Взяли и вернули поровну'}</b>
-        <div class="nrow"><span>Взяли в долг и кредит</span><b>+${mm(r.took)}</b></div><div class="nrow"><span>Вернули и погасили</span><b>−${mm(r.paid)}</b></div>`;
-      if (r.lent || r.back) h += `<div class="nrow"><span>Дали в долг</span><b>${mm(r.lent)}</b></div><div class="nrow"><span>Нам вернули</span><b>${mm(r.back)}</b></div>`;
-    });
-    h += `<div class="note" style="margin:10px 0 0">Считается только разница: взяли минус вернули. Платежи по кредиту не входят в расходы — они уменьшают долг.</div></div>`;
+    if (T.took || T.paid) h += `<b class="big ${tn > 0 ? 'neg' : 'pos'}">${tn > 0 ? '+' + fmt(tn) : tn < 0 ? '−' + fmt(-tn) : '0'}<small style="white-space:nowrap">р. ПМР</small></b>
+      <div class="lverd ${tn > 0 ? 'neg' : 'pos'}">${tn > 0 ? 'Долгов стало больше — тратим больше, чем зарабатываем' : tn < 0 ? 'Долгов стало меньше — понемногу отдаём' : 'Сколько взяли, столько и вернули'}</div>
+      <div class="nrow"><span>Взяли у банков и людей</span><b>+${fmt(Math.round(T.took))}</b></div><div class="nrow"><span>Вернули и погасили</span><b>−${fmt(Math.round(T.paid))}</b></div>`;
+    if (T.lent || T.back) h += `<div class="nrow"><span>Дали в долг / нам вернули</span><b>${fmt(Math.round(T.lent))} / ${fmt(Math.round(T.back))}</b></div>`;
+    if (multi) {
+      h += `<button class="nrow" data-sec="#loans" aria-expanded="${lo}"><span>По валютам ${ic(lo ? 'chevron-down' : 'chevron-right')}</span><b></b></button>`;
+      if (lo) loans.forEach(r => {
+        const mm = v => money(v, r.sym);
+        h += `<div class="lcur"><div class="lch"><span>${esc(r.sym)}</span><b class="${r.took || r.paid ? (r.net > 0 ? 'neg' : r.net < 0 ? 'pos' : '') : ''}">${r.took || r.paid ? (r.net > 0 ? 'взяли ' + mm(r.net) : r.net < 0 ? 'погасили ' + mm(-r.net) : 'поровну') : r.lentNet > 0 ? 'должны нам ' + mm(r.lentNet) : 'вернули ' + mm(-r.lentNet)}</b></div>`;
+        if (r.took || r.paid) h += `<div class="nrow sm"><span>Взяли</span><b>+${mm(r.took)}</b></div><div class="nrow sm"><span>Вернули</span><b>−${mm(r.paid)}</b></div>`;
+        if (r.lent || r.back) h += `<div class="nrow sm"><span>Дали в долг</span><b>${mm(r.lent)}</b></div><div class="nrow sm"><span>Нам вернули</span><b>${mm(r.back)}</b></div>`;
+        h += `</div>`;
+      });
+    }
+    h += `<div class="note" style="margin:10px 0 0">Всё пересчитано в рубли ПМР по текущему курсу. Платежи по кредиту не входят в расходы — они уменьшают долг.</div></div>`;
   }
   if (!inc && work) h += `<div class="tip" style="margin-top:12px">${ic('briefcase')}<span>Расходы на работу (−${fmt(work)} р. ПМР: зарплаты, сервисы, налоги) сюда не входят — они вычтены из заработка. Смотрите «Доходы».</span></div>`;
   const top = onParts.slice(0, 4), rest = onParts.length - top.length;
