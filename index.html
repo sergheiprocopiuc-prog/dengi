@@ -677,6 +677,8 @@ body.ny .micwrap::before{display:none}
 
 .rlist.pos,.rlist.neg{color:var(--text)}
 
+.pigdel{margin-top:18px}
+
 /* ---------- 14 февраля ---------- */
 body.val{--rose:rgba(255,120,160,.22);padding-top:calc(var(--st) + 22px)}
 body.val .app{min-height:calc(100dvh - var(--st) - 22px)}
@@ -1346,7 +1348,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '67';
+const APP_V = '68';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2410,7 +2412,7 @@ function piggyHtml(){
       <label class="lbl">Цель</label><div style="display:flex;gap:8px"><input class="field" id="pgGoal" inputmode="decimal" placeholder="0" value="${esc(pigNew.goal || '')}"></div>
       <div class="chips" style="margin-top:8px">${CURS.map(([k, sym]) => `<button class="chip ${k === c ? 'on' : ''}" data-pgc="${k}">${sym}</button>`).join('')}</div>
       <label class="lbl">Срок (необязательно)</label><input class="field" id="pgDate" type="date" value="${esc(pigNew.deadline || '')}">
-      <div class="note">Цель задаётся один раз и не меняется. Новую копилку можно открыть, только когда эта заполнится или опустеет.</div>
+      <div class="note">Копилку можно в любой момент удалить — всё, что в ней лежит, вернётся в кошельки. После этого можно открыть новую.</div>
       <div class="btns"><button class="btn primary block" id="pgCreate">${ic('plus')}Открыть копилку</button></div></div>`;
     return h;
   }
@@ -2450,7 +2452,8 @@ function piggyHtml(){
       <span class="rt"><span class="a gold">${r.type === 'в_копилку' ? '+' : '−'}${money(r.amount, r.sym)}</span></span></div>`);
     h += '</div>';
   }
-  h += `<div class="note">Открыл(а) ${esc(a.who)} ${esc(a.created)}. Цель не меняется; копилка закроется, когда заполнится или опустеет.</div>`;
+  h += `<div class="note">Открыл(а) ${esc(a.who)} ${esc(a.created)}. Копилка закроется сама, когда заполнится, — или удалите её в любой момент, деньги вернутся в кошельки.</div>`;
+  h += `<button class="btn dangerbtn block pigdel" id="pgDel">${ic('trash-2')}Удалить копилку</button>`;
   return h;
 }
 let pigWallet = '';
@@ -2469,6 +2472,15 @@ function bindPiggy(root){
   root.querySelectorAll('[data-pgf]').forEach(b => b.onclick = () => { pigForm = pigForm === b.dataset.pgf ? '' : b.dataset.pgf; pigWallet = ''; renderPanel(); const f = $('pgAmt'); if (f) f.focus(); });
   root.querySelectorAll('[data-pgmc]').forEach(b => b.onclick = () => { const v = $('pgAmt') && $('pgAmt').value; pigCur = b.dataset.pgmc; pigWallet = ''; renderPanel(); if (v && $('pgAmt')) $('pgAmt').value = v; });
   root.querySelectorAll('[data-pgw]').forEach(b => b.onclick = () => { pigWallet = b.dataset.pgw; root.querySelectorAll('[data-pgw]').forEach(x => x.classList.toggle('on', x === b)); });
+  const dl = root.querySelector('#pgDel');
+  if (dl) dl.onclick = async () => {
+    const a = pigS().active; if (!a) return;
+    if (!confirm('Удалить копилку «' + a.name + '»?\n\n' + (a.saved > 0 ? 'Всё, что в ней лежит (' + money(a.saved, a.sym) + '), вернётся в кошельки, откуда пришло. ' : '') + 'После этого можно открыть новую.')) return;
+    dl.disabled = true; dl.textContent = 'Удаляю…';
+    try { const j = await api({ action: 'piggyDelete', id: a.id }, 40000); if (j.ok) { toast('Копилка удалена'); pigForm = ''; } else toast(j.error || 'Не получилось'); if (j.state) setState(j.state); }
+    catch(e){ toast('Нет связи — попробуйте ещё раз'); }
+    renderPanel();
+  };
   const go = root.querySelector('#pgGo');
   if (go) go.onclick = async () => {
     const amount = $('pgAmt').value.trim(), a = pigS().active;
@@ -3093,6 +3105,7 @@ function demoApi(b){
       P.recent.unshift({ id: 99, type: b.dir === 'out' ? 'из_копилки' : 'в_копилку', who: cfg.who, amount: Number(b.amount), cur: b.cur, sym: { PRB: 'р. ПМР', USD: '$', EUR: '€', RUB: '₽', MDL: 'лей' }[b.cur], wallet: 'Наличные', date: 'сейчас' });
       if (P.saved >= P.goal) { st.piggy = { active: null, done: { id: P.id, name: P.name, goal: P.goal, cur: P.cur, sym: P.sym } }; }
       r({ ok: true, items: [], state: st }); }
+    else if (b.action === 'piggyDelete') { st.piggy.active = null; r({ ok: true, state: st }); }
     else if (b.action === 'piggyCreate') { st.piggy.active = { id: 2, name: b.name || 'Наша копилка', goal: Number(b.goal), cur: b.cur, sym: { PRB: 'р. ПМР', USD: '$', EUR: '€', RUB: '₽', MDL: 'лей' }[b.cur], deadline: b.deadline, who: cfg.who, created: 'сегодня', saved: 0, pct: 0, perMonth: 0, monthsLeft: 0, holdings: [], usdTotal: 0, months: [], recent: [] }; r({ ok: true, state: st }); }
     else if (b.action === 'reveal') { st.log.unshift({ t: '04.11 07:45', k: curMonth() + '-04', who: 'Сергей', a: '🎁 раскрыл(а) подарок', id: '#' + b.id, d: '🔴 −450 р. ПМР · Подарки друг другу · цветы — подарок для Юлия', src: '' }); st.myGifts = []; st.recent.forEach(x => { if (x.id === b.id) x.gift = ''; }); r({ ok: true, state: st }); }
     else if (b.action === 'undo') { st.recent.forEach(x => { if (x.id === b.id) x.x = true; }); r({ ok: true, state: st }); }
