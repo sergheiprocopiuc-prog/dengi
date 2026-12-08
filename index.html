@@ -1348,7 +1348,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '68';
+const APP_V = '69';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -1899,6 +1899,13 @@ function fxRate(str){
   const one = s => s === '$' || s === '€' ? s + '1' : '1 ' + s, val = (v, s) => s === '$' || s === '€' ? s + v : v + ' ' + s;
   return `<span class="a fxrate">${val(rs, b.s)}</span><span class="a2">за ${one(a.s)}</span>`;
 }
+// «18 800 ₽ → 3 371,03 р. ПМР» → { from, to, rate: «5,577 ₽ за 1 р. ПМР» }
+function fxParts(str){
+  const pp = String(str || '').split(' → ');
+  if (pp.length !== 2) return null;
+  const R = fxRate(str), m = R.match(/fxrate">([^<]+)<\/span><span class="a2">([^<]+)</);
+  return { from: pp[0].trim(), to: pp[1].trim(), rate: m ? m[1] + ' ' + m[2] : '' };
+}
 function historyHtml(){
   logDelSrc = [];
   const m = histMonth || curMonth();
@@ -1955,13 +1962,14 @@ function histListHtml(){
       if (p) {
         const id = Number(String(e.id || '').replace('#', '')) || 0, x = id && cancelled.has(id), key = e.k + e.t + (e.id || '');
         const title = p.kind === 'fx' ? 'Обмен валюты' : p.kind === 'move' ? 'Перевод между кошельками' : p.kind === 'piggy' ? p.cat : (p.desc || p.cat || 'Запись');
-        const sub = [p.kind === 'fx' || p.kind === 'move' ? esc(p.amount) : (p.desc ? esc(p.cat) : ''), esc(e.who) + (p.onWho ? ' → на ' + esc(p.onWho) : ''), time].filter(Boolean);
+        const fxp = p.kind === 'fx' ? fxParts(p.amount) : null;
+        const sub = [fxp ? (fxp.rate ? 'курс ' + esc(fxp.rate) : esc(p.amount)) : p.kind === 'move' ? esc(p.amount) : (p.desc ? esc(p.cat) : ''), esc(e.who) + (p.onWho ? ' → на ' + esc(p.onWho) : ''), time].filter(Boolean);
         const icn = p.kind === 'piggy' ? 'piggy-bank' : p.kind === 'fx' ? 'arrow-left-right' : p.kind === 'move' ? 'arrow-up-down' : p.kind === 'debt' ? 'hand-coins' : p.sign > 0 ? catIc(p.cat) || 'coins' : catIc(p.cat);
         const more = p.items.length || p.orig || p.gift || e.src || id;
         const open = histOpen.has(key);
         h += `<${more ? 'button' : 'div'} class="row op tap ${x ? 'x' : ''} ${open ? 'open' : ''}" ${more ? `data-key="${esc(key)}" aria-expanded="${open}"` : ''}><span class="tile">${ic(icn)}</span>
           <span class="tx"><span class="t1">${esc(title)}</span><span class="t2">${srcHtml(e.src)}${sub.join(' · ')}</span></span>
-          <span class="rt">${p.kind === 'fx' ? fxRate(p.amount) : p.kind === 'move' ? '' : `<span class="a ${p.kind === 'piggy' ? 'gold' : p.sign < 0 ? 'neg' : p.sign > 0 ? 'pos' : ''}">${p.sign < 0 ? '−' : p.sign > 0 ? '+' : ''}${esc(p.amount)}</span>`}${prbEq(p)}${x ? '<span class="a2">отменено</span>' : p.fixed ? '<span class="a2">исправлено</span>' : p.gift ? `<span class="a2">${ic('eye-off')} секрет</span>` : p.items.length ? `<span class="a2">${p.items.length} ${plural(p.items.length, 'позиция', 'позиции', 'позиций')}</span>` : ''}</span></${more ? 'button' : 'div'}>`;
+          <span class="rt">${fxp ? `<span class="a gold">+${esc(fxp.to)}</span><span class="a2">−${esc(fxp.from)}</span>` : p.kind === 'fx' ? fxRate(p.amount) : p.kind === 'move' ? '' : `<span class="a ${p.kind === 'piggy' ? 'gold' : p.sign < 0 ? 'neg' : p.sign > 0 ? 'pos' : ''}">${p.sign < 0 ? '−' : p.sign > 0 ? '+' : ''}${esc(p.amount)}</span>`}${prbEq(p)}${x ? '<span class="a2">отменено</span>' : p.fixed ? '<span class="a2">исправлено</span>' : p.gift ? `<span class="a2">${ic('eye-off')} секрет</span>` : p.items.length ? `<span class="a2">${p.items.length} ${plural(p.items.length, 'позиция', 'позиции', 'позиций')}</span>` : ''}</span></${more ? 'button' : 'div'}>`;
         if (open) {
           h += '<div class="det">';
           p.items.forEach(i => h += `<div class="it"><span>${esc(i.n)} <span style="color:var(--text-3)">· ${esc(i.c)}</span></span><b>${esc(i.a)}</b></div>`);
@@ -2097,7 +2105,7 @@ function converterHtml(){
   let h = secHead('Конвертер', `<button class="btn ghost" id="cvClear" style="min-height:40px">${ic('eraser')}Очистить</button>`);
   h += '<div class="list">';
   CURS.forEach(([c, sym, name]) => h += `<label class="cv" data-row="${c}"><span class="tile">${sym}</span><span class="tx" style="flex:1;min-width:0"><span class="t1" style="display:block;font-size:16px;font-weight:600">${name}</span><span class="t2" style="display:block;font-size:13px;color:var(--text-2);font-variant-numeric:tabular-nums" data-r="${c}"></span></span><input data-c="${c}" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="${name}"></label>`);
-  h += `</div><div class="note" id="cvDate"></div><div id="fxCard">${fxHtml()}</div>`;
+  h += `</div><div class="btns" style="margin-top:12px"><button class="btn primary block" id="cvRecord">${ic('arrow-left-right')}Записать обмен</button></div><div class="note" id="cvDate"></div><div id="fxCard">${fxHtml()}</div>`;
   return h;
 }
 let cvLast = null;
@@ -2122,6 +2130,7 @@ function bindConverter(){
     inp.addEventListener('focus', () => { document.querySelectorAll('.cv').forEach(r => r.classList.toggle('act-row', r.dataset.row === inp.dataset.c)); setTimeout(() => inp.select && inp.select(), 0); });
   });
   bindFx(); loadFx();
+  const cr = $('cvRecord'); if (cr) cr.onclick = () => openFxNew();
   $('cvClear').onclick = () => { document.querySelectorAll('.cv input').forEach(i => i.value = ''); document.querySelectorAll('.cv').forEach(r => r.classList.remove('act-row')); cvLast = null; };
   updateConverterRates();
 }
@@ -2607,24 +2616,60 @@ async function openEdit(id, line, who){
   ED_KEYS.forEach(k => ed.orig[k] = ed[k]);
   renderEdit();
 }
+const feeNum = v => { const n = parseFloat(String(v || '').replace(/\s/g, '').replace(',', '.')); return n > 0 ? Math.round(n * 100) / 100 : 0; };
+function edRateText(e){
+  const a = parseFloat(String(e.amount || '').replace(/\s/g, '').replace(',', '.')), b = parseFloat(String(e.amount2 || '').replace(/\s/g, '').replace(',', '.'));
+  if (!(a > 0) || !(b > 0) || e.cur === e.cur2) return 'Курс посчитается, когда будут обе суммы.';
+  const r = fxRate(fmtNum2(a) + ' ' + ED_CUR[e.cur] + ' → ' + fmtNum2(b) + ' ' + ED_CUR[e.cur2]).match(/fxrate">([^<]+)<\/span><span class="a2">([^<]+)</);
+  return r ? `${ic('arrow-left-right')} Курс обмена: <b>${r[1]}</b> ${r[2]}` : '';
+}
+function fmtNum2(v){ return String(Math.round(v * 100) / 100).replace('.', ','); }
+// Новый обмен вручную: откуда, сколько, куда, сколько получили, комиссия
+function openFxNew(){
+  const ws = ((state && state.wallets) || []).map(w => ({ name: w.name, cur: w.cur }));
+  const first = c => (ws.find(w => w.cur === c) || {}).name || '';
+  ed = { id: 0, type: 'обмен', amount: '', cur: 'RUB', wallet: first('RUB'), cat: '', desc: '', cp: '', who: (cfg && cfg.who) || '', date: new Date().toISOString().slice(0, 10), time: '',
+    amount2: '', cur2: 'PRB', wallet2: first('PRB'), hasItems: false, items: [], people: [], wallets: ws, orig: {}, fee: '', feeCur: '', isNew: true };
+  ED_KEYS.forEach(k => ed.orig[k] = '');
+  renderEdit();
+}
+async function saveFxNew(e, fee){
+  const btn = $('edSave'); btn.disabled = true; btn.textContent = 'Записываю…';
+  try {
+    const j = await api({ action: 'fxAdd', amount: e.amount, currency: e.cur, wallet: e.wallet, amount2: e.amount2, currency2: e.cur2, wallet2: e.wallet2, desc: e.desc, date: e.date, fee: fee || '', feeCur: e.feeCur || e.cur }, 40000);
+    if (j.state) setState(j.state);
+    if (j.ok) {
+      toast(fee ? 'Обмен и комиссия записаны' : 'Обмен записан'); ed = null; modalGuard = null; closeModal(null);
+      Object.keys(logByMonth).forEach(k => delete logByMonth[k]); loadMonthLog(histMonth || curMonth()); return;
+    }
+    toast(j.error || 'Не получилось');
+  } catch(err){ toast('Нет связи — попробуйте ещё раз'); }
+  if ($('edSave')) { btn.disabled = false; btn.innerHTML = ic('check') + 'Записать обмен'; }
+}
 function renderEdit(){
   const e = ed; if (!e) return;
   const rec = e.hasItems, fx = isFxT(e.type), today = new Date().toISOString().slice(0, 10);
   const chip = (attr, val, on, label, dis) => `<button class="chip ${on ? 'on' : ''}" ${attr}="${esc(val)}" aria-pressed="${on}" ${dis ? 'disabled' : ''}>${esc(label)}</button>`;
   const walletsOf = c => e.wallets.filter(w => w.cur === c);
-  let h = `<label class="lbl" style="margin-top:0">Тип записи</label><div class="chips wrapc">${(fx ? ED_FX : ED_TYPES).map(([t, l]) => chip('data-et', t, e.type === t, l, rec)).join('')}</div>`;
-  h += `<label class="lbl" for="edAmt">Сумма <span class="req">*</span></label><input class="field" id="edAmt" inputmode="decimal" autocomplete="off" value="${esc(e.amount)}" ${rec ? 'disabled' : ''}>
+  let h = e.id ? `<label class="lbl" style="margin-top:0">Тип записи</label><div class="chips wrapc">${(fx ? ED_FX : ED_TYPES).map(([t, l]) => chip('data-et', t, e.type === t, l, rec)).join('')}</div>` : '';
+  h += `<label class="lbl" for="edAmt" ${e.id ? '' : 'style="margin-top:0"'}>${fx && e.type === 'обмен' ? 'Отдали' : 'Сумма'} <span class="req">*</span></label><input class="field" id="edAmt" inputmode="decimal" autocomplete="off" value="${esc(e.amount)}" ${rec ? 'disabled' : ''}>
     <div class="chips wrapc" style="margin-top:8px" role="group" aria-label="Валюта">${Object.keys(ED_CUR).map(c => chip('data-ec', c, e.cur === c, ED_CUR[c], rec)).join('')}</div>`;
   if (rec) h += '<div class="note" style="margin:6px 0 0">Это чек с позициями: сумму, валюту и тип поменять нельзя. Если сумма неверная — отмените чек и запишите заново.</div>';
   if (fx) h += `<label class="lbl" for="edAmt2">${e.type === 'обмен' ? 'Получили' : 'Сумма зачисления'}</label><input class="field" id="edAmt2" inputmode="decimal" autocomplete="off" value="${esc(e.amount2)}">
     <div class="chips wrapc" style="margin-top:8px">${Object.keys(ED_CUR).map(c => chip('data-ec2', c, e.cur2 === c, ED_CUR[c])).join('')}</div>`;
   if (isOpT(e.type)) h += `<label class="lbl" id="edCatL">Категория</label><button class="cpick cur" id="edCat" aria-labelledby="edCatL"><span class="tile">${ic(catIc(e.cat))}</span><span>${esc(e.cat || 'Выбрать')}</span>${ic('chevron-right')}</button>`;
   if (isDebtT(e.type)) h += `<label class="lbl" for="edCp">С кем</label><input class="field" id="edCp" autocomplete="off" maxlength="60" value="${esc(e.cp)}" placeholder="Например: Папа, Банк">`;
-  h += `<label class="lbl" for="edDesc">Описание</label><input class="field" id="edDesc" autocomplete="off" maxlength="120" value="${esc(e.desc)}" placeholder="Например: кофе с собой">`;
+  h += `<label class="lbl" for="edDesc">Описание</label><input class="field" id="edDesc" autocomplete="off" maxlength="120" value="${esc(e.desc)}" placeholder="${fx ? 'Например: перевод себе с карты РФ' : 'Например: кофе с собой'}">`;
   const ws = walletsOf(e.cur);
   if (ws.length) h += `<label class="lbl">${fx ? 'Откуда' : 'Кошелёк'}</label><div class="chips wrapc">${ws.map(w => chip('data-ew', w.name, e.wallet === w.name, w.name)).join('')}</div>`;
   const ws2 = fx ? walletsOf(e.cur2) : [];
   if (ws2.length) h += `<label class="lbl">Куда</label><div class="chips wrapc">${ws2.map(w => chip('data-ew2', w.name, e.wallet2 === w.name, w.name)).join('')}</div>`;
+  if (fx && e.type === 'обмен') {
+    h += `<div class="note" id="edRate" style="margin:10px 0 0">${edRateText(e)}</div>`;
+    const fc = e.feeCur || e.cur;
+    h += `<label class="lbl" for="edFee">Комиссия банка ${e.id ? '(добавится отдельной тратой)' : '(необязательно)'}</label><input class="field" id="edFee" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(e.fee || '')}">
+      <div class="chips wrapc" style="margin-top:8px" role="group" aria-label="Валюта комиссии">${[e.cur, e.cur2].filter((c, i, a) => c && a.indexOf(c) === i).map(c => chip('data-efc', c, fc === c, ED_CUR[c])).join('')}</div>`;
+  }
   if (e.people.length > 1) h += `<label class="lbl">Чья запись</label><div class="chips wrapc">${e.people.map(n => chip('data-ewho', n, e.who === n, n)).join('')}</div>`;
   h += `<label class="lbl" for="edDate">Дата</label><input class="field" id="edDate" type="date" max="${today}" value="${esc(e.date)}">`;
   if (rec && e.items.length) {
@@ -2632,11 +2677,13 @@ function renderEdit(){
     e.items.forEach((i, k) => h += `<button class="row" data-ei="${k}"><span class="tx"><span class="t1">${esc(i.n)}</span><span class="t2">${esc(i.c)}</span></span><span class="rt"><span class="a">${esc(i.a)}</span></span><span class="chev">${ic('chevron-right')}</span></button>`);
     h += '</div>';
   }
-  h += `<div class="btns"><button class="btn primary block" id="edSave">${ic('check')}Сохранить</button></div>`;
-  h += `<div class="btns" style="margin-top:8px"><button class="btn dangerbtn block" id="edDel">${ic('trash-2')}Удалить запись навсегда</button></div>`;
-  const m = showModal('Изменить запись', h);
-  const keep = () => { [['edAmt', 'amount'], ['edDesc', 'desc'], ['edCp', 'cp'], ['edAmt2', 'amount2'], ['edDate', 'date']].forEach(([el, k]) => { if ($(el)) e[k] = $(el).value.trim(); }); };
-  const dirty = () => ED_KEYS.some(k => String(e[k] || '') !== String(e.orig[k] || ''));
+  h += `<div class="btns"><button class="btn primary block" id="edSave">${ic('check')}${e.id ? 'Сохранить' : 'Записать обмен'}</button></div>`;
+  if (e.id) h += `<div class="btns" style="margin-top:8px"><button class="btn dangerbtn block" id="edDel">${ic('trash-2')}Удалить запись навсегда</button></div>`;
+  const m = showModal(e.id ? 'Изменить запись' : 'Обмен валюты', h);
+  const keep = () => { [['edAmt', 'amount'], ['edDesc', 'desc'], ['edCp', 'cp'], ['edAmt2', 'amount2'], ['edDate', 'date'], ['edFee', 'fee']].forEach(([el, k]) => { if ($(el)) e[k] = $(el).value.trim(); }); };
+  const dirty = () => ED_KEYS.some(k => String(e[k] || '') !== String(e.orig[k] || '')) || !!feeNum(e.fee);
+  ['edAmt', 'edAmt2'].forEach(id => { const el = $(id); if (el) el.addEventListener('input', () => { keep(); const r = $('edRate'); if (r) r.innerHTML = edRateText(e); }); });
+  m.querySelectorAll('[data-efc]').forEach(b => b.onclick = () => { keep(); e.feeCur = b.dataset.efc; redraw(); });
   modalGuard = () => { keep(); return !dirty() || confirm('Закрыть без сохранения? Изменения пропадут.'); };
   const redraw = () => { ed = e; renderEdit(); };
   m.querySelectorAll('[data-et]').forEach(b => b.onclick = () => {
@@ -2656,14 +2703,19 @@ function renderEdit(){
     if (c) e.items.forEach(x => { if (x.n === it.n) x.c = c; });
     redraw();
   });
-  $('edDel').onclick = async () => { modalGuard = null; const id = e.id; if (await delOp(id)) { ed = null; closeModal(null); } else { ed = e; renderEdit(); } };
+  if ($('edDel')) $('edDel').onclick = async () => { modalGuard = null; const id = e.id; if (await delOp(id)) { ed = null; closeModal(null); } else { ed = e; renderEdit(); } };
   $('edSave').onclick = async () => {
     keep();
     const v = parseFloat(String(e.amount).replace(/\s/g, '').replace(',', '.'));
     if (!(v > 0)) return toast('Укажите сумму');
     if (e.date && e.date > today) return toast('Дата в будущем — проверьте');
     if (!dirty()) { ed = null; modalGuard = null; return closeModal(null); }
+    if (isFxT(e.type) && !(parseFloat(String(e.amount2).replace(/\s/g, '').replace(',', '.')) > 0)) return toast('Укажите, сколько получили');
+    if (isFxT(e.type) && e.cur === e.cur2 && e.type === 'обмен') return toast('Выберите разные валюты');
+    const fee = feeNum(e.fee);
+    if (!e.id) return saveFxNew(e, fee);
     const b = { action: 'edit', id: e.id, type: e.type };
+    if (fee) { b.fee = fee; b.feeCur = e.feeCur || e.cur; }
     const map = { amount: 'amount', cur: 'currency', wallet: 'wallet', cat: 'category', desc: 'desc', cp: 'counterparty', who: 'person', date: 'date', amount2: 'amount2', cur2: 'currency2', wallet2: 'wallet2' };
     Object.keys(map).forEach(k => { if (String(e[k] || '') !== String(e.orig[k] || '')) b[map[k]] = e[k]; });
     if (isOpT(e.type)) b.category = e.cat;
@@ -2672,7 +2724,7 @@ function renderEdit(){
       const j = await api(b, 40000);
       if (j.state) setState(j.state);
       if (j.ok) {
-        toast('Запись изменена'); delete editSrc[e.id]; ed = null; modalGuard = null; closeModal(null);
+        toast(fee ? 'Запись изменена, комиссия добавлена' : 'Запись изменена'); delete editSrc[e.id]; ed = null; modalGuard = null; closeModal(null);
         Object.keys(logByMonth).forEach(k => delete logByMonth[k]); loadMonthLog(histMonth || curMonth());
         if (histQuery.trim().length >= 2) { hsRes = null; runSearch(); } return;
       }
@@ -3105,6 +3157,7 @@ function demoApi(b){
       P.recent.unshift({ id: 99, type: b.dir === 'out' ? 'из_копилки' : 'в_копилку', who: cfg.who, amount: Number(b.amount), cur: b.cur, sym: { PRB: 'р. ПМР', USD: '$', EUR: '€', RUB: '₽', MDL: 'лей' }[b.cur], wallet: 'Наличные', date: 'сейчас' });
       if (P.saved >= P.goal) { st.piggy = { active: null, done: { id: P.id, name: P.name, goal: P.goal, cur: P.cur, sym: P.sym } }; }
       r({ ok: true, items: [], state: st }); }
+    else if (b.action === 'fxAdd') { r({ ok: true, state: st }); }
     else if (b.action === 'piggyDelete') { st.piggy.active = null; r({ ok: true, state: st }); }
     else if (b.action === 'piggyCreate') { st.piggy.active = { id: 2, name: b.name || 'Наша копилка', goal: Number(b.goal), cur: b.cur, sym: { PRB: 'р. ПМР', USD: '$', EUR: '€', RUB: '₽', MDL: 'лей' }[b.cur], deadline: b.deadline, who: cfg.who, created: 'сегодня', saved: 0, pct: 0, perMonth: 0, monthsLeft: 0, holdings: [], usdTotal: 0, months: [], recent: [] }; r({ ok: true, state: st }); }
     else if (b.action === 'reveal') { st.log.unshift({ t: '04.11 07:45', k: curMonth() + '-04', who: 'Сергей', a: '🎁 раскрыл(а) подарок', id: '#' + b.id, d: '🔴 −450 р. ПМР · Подарки друг другу · цветы — подарок для Юлия', src: '' }); st.myGifts = []; st.recent.forEach(x => { if (x.id === b.id) x.gift = ''; }); r({ ok: true, state: st }); }
