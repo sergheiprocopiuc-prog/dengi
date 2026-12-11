@@ -1352,7 +1352,7 @@ html[data-theme=light] .bal{background:
       <div class="micwrap" id="micwrap"><canvas class="sparks" id="sparks" aria-hidden="true"></canvas>
                 <div class="ring"></div><div class="ring r2"></div>
         <button class="piggy" id="piggyBtn" type="button" aria-label="Копилка"></button>
-        <button class="mic" id="mic" aria-label="Удерживайте, чтобы записать голос"><video class="orbv" src="img/orb.mp4?v=103" poster="img/orb.webp" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+        <button class="mic" id="mic" aria-label="Удерживайте, чтобы записать голос"><video class="orbv" src="img/orb.mp4?v=104" poster="img/orb.webp" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/> <path d="M19 10v2a7 7 0 0 1-14 0v-2"/> <line x1="12" x2="12" y1="19" y2="22"/></svg>
           <svg class="ok-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         </button>
@@ -1943,7 +1943,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '103';
+const APP_V = '104';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4301,7 +4301,7 @@ function demoApi(b){
 (function(){ const v = document.querySelector('#mic .orbv'), m = $('mic'); if (!v || !m) return;
   v.addEventListener('playing', () => m.classList.add('hasv'), { once: true });
   const sync = () => { const on = !document.hidden && !document.body.classList.contains('in-sec') && !$('main').classList.contains('hidden');
-    try { v.playbackRate = m.classList.contains('rec') ? 1.8 : 1; } catch(e){}
+    try { v.playbackRate = m.classList.contains('rec') ? 3 : 1; } catch(e){}
     if (on) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); };
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(sync).observe(m, { attributes: true, attributeFilter: ['class'] });
