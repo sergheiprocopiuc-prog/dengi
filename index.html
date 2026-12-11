@@ -1053,6 +1053,12 @@ body{overscroll-behavior:none}
 /* ===== v95: свои значки ===== */
 svg.lc[data-mj]{stroke:none!important}
 .hive use{fill:currentColor}
+
+/* ===== v96: живые соты за кнопкой записи ===== */
+.micwrap .hvid{position:absolute;left:50%;top:50%;width:calc(var(--sz) * 2);height:calc(var(--sz) * 2);transform:translate(-50%,-50%);object-fit:cover;z-index:0;pointer-events:none;
+  mix-blend-mode:screen;opacity:.95;
+  -webkit-mask-image:radial-gradient(circle,#000 40%,rgba(0,0,0,.6) 55%,transparent 70%);mask-image:radial-gradient(circle,#000 40%,rgba(0,0,0,.6) 55%,transparent 70%)}
+.micwrap .mic{z-index:2}
 </style>
 </head>
 <body>
@@ -1095,7 +1101,8 @@ svg.lc[data-mj]{stroke:none!important}
     <button class="quote" id="quote" aria-label="Следующая мысль"></button>
     <div class="stage" id="stage">
       <div class="micwrap" id="micwrap">
-                <div class="ring"></div><div class="ring r2"></div>
+                <video class="hvid" src="img/hive.mp4" poster="img/hive.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+        <div class="ring"></div><div class="ring r2"></div>
         <button class="piggy" id="piggyBtn" type="button" aria-label="Копилка"></button>
         <button class="mic" id="mic" aria-label="Удерживайте, чтобы записать голос">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/> <path d="M19 10v2a7 7 0 0 1-14 0v-2"/> <line x1="12" x2="12" y1="19" y2="22"/></svg>
@@ -1687,7 +1694,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '95';
+const APP_V = '96';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4023,6 +4030,10 @@ function demoApi(b){
   }, b.action === 'add' ? 1400 : 150));
 }
 
+/* видео за кнопкой: играет только на главном экране */
+(function(){ const v = document.querySelector('.hvid'); if (!v) return; v.playbackRate = 1;
+  const sync = () => { const on = !document.hidden && !document.body.classList.contains('in-sec'); if (on) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); };
+  new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', sync); document.addEventListener('touchstart', sync, { once: true, passive: true }); sync(); })();
 /* свой значок микрофона на большой кнопке и в меню */
 document.querySelectorAll('#mic > svg:not(.ok-ic), #tab-0 b > svg').forEach(el => { const t = document.createElement('span'); t.innerHTML = ic('mic'); const n = t.firstChild; n.setAttribute('class', (el.getAttribute('class') || '') + ' lc'); el.replaceWith(n); });
 /* ================= старт ================= */
