@@ -990,6 +990,7 @@ html,body{touch-action:pan-y}
 .ddb svg.lc{width:14px;height:14px;color:currentColor!important}
 .ddn{padding:16px;text-align:center;color:var(--text-3)}
 .cgrp{margin:16px 4px 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
+#feed [data-sw]{touch-action:pan-y;will-change:transform;overflow:hidden}
 </style>
 </head>
 <body>
@@ -1615,7 +1616,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '80';
+const APP_V = '81';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2517,6 +2518,33 @@ function bindFx(){
   c.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') setTimeout(() => { fxHover = -1; drawFx(); }, 1600); });
 }
 
+
+/* ---------- смахнуть сообщение в ленте влево (или вправо) ---------- */
+function bindSwipe(box){
+  box.querySelectorAll('[data-sw]').forEach(el => {
+    let x0 = null, y0 = 0, dx = 0, drag = false;
+    el.addEventListener('touchstart', e => { if (e.touches.length !== 1 || e.target.closest('button')) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; drag = false; el.style.transition = 'none'; }, { passive: true });
+    el.addEventListener('touchmove', e => {
+      if (x0 === null) return;
+      const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+      if (!drag) { if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.3) drag = true; else if (Math.abs(my) > 10) { x0 = null; return; } else return; }
+      e.preventDefault(); e.stopPropagation();
+      dx = mx; el.style.transform = `translate3d(${dx}px,0,0)`; el.style.opacity = Math.max(.2, 1 - Math.abs(dx) / 260);
+    }, { passive: false });
+    const end = () => {
+      if (x0 === null) return; x0 = null;
+      el.style.transition = 'transform .25s ease, opacity .25s ease, max-height .3s ease .2s, margin .3s ease .2s, padding .3s ease .2s';
+      if (drag && Math.abs(dx) > 90) {
+        el.style.transform = `translate3d(${dx < 0 ? -120 : 120}%,0,0)`; el.style.opacity = 0;
+        el.style.maxHeight = el.offsetHeight + 'px'; void el.offsetHeight; el.style.maxHeight = '0px'; el.style.marginTop = el.style.marginBottom = '0px'; el.style.paddingTop = el.style.paddingBottom = '0px';
+        feedHid.push(el.dataset.sw); feedHid = feedHid.slice(-60); LS.set('feedHid', feedHid);
+        setTimeout(renderFeed, 520);
+      } else { el.style.transform = ''; el.style.opacity = ''; }
+    };
+    el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+  });
+}
+
 /* ================= лента на главном ================= */
 let answered = new Set(), undoing = new Set();
 function renderFeed(){
@@ -2542,7 +2570,8 @@ function renderFeed(){
     h += inboxHtml(x);
   });
   fresh.forEach(it => h += recentHtml(it));
-  box.innerHTML = h; document.body.classList.toggle("feedon", !!h);
+  box.innerHTML = h; document.body.classList.toggle("feedon", !!h.trim());
+  bindSwipe(box);
   box.querySelectorAll('[data-ibdel]').forEach(b => b.onclick = () => dropInbox(b.dataset.ibdel));
   box.querySelectorAll('.undo').forEach(b => b.onclick = () => askUndo(Number(b.dataset.id), b.dataset.line));
   box.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEdit(Number(b.dataset.edit), b.dataset.line, b.dataset.who));
@@ -2554,7 +2583,13 @@ function renderFeed(){
 }
 const stripEm = s => String(s || '').replace(/(^|\n)\S+\s(?=[−+$€\d])/g, '$1');
 // Результат записи; секретный подарок для смотрящего — без суммы и подробностей (их нет даже в данных телефона)
+let feedHid = LS.get('feedHid', []);
+const feedKey = it => 'k' + (it.id || '') + '|' + (it.cid || '') + '|' + (it.reply ? String(it.reply).slice(0, 40) + (it.time || '') : '');
 function recentHtml(it){
+  const k = feedKey(it); if (feedHid.indexOf(k) >= 0) return '';
+  return recentHtml0(it).replace('<div class="fi', `<div data-sw="${esc(k)}" class="fi`);
+}
+function recentHtml0(it){
   if (it.reply) return `<div class="fi"><span class="ico">${ic('message-circle')}</span><div class="t"><div class="tt" style="font-weight:500">${esc(it.reply)}</div><div class="m">${esc(it.time || '')}</div></div></div>`;
   if (it.secret) return `<div class="fi secret" style="${it.x ? 'opacity:.5' : ''}"><span class="ico">${ic('gift')}</span><div class="t"><div class="tt">Секретная покупка <span class="blur">−0 000</span></div><div class="m">от ${esc(it.who || '')} · ${esc(it.date || '')} · ${it.x ? 'отменена' : 'сюрприз'}</div></div></div>`;
   const x = it.x || undoing.has(it.id), p = parseOp(it.line), pig = p.kind === 'piggy';
