@@ -1041,6 +1041,14 @@ body{overscroll-behavior:none}
 /* ===== v91: тост по центру, крутится иконка обновления ===== */
 .toast{left:0!important;right:0;margin:0 auto;width:max-content;transform:none;bottom:calc(var(--sb) + 112px)}
 #stRefresh.busy .tile svg.lc{color:#fff!important;animation:ptrs .8s linear infinite}
+
+/* ===== v92: язык ===== */
+.lrow{gap:12px}
+.lrow .flag{font-size:22px;width:28px;text-align:center;flex:none}
+.lrow .tx{flex:1;display:flex;flex-direction:column;min-width:0}
+.lrow.on .t1{color:var(--gold-2)}
+.lchk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold);flex:none}
+.lchk svg.lc{width:15px;height:15px;color:#1A1204!important}
 </style>
 </head>
 <body>
@@ -1666,7 +1674,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '91';
+const APP_V = '92';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -1767,7 +1775,7 @@ $('quote').onclick = () => renderQuote(true);
 /* ---------- навигация ---------- */
 let panel = '';
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => openPanel(b.dataset.p));
-const TAB_OF = p => p === 'r' ? 'w' : ['c', 'a', 'p', 'set', 'm', 'cur'].indexOf(p) >= 0 ? 'm' : p;
+const TAB_OF = p => p === 'r' ? 'w' : ['c', 'a', 'p', 'set', 'm', 'cur', 'lang'].indexOf(p) >= 0 ? 'm' : p;
 function moveInd(tab){
 
 }
@@ -1792,6 +1800,7 @@ function renderPanel(){
   if (!panel) { sh.innerHTML = ''; return; }
   if (panel === 'set') { sh.innerHTML = settingsHtml(); bindSettings(sh); }
   if (panel === 'm') { sh.innerHTML = moreHtml(); bindMore(sh); }
+  if (panel === 'lang') { sh.innerHTML = langHtml(); bindLang(sh); }
   if (panel === 'cur') { if (!sh.querySelector('.curpg')) { sh.innerHTML = curHtml(); bindCur(sh); } else fillCur(sh); }
   if (panel === 'w') { sh.innerHTML = walletHtml(); bindWallet(sh); }
   if (panel === 'r') { if (!sh.querySelector('.rq') || recResult || recBusy) sh.innerHTML = reconcileHtml(); bindReconcile(sh); }
@@ -1803,11 +1812,12 @@ function renderPanel(){
 }
 
 /* ---------- форматирование ---------- */
-const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ').replace('-', '−');
+const HID = '•••';
+const fmt = n => (typeof hideBal !== 'undefined' && hideBal) ? HID : Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ').replace('-', '−');
 // суммы меньше 1 (копейки/центы) показываем с дробью, чтобы не было «−$0»
-const fmtA = a => a > 0 && a < 1 ? a.toFixed(2).replace('.', ',') : fmt(a);
+const fmtA = a => hideBal ? HID : a > 0 && a < 1 ? a.toFixed(2).replace('.', ',') : fmt(a);
 // Точная сумма для остатков кошельков: с копейками, если они есть (−415,42 р. ПМР, −$0,31)
-const moneyX = (v, sym) => { const r = Math.round(v * 100) / 100, a = Math.abs(r), neg = r < 0;
+const moneyX = (v, sym) => { if (hideBal) return HID + ' ' + (sym || ''); const r = Math.round(v * 100) / 100, a = Math.abs(r), neg = r < 0;
   const t = (Number.isInteger(a) ? fmt(a) : fmt(Math.trunc(a)) + ',' + String(Math.round((a % 1) * 100)).padStart(2, '0'));
   return sym === '$' || sym === '€' ? (neg ? '−' : '') + sym + t : (neg ? '−' : '') + t + ' ' + sym; };
 const money = (v, sym) => { const a = Math.abs(v), neg = v < 0 && (a >= 0.5 || a >= 0.005 && a < 1); return sym === '$' || sym === '€' ? (neg ? '−' : '') + sym + fmtA(a) : (neg ? '−' : '') + fmtA(a) + ' ' + sym; };
@@ -1999,7 +2009,7 @@ function bindWallet(sh){
     const n = b.dataset.wchk; walOff = walOff.indexOf(n) < 0 ? walOff.concat(n) : walOff.filter(x => x !== n);
     LS.set('walOff', walOff); renderPanel();
   });
-  const eye = sh.querySelector('#eyeBtn'); if (eye) eye.onclick = () => { hideBal = !hideBal; LS.set('hideBal', hideBal); renderPanel(); };
+  const eye = sh.querySelector('#eyeBtn'); if (eye) eye.onclick = () => { hideBal = !hideBal; LS.set('hideBal', hideBal); renderAll(); renderPanel(); };
   const g = sh.querySelector('#goRec'); if (g) g.onclick = () => { recResult = null; openPanel('r'); };
   sh.querySelectorAll('.curs button').forEach(b => b.onclick = () => { balCur = b.dataset.cur; LS.set('balCur', balCur); renderPanel(); });
   const cm = sh.querySelector('#curMore'); if (cm) cm.onclick = () => openPanel('cur');
@@ -2839,6 +2849,7 @@ function settingsHtml(){
   h += `<div class="h2"><h2>Профиль</h2></div><div class="list">
     <div class="row"><span class="tile">${ic('user-round')}</span><span class="tx"><span class="t1">${esc((cfg && cfg.who) || 'Не подключено')}</span><span class="t2">Таблица «Семейные финансы»</span></span></div>
     <button class="row" id="stSetup"><span class="tile">${ic('key-round')}</span><span class="tx"><span class="t1">Сменить пользователя или код</span><span class="t2">Код подключения — в боте, команда /app</span></span><span class="chev">${ic('chevron-right')}</span></button></div>`;
+  h += `<div class="h2"><h2>Язык</h2></div><div class="list"><button class="row" id="stLang"><span class="tile">${ic('message-circle')}</span><span class="tx"><span class="t1" data-nt>${esc(langName(lang))}</span><span class="t2">Язык приложения</span></span><span class="chev">${ic('chevron-right')}</span></button></div>`;
   h += `<div class="h2"><h2>Отображение</h2></div><div class="list">
     <button class="row" id="stHide" role="switch" aria-checked="${hideBal}"><span class="tile">${ic(hideBal ? 'eye-off' : 'eye')}</span><span class="tx"><span class="t1">Скрывать суммы</span><span class="t2">Баланс, кошельки и итоги месяца</span></span><span class="sw ${hideBal ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
     <button class="row" id="stCur"><span class="tile">${ic('coins')}</span><span class="tx"><span class="t1">Валюты</span><span class="t2">Основная: ${esc(curName(balCur))} · включено ${curOn.length}</span></span><span class="chev">${ic('chevron-right')}</span></button></div>`;
@@ -2852,8 +2863,9 @@ function settingsHtml(){
 }
 function bindSettings(sh){
   bindFamily(sh);
+  sh.querySelector('#stLang').onclick = () => openPanel('lang');
   sh.querySelector('#stSetup').onclick = () => { showSetup(); $('setupBack').classList.toggle('hidden', !cfg); };
-  sh.querySelector('#stHide').onclick = () => { hideBal = !hideBal; LS.set('hideBal', hideBal); renderPanel(); };
+  sh.querySelector('#stHide').onclick = () => { hideBal = !hideBal; LS.set('hideBal', hideBal); renderAll(); renderPanel(); };
   sh.querySelector('#stCur').onclick = () => openPanel('cur');
   sh.querySelector('#stRefresh').onclick = async () => { const b = sh.querySelector('#stRefresh'); if (b.classList.contains('busy')) return; b.classList.add('busy'); const r = await hardRefresh(true); if (r === false) b.classList.remove('busy'); };
 }
@@ -2924,6 +2936,102 @@ $('whoName').addEventListener('input', () => document.querySelectorAll('#whoChip
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
 })();
 
+
+/* ================= язык: автоперевод интерфейса ================= */
+const LANGS = [
+  ['ru','Русский','Russian','ru'], ['uk','Українська','Ukrainian','ua'], ['be','Беларуская','Belarusian','by'], ['kk','Қазақша','Kazakh','kz'],
+  ['uz',"O'zbekcha",'Uzbek (Latin script)','uz'], ['ky','Кыргызча','Kyrgyz','kg'], ['tg','Тоҷикӣ','Tajik','tj'], ['tk','Türkmençe','Turkmen','tm'],
+  ['az','Azərbaycanca','Azerbaijani','az'], ['hy','Հայերեն','Armenian','am'], ['ka','ქართული','Georgian','ge'], ['ro','Română','Romanian','md'],
+  ['tt','Татарча','Tatar (Cyrillic)','ru'], ['ba','Башҡортса','Bashkir','ru'], ['cv','Чӑвашла','Chuvash','ru'], ['sah','Саха тыла','Yakut (Sakha)','ru'], ['ce','Нохчийн','Chechen','ru'],
+  ['en','English','English','gb'], ['de','Deutsch','German','de'], ['fr','Français','French','fr'], ['es','Español','Spanish','es'], ['it','Italiano','Italian','it'],
+  ['pt','Português','Portuguese (European)','pt'], ['nl','Nederlands','Dutch','nl'], ['pl','Polski','Polish','pl'], ['cs','Čeština','Czech','cz'], ['sk','Slovenčina','Slovak','sk'],
+  ['hu','Magyar','Hungarian','hu'], ['bg','Български','Bulgarian','bg'], ['sr','Српски','Serbian (Cyrillic)','rs'], ['hr','Hrvatski','Croatian','hr'], ['sl','Slovenščina','Slovenian','si'],
+  ['bs','Bosanski','Bosnian','ba'], ['mk','Македонски','Macedonian','mk'], ['sq','Shqip','Albanian','al'], ['el','Ελληνικά','Greek','gr'], ['tr','Türkçe','Turkish','tr'],
+  ['sv','Svenska','Swedish','se'], ['no','Norsk','Norwegian (Bokmål)','no'], ['da','Dansk','Danish','dk'], ['fi','Suomi','Finnish','fi'], ['is','Íslenska','Icelandic','is'],
+  ['et','Eesti','Estonian','ee'], ['lv','Latviešu','Latvian','lv'], ['lt','Lietuvių','Lithuanian','lt'], ['ga','Gaeilge','Irish','ie'], ['mt','Malti','Maltese','mt']
+];
+const flagOf = cc => cc.toUpperCase().replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+let lang = LS.get('lang', 'ru');
+const langName = k => (LANGS.find(x => x[0] === k) || LANGS[0])[1];
+function langHtml(){
+  let h = secHead('Язык');
+  h += `<div class="note" style="margin:-4px 2px 12px" data-nt>Перевод делает ИИ при первом открытии каждого экрана — дальше всё работает без задержек и без интернета.</div>`;
+  h += `<label class="csearch">${ic('search')}<input id="lgQ" type="search" placeholder="Search / Поиск" autocomplete="off"></label><div class="list" id="lgL" style="margin-top:10px"></div>`;
+  return h;
+}
+function bindLang(sh){
+  const q = sh.querySelector('#lgQ'), L = sh.querySelector('#lgL');
+  const draw = () => {
+    const t = q.value.trim().toLowerCase();
+    L.innerHTML = LANGS.filter(x => !t || (x[1] + ' ' + x[2]).toLowerCase().indexOf(t) >= 0).map(x => `<button class="row lrow ${x[0] === lang ? 'on' : ''}" data-lg="${x[0]}" data-nt><span class="flag">${flagOf(x[3])}</span><span class="tx"><span class="t1">${esc(x[1])}</span><span class="t2">${esc(x[2])}</span></span>${x[0] === lang ? `<span class="lchk">${ic('check')}</span>` : ''}</button>`).join('');
+    L.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => setLang(b.dataset.lg));
+  };
+  q.addEventListener('input', draw); draw();
+}
+function setLang(k){
+  if (k === lang) return;
+  LS.set('lang', k);
+  location.reload();
+}
+// --- перевод текста на лету: все русские надписи → выбранный язык, перевод кэшируется на телефоне
+(function(){
+  if (lang === 'ru') return;
+  const L = LANGS.find(x => x[0] === lang); if (!L) return;
+  document.documentElement.lang = lang;
+  const DKEY = 'i18n_' + lang;
+  let dict = LS.get(DKEY, {}), pend = new Set(), timer = null, busy = false;
+  const CYR = /[А-Яа-яЁё]/, SKIP = 'SCRIPT,STYLE,TEXTAREA,INPUT,SELECT,OPTION,svg,SVG';
+  const orig = new WeakMap(), done = new WeakMap(), attrDone = new WeakMap();
+  const norm = t => { const nums = []; const k = t.replace(/[−+-]?\d[\d\s ]*(?:[.,]\d+)?/g, m => { nums.push(m); return '{' + (nums.length - 1) + '}'; }); return [k, nums]; };
+  const fill = (tpl, nums) => tpl.replace(/\{(\d+)\}/g, (m, i) => nums[i] !== undefined ? nums[i] : m);
+  function skip(n){ for (let e = n.parentElement; e; e = e.parentElement) { if (SKIP.indexOf(e.tagName) >= 0 || e.hasAttribute('data-nt') || e.id === 'code') return true; if (e === document.body) break; } return false; }
+  function apply(node){
+    const raw = node.nodeValue; if (!raw || !CYR.test(raw)) return;
+    if (done.get(node) === raw) return;
+    if (skip(node)) return;
+    const lead = raw.match(/^\s*/)[0], trail = raw.match(/\s*$/)[0], core = raw.trim(); if (!core || core.length > 600) return;
+    const [k, nums] = norm(core);
+    if (dict[k] !== undefined) { const v = lead + fill(dict[k], nums) + trail; done.set(node, v); if (v !== raw) node.nodeValue = v; return; }
+    orig.set(node, raw); pend.add(k); schedule();
+  }
+  function applyAttr(el){
+    if (!el.getAttribute || el.hasAttribute('data-nt')) return;
+    let st = attrDone.get(el); if (!st) { st = {}; attrDone.set(el, st); }
+    ['placeholder', 'aria-label'].forEach(a => { const v = el.getAttribute(a); if (!v || !CYR.test(v) || st[a] === v) return; const [k, nums] = norm(v.trim()); if (dict[k] !== undefined) { const t = fill(dict[k], nums); st[a] = t; if (t !== v) el.setAttribute(a, t); } else { pend.add(k); schedule(); } });
+  }
+  function walk(root){
+    if (root.nodeType === 3) return apply(root);
+    if (root.nodeType !== 1) return;
+    applyAttr(root);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    let n; while ((n = w.nextNode())) { if (n.nodeType === 3) apply(n); else applyAttr(n); }
+  }
+  function schedule(){ clearTimeout(timer); timer = setTimeout(fetchMissing, 250); }
+  async function fetchMissing(){
+    if (busy || !pend.size) return; busy = true;
+    const all = [...pend].filter(k => dict[k] === undefined); pend.clear();
+    for (let i = 0; i < all.length; i += 50) {
+      const part = all.slice(i, i + 50);
+      try {
+        let t;
+        if (DEMO || !cfg) t = part.map(x => '[' + lang + '] ' + x);
+        else { const j = await api({ action: 'tr', lang: L[2], texts: part }, 45000); t = (j && j.t) || []; }
+        part.forEach((k, idx) => { if (t[idx]) dict[k] = t[idx]; });
+        try { LS.set(DKEY, dict); } catch(e){}
+      } catch(e){}
+    }
+    busy = false; walk(document.body);
+    if (pend.size) schedule();
+  }
+  const mo = new MutationObserver(ms => ms.forEach(m => {
+    if (m.type === 'characterData') apply(m.target);
+    else if (m.type === 'attributes') applyAttr(m.target);
+    else m.addedNodes.forEach(walk);
+  }));
+  const start = () => { walk(document.body); mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label'] }); };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+
 /* ================= семья: фото и связь ================= */
 let avatars = LS.get('avatars', {});
 const FAMILY = ['Сергей', 'Юлия'];
@@ -2933,7 +3041,7 @@ function members(){
   Object.keys(avatars).concat(FAMILY).forEach(n => { if (out.indexOf(n) < 0 && out.length < 2) out.push(n); });
   return out;
 }
-const avHtml = (n, cls) => avatars[n] ? `<span class="av ${cls || ''}"><img src="${avatars[n]}" alt=""></span>` : `<span class="av ${cls || ''} ini">${esc((n || '?').slice(0, 1).toUpperCase())}</span>`;
+const avHtml = (n, cls) => avatars[n] ? `<span class="av ${cls || ''}" data-nt><img src="${avatars[n]}" alt=""></span>` : `<span class="av ${cls || ''} ini" data-nt>${esc((n || '?').slice(0, 1).toUpperCase())}</span>`;
 function renderPair(){
   const m = members();
   $('whoBtn').innerHTML = avHtml(m[0], 'a1') + (m[1] ? avHtml(m[1], 'a2') : '') + '<i class="lk" aria-hidden="true"></i>';

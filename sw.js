@@ -1,5 +1,5 @@
 // Кэш оболочки приложения — чтобы открывалось мгновенно, даже без сети
-const CACHE = 'dengi-v91';
+const CACHE = 'dengi-v92';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png','./logo.png','./fonts/manrope-cyrillic-wght-normal.woff2','./fonts/manrope-latin-wght-normal.woff2','./fonts/wix-madefor-text-cyrillic-wght-normal.woff2','./fonts/wix-madefor-text-latin-wght-normal.woff2','./fonts/wix-madefor-display-cyrillic-wght-normal.woff2','./fonts/wix-madefor-display-latin-wght-normal.woff2','./img/hero.webp','./img/tex.jpg'];
 
 self.addEventListener('install', e => {
