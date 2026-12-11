@@ -944,6 +944,11 @@ body.feedon:not(.in-sec) .home{overflow:visible}
 .ptr.go i{border-color:var(--gold);border-top-color:transparent}
 .ptr.spin i{border-color:var(--gold);border-top-color:transparent;animation:ptrs .7s linear infinite}
 @keyframes ptrs{to{transform:rotate(360deg)}}
+
+/* ===== v78: фон на всю ширину, ровный индикатор обновления ===== */
+html,body{touch-action:pan-y}
+.hive{left:50%;right:auto;width:100vw;margin-left:-50vw;top:calc(-1 * var(--st) - 10px);bottom:-60px}
+.ptr{left:0;right:0;margin:0 auto;transform:translate3d(0,-50px,0)}
 </style>
 </head>
 <body>
@@ -1307,7 +1312,7 @@ function seasonFor(at){
 }
 const SEASON = '';                                            // сезонные темы отключены (Sota)
 // Наступила полночь по Кишинёву и праздник сменился — перезапускаемся (но не во время записи голоса)
-setInterval(() => { if (!FORCE_SEASON && seasonFor() !== SEASON && !(typeof rec !== 'undefined' && rec)) location.reload(); }, 30000);
+
 
 // Сердечко + «комета» вокруг него — индикатор связи на 14 февраля
 const VAL_DOT = `<svg class="vh" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><i class="orb"><i></i></i>`;
@@ -1553,6 +1558,7 @@ $('saveCfg').onclick = () => {
 /* ---------- «Обновить»: сбрасывает кэш данных и файлов приложения и перезагружает. Очередь неотправленных записей и настройки не трогаем ---------- */
 async function hardRefresh(){
   if (!navigator.onLine) { toast('Нет интернета — обновлю, когда появится связь'); return; }
+  if (queue.length || sending) { toast('Сначала дождитесь отправки записей — потом обновлю'); flush(true); return; }
   toast('Обновляю…');
   try { const j = await api({ action: 'state', fresh: true }, 20000); if (j && j.state) setState(j.state); } catch(e){}
   ['logByMonth', 'usdrub'].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
@@ -1568,7 +1574,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '77';
+const APP_V = '78';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2639,18 +2645,19 @@ $('whoName').addEventListener('input', () => document.querySelectorAll('#whoChip
     e.preventDefault();
     d = Math.min(120, Math.max(0, dy - 8) * .5);
     el.style.transition = 'none';
-    el.style.transform = `translate(-50%, ${d - 50}px) rotate(${d * 3}deg)`;
+    el.style.transform = `translate3d(0, ${(d - 50).toFixed(1)}px, 0)`;
     el.style.opacity = Math.min(1, d / 40);
     el.classList.toggle('go', d >= TH);
   }, { passive: false });
   const end = () => {
+    if (y0 !== null && on && d >= TH) {}
     if (y0 === null) return; y0 = null;
     el.style.transition = '';
     if (on && d >= TH) {
-      el.classList.add('spin'); el.style.transform = 'translate(-50%, 18px)'; el.style.opacity = 1;
+      el.classList.add('spin'); el.style.transform = 'translate3d(0, 18px, 0)'; el.style.opacity = 1;
       try { navigator.vibrate && navigator.vibrate(10); } catch(e){}
       if (DEMO) { setTimeout(() => { el.classList.remove('spin', 'go'); el.style.transform = ''; el.style.opacity = 0; toast('Обновлено'); }, 900); return; }
-      hardRefresh().finally(() => { el.classList.remove('spin', 'go'); el.style.transform = ''; el.style.opacity = 0; });
+      Promise.all([refresh(true), loadAvatars()]).catch(() => {}).finally(() => { el.classList.remove('spin', 'go'); el.style.transform = ''; el.style.opacity = 0; });
     } else { el.style.transform = ''; el.style.opacity = 0; el.classList.remove('go'); }
     on = false; d = 0;
   };
@@ -3177,6 +3184,24 @@ function recsHtml(){
 function bindRecs(root){
   root.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { recMonth = b.dataset.rm; renderPanel(); window.scrollTo(0, 0); });
 }
+
+/* ================= новая версия приложения — только после записи ================= */
+let swReg = null, updReady = false, lastRecOk = 0, reloadT = null;
+// перезагружаемся, только когда очередь пуста, ничего не отправляется и не пишется голос
+function safeReload(){
+  clearTimeout(reloadT);
+  const busy = queue.length || sending || (typeof rec !== 'undefined' && rec) || document.body.classList.contains('modal-on')
+    || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+  if (busy) { reloadT = setTimeout(safeReload, 3000); return; }
+  location.reload();
+}
+function afterRecord(){
+  lastRecOk = Date.now();
+  if (queue.length) return;                       // ещё есть что отправить — ждём
+  if (updReady) return safeReload();
+  try { swReg && swReg.update(); } catch(e){}     // если новая версия есть — controllerchange перезагрузит
+}
+
 /* ================= сеть ================= */
 async function api(body, timeoutMs, ctrl){
   if (DEMO) return demoApi(body);
@@ -3222,6 +3247,7 @@ async function flush(force){
       if (j.reply) feed.unshift({ reply: j.reply.replace(/<[^>]+>/g, ''), time, ts: Date.now(), cid: q.cid });
       feed = feed.slice(0, 10); LS.set('feed', feed);
       if (j.state) setState(j.state);
+      afterRecord();
     } else if (j.code === 'auth') { q.status = 'auth'; }
     else { q.tries = (q.tries || 0) + 1; q.status = 'retry'; q.err = 'ошибка сервера'; q.next = Date.now() + BACKOFF[Math.min(q.tries - 1, BACKOFF.length - 1)] * 1000; }
   } catch(e) {
@@ -3546,7 +3572,11 @@ function demoApi(b){
   await loadQueue();
   if (cfg) { renderFeed(); refresh(); flush(true); }
 })();
-if ('serviceWorker' in navigator && !DEMO && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && !DEMO && location.protocol === 'https:') {
+  const hadCtrl = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadCtrl) return; updReady = true; if (Date.now() - lastRecOk < 120000) safeReload(); });
+}
 })();
 </script>
 </body>
