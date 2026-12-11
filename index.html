@@ -902,6 +902,15 @@ body.in-sec .hive{opacity:0}
 body::before{opacity:.12!important}
 .stage{padding-top:38px}
 .hive polygon{stroke:rgba(255,255,255,.06)}
+
+/* ===== v75: золото + соты под размытием и затемнением ===== */
+.hive{-webkit-mask-image:none;mask-image:none}
+.hive .far{filter:blur(7px) saturate(1.2) brightness(1.25);opacity:1;transform:scale(1.08);animation:hvA 70s ease-in-out infinite alternate}
+@keyframes hvA{to{transform:scale(1.08) translate3d(-18px,-14px,0)}}
+.hive::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(48% 26% at 50% 50%,rgba(7,8,11,.78),rgba(7,8,11,.4) 65%,rgba(7,8,11,.12) 100%),
+  linear-gradient(180deg,rgba(7,8,11,.35),rgba(7,8,11,0) 28%,rgba(7,8,11,0) 72%,rgba(7,8,11,.55))}
+.micwrap .glassd{background:radial-gradient(circle,rgba(7,8,11,.55),rgba(7,8,11,.35) 70%,rgba(7,8,11,0));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none}
 </style>
 </head>
 <body>
@@ -1527,7 +1536,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '74';
+const APP_V = '75';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2559,26 +2568,28 @@ $('whoName').addEventListener('input', () => document.querySelectorAll('#whoChip
 
 
 
-/* ================= фон главного: соты с иконками за стеклом ================= */
+/* ================= фон главного: золотые соты и линии под размытием ================= */
 (function buildHive(){
-  const NAMES = ['coffee','car','house','shopping-basket','heart','plane','gift','utensils','fuel','wallet','piggy-bank','baby','shirt','dumbbell','graduation-cap','smartphone','paw-print','stethoscope','tv','wine','bike','sofa','briefcase','gem','coins','banknote','landmark','hammer','credit-card','tag'];
-  const sym = NAMES.map(n => `<symbol id="hv-${n}" viewBox="0 0 24 24">${ICONS[n] || ''}</symbol>`).join('');
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  function layer(R, W, H, iconK, goldK){
-    const w = Math.sqrt(3) * R, rows = Math.ceil(H / (1.5 * R)) + 2, cols = Math.ceil(W / w) + 2;
-    const pts = a => [0,1,2,3,4,5].map(i => { const t = Math.PI / 180 * (60 * i - 30); return (a.x + (R - 1.5) * Math.cos(t)).toFixed(1) + ',' + (a.y + (R - 1.5) * Math.sin(t)).toFixed(1); }).join(' ');
-    let g = '';
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const a = { x: c * w + (r % 2 ? w / 2 : 0) - w / 2, y: r * 1.5 * R - R };
-      const gold = rnd() < goldK, has = rnd() < iconK;
-      g += `<polygon points="${pts(a)}" class="${gold ? 'hg' : ''}"/>`;
-      if (has) { const n = NAMES[Math.floor(rnd() * NAMES.length)], s = R * .62; g += `<use href="#hv-${n}" x="${(a.x - s / 2).toFixed(1)}" y="${(a.y - s / 2).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" class="${gold ? 'ig' : ''}"/>`; }
-    }
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs>${sym}</defs>${g}</svg>`;
-  }
   const hv = $('hive'); if (!hv) return;
-  hv.querySelector('.far').innerHTML = layer(54, 560, 1000, .55, .06);
-  hv.querySelector('.near').innerHTML = layer(36, 430, 930, .62, .07);
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const W = 500, H = 1000, R = 46, w = Math.sqrt(3) * R;
+  let g = '<defs><linearGradient id="hgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3D392"/><stop offset=".5" stop-color="#E2B865"/><stop offset="1" stop-color="#8A5E22"/></linearGradient></defs>';
+  // соты
+  for (let r = -1; r < H / (1.5 * R) + 1; r++) for (let c = -1; c < W / w + 1; c++) {
+    const x = c * w + (r % 2 ? w / 2 : 0), y = r * 1.5 * R, o = (.18 + rnd() * .5).toFixed(2);
+    const pts = [0,1,2,3,4,5].map(i => { const t = Math.PI / 180 * (60 * i - 30); return (x + (R - 2) * Math.cos(t)).toFixed(1) + ',' + (y + (R - 2) * Math.sin(t)).toFixed(1); }).join(' ');
+    g += `<polygon points="${pts}" stroke="url(#hgG)" stroke-opacity="${o}" stroke-width="${rnd() < .2 ? 4.5 : 2.6}"/>`;
+  }
+  // хаотичные линии
+  for (let i = 0; i < 26; i++) {
+    const p = () => [(rnd() * 1.3 - .15) * W, (rnd() * 1.2 - .1) * H];
+    const [x0, y0] = p(), [x1, y1] = p(), [x2, y2] = p(), [x3, y3] = p();
+    g += `<path d="M${x0|0} ${y0|0}C${x1|0} ${y1|0} ${x2|0} ${y2|0} ${x3|0} ${y3|0}" stroke="url(#hgG)" stroke-width="${(.8 + rnd() * 3).toFixed(1)}" stroke-opacity="${(.35 + rnd() * .6).toFixed(2)}"/>`;
+  }
+  // искры
+  for (let i = 0; i < 40; i++) g += `<circle cx="${(rnd() * W) | 0}" cy="${(rnd() * H) | 0}" r="${(1.5 + rnd() * 4).toFixed(1)}" fill="#F3D392" fill-opacity="${(.4 + rnd() * .6).toFixed(2)}"/>`;
+  hv.querySelector('.far').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round">${g}</svg>`;
+  hv.querySelector('.near').remove();
 })();
 
 /* ================= семья: фото и связь ================= */
