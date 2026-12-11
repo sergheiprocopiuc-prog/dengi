@@ -1177,6 +1177,13 @@ html[data-theme=light] .btn.primary,html[data-theme=light] .btn.gold{background:
 .sw.on{background:var(--acc)!important}
 .sw i{background:#fff!important}
 
+/* копилка: выбор валюты и цель */
+.pgcurs{margin-top:2px;flex-wrap:wrap!important;overflow:visible!important}
+.pgcurs .chip{gap:6px;font-weight:600}
+.pgcurs .chip b{font-weight:800}
+.pgoal{position:relative}
+.pgoal .field{padding-right:88px}
+.pgoal .pgsym{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--text-2);pointer-events:none}
 /* выбор темы */
 .throw{border-bottom:0!important;padding-bottom:4px!important}
 .thseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 14px 12px 64px;padding:4px;border-radius:14px;background:var(--s3)}
@@ -1955,7 +1962,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '106';
+const APP_V = '107';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -3520,16 +3527,20 @@ function pigTotalLine(tot){
 }
 let pigForm = '', pigCur = '', pigNew = { cur: 'PRB' };
 const MONTHS_N = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+// валюты для копилки: все включённые (не зависим от того, открывали ли конвертер)
+const pigCurs = () => CURS_ORDER().map(c => [c, CUR_SHORT[c] || c, CUR_NAME[c] || c]);
 function piggyHtml(){
   const a = pigS().active;
+  if (!a && curOn.indexOf(pigNew.cur) < 0) pigNew.cur = balCur;
   let h = secHead('Копилка');
   if (!a) {
     const c = pigNew.cur;
     h += `<div class="card pignew"><div class="pigbig" id="pgIc">${pigIc(pigNew.name)}</div>
       <div class="h2" style="margin-top:4px"><h2>Новая копилка</h2></div>
       <label class="lbl">На что копим</label><input class="field" id="pgName" maxlength="40" placeholder="Например: На отпуск" value="${esc(pigNew.name || '')}">
-      <label class="lbl">Цель</label><div style="display:flex;gap:8px"><input class="field" id="pgGoal" inputmode="decimal" placeholder="0" value="${esc(pigNew.goal || '')}"></div>
-      <div class="chips" style="margin-top:8px">${CURS.map(([k, sym]) => `<button class="chip ${k === c ? 'on' : ''}" data-pgc="${k}">${sym}</button>`).join('')}</div>
+      <label class="lbl">В какой валюте копим</label>
+      <div class="chips pgcurs">${pigCurs().map(([k, sym, name]) => `<button class="chip ${k === c ? 'on' : ''}" data-pgc="${k}" title="${esc(name)}"><b>${esc(sym)}</b> ${k === 'PRB' ? 'ПМР' : k}</button>`).join('')}</div>
+      <label class="lbl">Цель</label><div class="pgoal"><input class="field" id="pgGoal" inputmode="decimal" placeholder="0" value="${esc(pigNew.goal || '')}"><span class="pgsym">${esc(curSym(c))}</span></div>
       <label class="lbl">Срок (необязательно)</label><input class="field" id="pgDate" type="date" value="${esc(pigNew.deadline || '')}">
       <div class="note">Копилку можно в любой момент удалить — всё, что в ней лежит, вернётся в кошельки. После этого можно открыть новую.</div>
       <div class="btns"><button class="btn primary block" id="pgCreate">${ic('plus')}Открыть копилку</button></div></div>`;
@@ -3550,7 +3561,7 @@ function piggyHtml(){
     const cur = pigCur || a.cur, ws = ((state && state.wallets) || []).filter(w => w.cur === cur);
     h += `<div class="card pigform"><div class="lbl" style="margin-top:0">${pigForm === 'in' ? 'Положить в копилку' : 'Взять из копилки'}</div>
       <input class="field" id="pgAmt" inputmode="decimal" placeholder="Сумма" autocomplete="off">
-      <div class="chips" style="margin-top:8px">${CURS.map(([k, sym]) => `<button class="chip ${k === cur ? 'on' : ''}" data-pgmc="${k}">${sym}</button>`).join('')}</div>
+      <div class="chips" style="margin-top:8px">${pigCurs().map(([k, sym]) => `<button class="chip ${k === cur ? 'on' : ''}" data-pgmc="${k}">${sym}</button>`).join('')}</div>
       ${ws.length > 1 ? `<label class="lbl">${pigForm === 'in' ? 'Из кошелька' : 'В кошелёк'}</label><div class="chips">${ws.map((w, i) => `<button class="chip ${i === 0 ? 'on' : ''}" data-pgw="${esc(w.name)}">${esc(w.name)}</button>`).join('')}</div>` : ''}
       <div class="btns"><button class="btn primary block" id="pgGo">${pigForm === 'in' ? 'Положить' : 'Взять'}</button></div></div>`;
   }
