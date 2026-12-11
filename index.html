@@ -873,6 +873,35 @@ html,body{overflow-x:hidden;max-width:100%}
 .pairbig .a2{margin-left:-14px}
 .stage .hint{margin-top:clamp(62px,18vw,82px)}
 .piggy{z-index:3}
+
+/* ===== v74: соты с иконками за стеклом ===== */
+.hive{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  -webkit-mask-image:radial-gradient(85% 60% at 50% 52%,#000 30%,rgba(0,0,0,.45) 62%,transparent 92%);mask-image:radial-gradient(85% 60% at 50% 52%,#000 30%,rgba(0,0,0,.45) 62%,transparent 92%);
+  transition:opacity var(--t-slow) var(--ease)}
+body.in-sec .hive{opacity:0}
+.hive .hl{position:absolute;inset:-6%}
+.hive svg{width:100%;height:100%;display:block}
+.hive polygon{stroke:rgba(255,255,255,.045);stroke-width:1}
+.hive polygon.hg{fill:rgba(226,184,101,.035);stroke:rgba(226,184,101,.14)}
+.hive use{color:rgba(214,220,232,.17);stroke:currentColor;stroke-width:1.5}
+.hive use.ig{color:rgba(226,184,101,.42)}
+.hive .far{filter:blur(3.5px);opacity:.75;transform:scale(1.04);animation:hvA 60s ease-in-out infinite alternate}
+.hive .near{filter:blur(.9px);opacity:.9;animation:hvB 46s ease-in-out infinite alternate}
+@keyframes hvA{to{transform:scale(1.04) translate3d(-14px,-10px,0)}}
+@keyframes hvB{to{transform:translate3d(10px,-16px,0)}}
+@media (prefers-reduced-motion:reduce){.hive .far,.hive .near{animation:none}}
+.home{position:relative;z-index:1}
+.hdr{position:relative;z-index:2}
+/* стеклянный диск за кнопкой: соты под ним размыты */
+.micwrap .glassd{position:absolute;left:50%;top:50%;width:calc(var(--sz) * 1.42);height:calc(var(--sz) * 1.42);transform:translate(-50%,-50%);border-radius:50%;z-index:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.05),rgba(16,18,23,.35) 60%,rgba(7,8,11,.55));
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.05),0 30px 60px -20px rgba(0,0,0,.7)}
+.micwrap .halo{z-index:1}
+.composer{background:rgba(16,18,23,.62)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+body::before{opacity:.12!important}
+.stage{padding-top:38px}
+.hive polygon{stroke:rgba(255,255,255,.06)}
 </style>
 </head>
 <body>
@@ -908,11 +937,13 @@ html,body{overflow-x:hidden;max-width:100%}
   <section class="sect hidden" id="sheet" aria-live="polite"></section>
 
   <!-- главный экран: запись -->
+  <div class="hive" id="hive" aria-hidden="true"><div class="hl far"></div><div class="hl near"></div></div>
   <div class="home" id="home">
     <button class="hsum" id="hsum" type="button" aria-label="Открыть кошелёк"></button>
     <button class="quote" id="quote" aria-label="Следующая мысль"></button>
     <div class="stage" id="stage">
       <div class="micwrap" id="micwrap">
+        <span class="glassd"></span>
         <img class="halo" src="img/hero.webp" alt="" aria-hidden="true">
         <div class="ring"></div><div class="ring r2"></div>
         <button class="piggy" id="piggyBtn" type="button" aria-label="Копилка"></button>
@@ -1496,7 +1527,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '73';
+const APP_V = '74';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2526,6 +2557,29 @@ function bindSettings(sh){
 document.querySelectorAll('#whoChips .chip').forEach(c => c.classList.toggle('on', !!cfg && c.dataset.n === cfg.who));
 $('whoName').addEventListener('input', () => document.querySelectorAll('#whoChips .chip').forEach(c => c.classList.toggle('on', c.dataset.n === $('whoName').value.trim())));
 
+
+
+/* ================= фон главного: соты с иконками за стеклом ================= */
+(function buildHive(){
+  const NAMES = ['coffee','car','house','shopping-basket','heart','plane','gift','utensils','fuel','wallet','piggy-bank','baby','shirt','dumbbell','graduation-cap','smartphone','paw-print','stethoscope','tv','wine','bike','sofa','briefcase','gem','coins','banknote','landmark','hammer','credit-card','tag'];
+  const sym = NAMES.map(n => `<symbol id="hv-${n}" viewBox="0 0 24 24">${ICONS[n] || ''}</symbol>`).join('');
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  function layer(R, W, H, iconK, goldK){
+    const w = Math.sqrt(3) * R, rows = Math.ceil(H / (1.5 * R)) + 2, cols = Math.ceil(W / w) + 2;
+    const pts = a => [0,1,2,3,4,5].map(i => { const t = Math.PI / 180 * (60 * i - 30); return (a.x + (R - 1.5) * Math.cos(t)).toFixed(1) + ',' + (a.y + (R - 1.5) * Math.sin(t)).toFixed(1); }).join(' ');
+    let g = '';
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const a = { x: c * w + (r % 2 ? w / 2 : 0) - w / 2, y: r * 1.5 * R - R };
+      const gold = rnd() < goldK, has = rnd() < iconK;
+      g += `<polygon points="${pts(a)}" class="${gold ? 'hg' : ''}"/>`;
+      if (has) { const n = NAMES[Math.floor(rnd() * NAMES.length)], s = R * .62; g += `<use href="#hv-${n}" x="${(a.x - s / 2).toFixed(1)}" y="${(a.y - s / 2).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" class="${gold ? 'ig' : ''}"/>`; }
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs>${sym}</defs>${g}</svg>`;
+  }
+  const hv = $('hive'); if (!hv) return;
+  hv.querySelector('.far').innerHTML = layer(54, 560, 1000, .55, .06);
+  hv.querySelector('.near').innerHTML = layer(36, 430, 930, .62, .07);
+})();
 
 /* ================= семья: фото и связь ================= */
 let avatars = LS.get('avatars', {});
