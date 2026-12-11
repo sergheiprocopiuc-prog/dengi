@@ -935,10 +935,20 @@ body:not(.in-sec) .home{min-height:0;overflow:hidden}
 body.feedon:not(.in-sec){overflow:auto;height:auto}
 body.feedon:not(.in-sec) .app{height:auto;min-height:calc(100dvh - var(--st) - 10px)}
 body.feedon:not(.in-sec) .home{overflow:visible}
+
+/* ===== v77: потянуть вниз — обновить ===== */
+.ptr{position:fixed;left:50%;top:calc(var(--st) + 6px);z-index:60;width:40px;height:40px;margin:0;border-radius:50%;pointer-events:none;opacity:0;
+  transform:translate(-50%,-50px);transition:transform .3s var(--ease),opacity .3s;display:grid;place-items:center;
+  background:rgba(22,25,32,.85);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 20px -6px rgba(0,0,0,.7)}
+.ptr i{width:18px;height:18px;border-radius:50%;border:2px solid var(--text-3);border-top-color:transparent;transition:border-color .2s}
+.ptr.go i{border-color:var(--gold);border-top-color:transparent}
+.ptr.spin i{border-color:var(--gold);border-top-color:transparent;animation:ptrs .7s linear infinite}
+@keyframes ptrs{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div id="fx" aria-hidden="true"></div>
+<div class="ptr" id="ptr" aria-hidden="true"><i></i></div>
 
 <!-- ======= ПОДКЛЮЧЕНИЕ ======= -->
 <div id="setup" class="setup hidden">
@@ -1558,7 +1568,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '76';
+const APP_V = '77';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2610,6 +2620,41 @@ $('whoName').addEventListener('input', () => document.querySelectorAll('#whoChip
   const hv = $('hive'); if (!hv) return;
   hv.querySelector('.far').innerHTML = layer(54, 560, 1000, .55, .06, true);
   hv.querySelector('.near').innerHTML = layer(36, 430, 930, .62, .08, true);
+})();
+
+
+/* ================= потянуть вниз — обновить ================= */
+(function(){
+  const el = $('ptr'), TH = 72;
+  let y0 = null, x0 = 0, d = 0, on = false;
+  const blocked = t => t.closest('#mic,#micwrap,textarea,input,select,.modal,.ov,[role=dialog],canvas,.chips,.curs');
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || (window.scrollY || document.documentElement.scrollTop) > 0 || blocked(e.target) || document.body.classList.contains('rec-on') || $('main').classList.contains('hidden')) { y0 = null; return; }
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; on = false;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+    if (!on) { if (dy > 8 && dy > dx * 1.4 && (window.scrollY || 0) <= 0) on = true; else if (dy < -4 || dx > 12) { y0 = null; return; } else return; }
+    e.preventDefault();
+    d = Math.min(120, Math.max(0, dy - 8) * .5);
+    el.style.transition = 'none';
+    el.style.transform = `translate(-50%, ${d - 50}px) rotate(${d * 3}deg)`;
+    el.style.opacity = Math.min(1, d / 40);
+    el.classList.toggle('go', d >= TH);
+  }, { passive: false });
+  const end = () => {
+    if (y0 === null) return; y0 = null;
+    el.style.transition = '';
+    if (on && d >= TH) {
+      el.classList.add('spin'); el.style.transform = 'translate(-50%, 18px)'; el.style.opacity = 1;
+      try { navigator.vibrate && navigator.vibrate(10); } catch(e){}
+      if (DEMO) { setTimeout(() => { el.classList.remove('spin', 'go'); el.style.transform = ''; el.style.opacity = 0; toast('Обновлено'); }, 900); return; }
+      hardRefresh().finally(() => { el.classList.remove('spin', 'go'); el.style.transform = ''; el.style.opacity = 0; });
+    } else { el.style.transform = ''; el.style.opacity = 0; el.classList.remove('go'); }
+    on = false; d = 0;
+  };
+  document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
 })();
 
 /* ================= семья: фото и связь ================= */
