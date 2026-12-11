@@ -1037,6 +1037,10 @@ body{overscroll-behavior:none}
 .cv .t1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cvx{width:28px;margin-left:4px;margin-right:-6px}
 .cv:has(.cvx) {padding-right:10px}
+
+/* ===== v91: тост по центру, крутится иконка обновления ===== */
+.toast{left:0!important;right:0;margin:0 auto;width:max-content;transform:none;bottom:calc(var(--sb) + 112px)}
+#stRefresh.busy .tile svg.lc{color:#fff!important;animation:ptrs .8s linear infinite}
 </style>
 </head>
 <body>
@@ -1644,10 +1648,10 @@ $('saveCfg').onclick = () => {
 };
 
 /* ---------- «Обновить»: сбрасывает кэш данных и файлов приложения и перезагружает. Очередь неотправленных записей и настройки не трогаем ---------- */
-async function hardRefresh(){
+async function hardRefresh(silent){
   if (!navigator.onLine) { toast('Нет интернета — обновлю, когда появится связь'); return; }
-  if (queue.length || sending) { toast('Сначала дождитесь отправки записей — потом обновлю'); flush(true); return; }
-  toast('Обновляю…');
+  if (queue.length || sending) { toast('Сначала дождитесь отправки записей — потом обновлю'); flush(true); return false; }
+  if (!silent) toast('Обновляю…');
   try { const j = await api({ action: 'state', fresh: true }, 20000); if (j && j.state) setState(j.state); } catch(e){}
   ['logByMonth', 'usdrub'].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
   try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch(e){}
@@ -1662,7 +1666,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '90';
+const APP_V = '91';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2851,7 +2855,7 @@ function bindSettings(sh){
   sh.querySelector('#stSetup').onclick = () => { showSetup(); $('setupBack').classList.toggle('hidden', !cfg); };
   sh.querySelector('#stHide').onclick = () => { hideBal = !hideBal; LS.set('hideBal', hideBal); renderPanel(); };
   sh.querySelector('#stCur').onclick = () => openPanel('cur');
-  sh.querySelector('#stRefresh').onclick = () => hardRefresh();
+  sh.querySelector('#stRefresh').onclick = async () => { const b = sh.querySelector('#stRefresh'); if (b.classList.contains('busy')) return; b.classList.add('busy'); const r = await hardRefresh(true); if (r === false) b.classList.remove('busy'); };
 }
 
 
