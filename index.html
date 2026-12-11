@@ -1943,7 +1943,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '104';
+const APP_V = '105';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -3470,8 +3470,8 @@ function bindMore(sh){
 function renderHsum(){
   const el = $('hsum'); if (!el) return;
   const hr = new Date().getHours(), gr = hr < 5 ? 'Доброй ночи' : hr < 12 ? 'Доброе утро' : hr < 18 ? 'Добрый день' : 'Добрый вечер';
-  const M = (state && state.month) || null, sym = (M && M.sym) || 'р. ПМР';
-  el.innerHTML = `<span class="g">${gr}${cfg && cfg.who ? ',<br><em>' + esc(cfg.who) + '</em>' : ''}</span>` + (M ? `<span class="nums"><span><small>Сегодня</small><b>${hideBal ? MASK : (M.today ? '−' : '') + fmt(M.today || 0)}</b></span><i></i><span><small>За месяц</small><b>${hideBal ? MASK : '−' + fmt(M.spent || 0)}</b></span><i></i><span><small>Доход</small><b class="pos">${hideBal ? MASK : '+' + fmt(M.earned || 0)}</b></span><em>${esc(sym)}</em></span>` : '');
+  // на главном только приветствие: суммы трат и доходов не светим — их видно в «Кошельке»
+  el.innerHTML = `<span class="g">${gr}${cfg && cfg.who ? ',<br><em>' + esc(cfg.who) + '</em>' : ''}</span>`;
 }
 $('hsum').onclick = () => openPanel('w');
 
