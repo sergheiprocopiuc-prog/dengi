@@ -1681,7 +1681,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '93';
+const APP_V = '94';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2855,7 +2855,6 @@ function settingsHtml(){
   h += `<div class="h2"><h2>Профиль</h2></div><div class="list">
     <div class="row"><span class="tile">${ic('user-round')}</span><span class="tx"><span class="t1">${esc((cfg && cfg.who) || 'Не подключено')}</span><span class="t2">Таблица «Семейные финансы»</span></span></div>
     <button class="row" id="stSetup"><span class="tile">${ic('key-round')}</span><span class="tx"><span class="t1">Сменить пользователя или код</span><span class="t2">Код подключения — в боте, команда /app</span></span><span class="chev">${ic('chevron-right')}</span></button></div>`;
-  h += `<div class="h2"><h2>Язык</h2></div><div class="list"><button class="row" id="stLang"><span class="tile">${ic('message-circle')}</span><span class="tx"><span class="t1" data-nt>${esc(langName(lang))}</span><span class="t2">Язык приложения</span></span><span class="chev">${ic('chevron-right')}</span></button></div>`;
   h += `<div class="h2"><h2>Отображение</h2></div><div class="list">
     <button class="row" id="stHide" role="switch" aria-checked="${hideBal}"><span class="tile">${ic(hideBal ? 'eye-off' : 'eye')}</span><span class="tx"><span class="t1">Скрывать суммы</span><span class="t2">Баланс, кошельки и итоги месяца</span></span><span class="sw ${hideBal ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
     <button class="row" id="stCur"><span class="tile">${ic('coins')}</span><span class="tx"><span class="t1">Валюты</span><span class="t2">Основная: ${esc(curName(balCur))} · включено ${curOn.length}</span></span><span class="chev">${ic('chevron-right')}</span></button></div>`;
@@ -2869,7 +2868,6 @@ function settingsHtml(){
 }
 function bindSettings(sh){
   bindFamily(sh);
-  sh.querySelector('#stLang').onclick = () => openPanel('lang');
   sh.querySelector('#stSetup').onclick = () => { showSetup(); $('setupBack').classList.toggle('hidden', !cfg); };
   sh.querySelector('#stHide').onclick = () => { hideBal = !hideBal; LS.set('hideBal', hideBal); renderAll(); renderPanel(); };
   sh.querySelector('#stCur').onclick = () => openPanel('cur');
@@ -2957,7 +2955,7 @@ const LANGS = [
   ['et','Eesti','Estonian','ee'], ['lv','Latviešu','Latvian','lv'], ['lt','Lietuvių','Lithuanian','lt'], ['ga','Gaeilge','Irish','ie'], ['mt','Malti','Maltese','mt']
 ];
 const flagOf = cc => cc.toUpperCase().replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
-let lang = LS.get('lang', 'ru');
+let lang = 'ru'; try { localStorage.removeItem('lang'); } catch(e){}   // выбор языка отложен до версии в App Store
 const langName = k => (LANGS.find(x => x[0] === k) || LANGS[0])[1];
 function langHtml(){
   let h = secHead('Язык');
