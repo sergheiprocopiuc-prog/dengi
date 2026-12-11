@@ -911,6 +911,30 @@ body::before{opacity:.12!important}
   background:radial-gradient(48% 26% at 50% 50%,rgba(7,8,11,.78),rgba(7,8,11,.4) 65%,rgba(7,8,11,.12) 100%),
   linear-gradient(180deg,rgba(7,8,11,.35),rgba(7,8,11,0) 28%,rgba(7,8,11,0) 72%,rgba(7,8,11,.55))}
 .micwrap .glassd{background:radial-gradient(circle,rgba(7,8,11,.55),rgba(7,8,11,.35) 70%,rgba(7,8,11,0));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none}
+
+/* ===== v76: соты с иконками, фон едет вместе со страницей, главный без прокрутки ===== */
+.hive{position:absolute;inset:0;-webkit-mask-image:radial-gradient(90% 62% at 50% 50%,#000 35%,rgba(0,0,0,.5) 70%,transparent 100%);mask-image:radial-gradient(90% 62% at 50% 50%,#000 35%,rgba(0,0,0,.5) 70%,transparent 100%)}
+.hive .far{filter:blur(4px) brightness(1.1);opacity:.85;transform:scale(1.04);animation:none}
+.hive .near{filter:blur(1.6px);opacity:.95;animation:none}
+.hive use{color:rgba(214,220,232,.22)}
+.hive use.ig{color:rgba(226,184,101,.55)}
+.hive polygon{stroke:rgba(255,255,255,.07)}
+.hive polygon.hg{fill:rgba(226,184,101,.05);stroke:rgba(226,184,101,.2)}
+.hive::after{background:radial-gradient(36% 22% at 50% 50%,rgba(7,8,11,.7),rgba(7,8,11,.3) 70%,rgba(7,8,11,0) 100%)}
+/* главный экран — ровно в экран */
+body:not(.in-sec){overflow:hidden;height:100dvh}
+body:not(.in-sec) .app{height:calc(100dvh - var(--st) - 10px);min-height:0}
+body:not(.in-sec) .home{min-height:0;overflow:hidden}
+.home .stage{flex:1 1 auto;min-height:0;padding-top:10px}
+.stage .hint{margin-top:clamp(22px,4vh,36px)}
+.micwrap{--sz:min(56vw,30vh,236px)}
+.composer .chint{display:none}
+.composer:focus-within .chint{display:block}
+@media (max-height:780px){.quote{display:none}.hsum{margin-top:8px;padding:12px 14px}.micwrap{--sz:min(52vw,27vh,220px)}}
+@media (max-height:690px){.hsum .g{display:none}.hsum .nums{margin-top:0}}
+body.feedon:not(.in-sec){overflow:auto;height:auto}
+body.feedon:not(.in-sec) .app{height:auto;min-height:calc(100dvh - var(--st) - 10px)}
+body.feedon:not(.in-sec) .home{overflow:visible}
 </style>
 </head>
 <body>
@@ -952,9 +976,7 @@ body::before{opacity:.12!important}
     <button class="quote" id="quote" aria-label="Следующая мысль"></button>
     <div class="stage" id="stage">
       <div class="micwrap" id="micwrap">
-        <span class="glassd"></span>
-        <img class="halo" src="img/hero.webp" alt="" aria-hidden="true">
-        <div class="ring"></div><div class="ring r2"></div>
+                <div class="ring"></div><div class="ring r2"></div>
         <button class="piggy" id="piggyBtn" type="button" aria-label="Копилка"></button>
         <button class="mic" id="mic" aria-label="Удерживайте, чтобы записать голос">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/> <path d="M19 10v2a7 7 0 0 1-14 0v-2"/> <line x1="12" x2="12" y1="19" y2="22"/></svg>
@@ -1536,7 +1558,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '75';
+const APP_V = '76';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2409,7 +2431,7 @@ function renderFeed(){
     h += inboxHtml(x);
   });
   fresh.forEach(it => h += recentHtml(it));
-  box.innerHTML = h;
+  box.innerHTML = h; document.body.classList.toggle("feedon", !!h);
   box.querySelectorAll('[data-ibdel]').forEach(b => b.onclick = () => dropInbox(b.dataset.ibdel));
   box.querySelectorAll('.undo').forEach(b => b.onclick = () => askUndo(Number(b.dataset.id), b.dataset.line));
   box.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEdit(Number(b.dataset.edit), b.dataset.line, b.dataset.who));
@@ -2492,7 +2514,7 @@ function renderNet(){
   el.innerHTML = `<span class="d">${SEASON === 'val' ? VAL_DOT : ''}</span>${off ? 'Нет сети' : ''}${n ? (off ? ' · ' : '') + 'в очереди ' + n : ''}`;
   renderDstat();
 }
-function renderAll(){ renderHsum(); renderFeed(); renderPanel(); renderPiggyBtn(); piggyCelebrate(); }
+function renderAll(){ renderHsum(); renderFeed(); document.body.classList.toggle('feedon', !!($('feed') && $('feed').children.length)); renderPanel(); renderPiggyBtn(); piggyCelebrate(); }
 
 /* ---------- статус обработки на кнопке «Записать», пока открыт раздел ---------- */
 const FAB_HTML = $('fab').innerHTML;
@@ -2568,28 +2590,26 @@ $('whoName').addEventListener('input', () => document.querySelectorAll('#whoChip
 
 
 
-/* ================= фон главного: золотые соты и линии под размытием ================= */
+/* ================= фон главного: соты с иконками под размытием ================= */
 (function buildHive(){
+  const NAMES = ['coffee','car','house','shopping-basket','heart','plane','gift','utensils','fuel','wallet','piggy-bank','baby','shirt','dumbbell','graduation-cap','smartphone','paw-print','stethoscope','tv','wine','bike','sofa','briefcase','gem','coins','banknote','landmark','hammer','credit-card','tag'];
+  const sym = NAMES.map(n => `<symbol id="hv-${n}" viewBox="0 0 24 24">${ICONS[n] || ''}</symbol>`).join('');
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  function layer(R, W, H, iconK, goldK, defs){
+    const w = Math.sqrt(3) * R, rows = Math.ceil(H / (1.5 * R)) + 2, cols = Math.ceil(W / w) + 2;
+    const pts = a => [0,1,2,3,4,5].map(i => { const t = Math.PI / 180 * (60 * i - 30); return (a.x + (R - 1.5) * Math.cos(t)).toFixed(1) + ',' + (a.y + (R - 1.5) * Math.sin(t)).toFixed(1); }).join(' ');
+    let g = '';
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const a = { x: c * w + (r % 2 ? w / 2 : 0) - w / 2, y: r * 1.5 * R - R };
+      const gold = rnd() < goldK, has = rnd() < iconK;
+      g += `<polygon points="${pts(a)}" class="${gold ? 'hg' : ''}"/>`;
+      if (has) { const n = NAMES[Math.floor(rnd() * NAMES.length)], s = R * .62; g += `<use href="#hv-${n}" x="${(a.x - s / 2).toFixed(1)}" y="${(a.y - s / 2).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" class="${gold ? 'ig' : ''}"/>`; }
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round" stroke-linejoin="round">${defs ? '<defs>' + sym + '</defs>' : ''}${g}</svg>`;
+  }
   const hv = $('hive'); if (!hv) return;
-  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const W = 500, H = 1000, R = 46, w = Math.sqrt(3) * R;
-  let g = '<defs><linearGradient id="hgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3D392"/><stop offset=".5" stop-color="#E2B865"/><stop offset="1" stop-color="#8A5E22"/></linearGradient></defs>';
-  // соты
-  for (let r = -1; r < H / (1.5 * R) + 1; r++) for (let c = -1; c < W / w + 1; c++) {
-    const x = c * w + (r % 2 ? w / 2 : 0), y = r * 1.5 * R, o = (.18 + rnd() * .5).toFixed(2);
-    const pts = [0,1,2,3,4,5].map(i => { const t = Math.PI / 180 * (60 * i - 30); return (x + (R - 2) * Math.cos(t)).toFixed(1) + ',' + (y + (R - 2) * Math.sin(t)).toFixed(1); }).join(' ');
-    g += `<polygon points="${pts}" stroke="url(#hgG)" stroke-opacity="${o}" stroke-width="${rnd() < .2 ? 4.5 : 2.6}"/>`;
-  }
-  // хаотичные линии
-  for (let i = 0; i < 26; i++) {
-    const p = () => [(rnd() * 1.3 - .15) * W, (rnd() * 1.2 - .1) * H];
-    const [x0, y0] = p(), [x1, y1] = p(), [x2, y2] = p(), [x3, y3] = p();
-    g += `<path d="M${x0|0} ${y0|0}C${x1|0} ${y1|0} ${x2|0} ${y2|0} ${x3|0} ${y3|0}" stroke="url(#hgG)" stroke-width="${(.8 + rnd() * 3).toFixed(1)}" stroke-opacity="${(.35 + rnd() * .6).toFixed(2)}"/>`;
-  }
-  // искры
-  for (let i = 0; i < 40; i++) g += `<circle cx="${(rnd() * W) | 0}" cy="${(rnd() * H) | 0}" r="${(1.5 + rnd() * 4).toFixed(1)}" fill="#F3D392" fill-opacity="${(.4 + rnd() * .6).toFixed(2)}"/>`;
-  hv.querySelector('.far').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round">${g}</svg>`;
-  hv.querySelector('.near').remove();
+  hv.querySelector('.far').innerHTML = layer(54, 560, 1000, .55, .06, true);
+  hv.querySelector('.near').innerHTML = layer(36, 430, 930, .62, .08, true);
 })();
 
 /* ================= семья: фото и связь ================= */
