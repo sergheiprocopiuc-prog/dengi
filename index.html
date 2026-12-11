@@ -1348,7 +1348,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '69';
+const APP_V = '70';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2825,11 +2825,12 @@ async function api(body, timeoutMs, ctrl){
     return await r.json();
   } finally { clearTimeout(tm); }
 }
-function setState(s){ if (!s) return; state = s; LS.set('state', s); if (s.rates) LS.set('rates', s.rates); renderAll(); }
+let stateJson = '';
+function setState(s){ if (!s) return; const js = JSON.stringify(s); if (js === stateJson) return; stateJson = js; state = s; LS.set('state', s); if (s.rates) LS.set('rates', s.rates); renderAll(); }
 let refreshing = false;
-async function refresh(){
+async function refresh(fresh){
   if (refreshing || !cfg) return; refreshing = true;
-  try { const j = await api({ action: 'state' }, 20000); if (j.ok !== false) setState(j.state); } catch(e){}
+  try { const j = await api(fresh ? { action: 'state', fresh: true } : { action: 'state' }, 20000); if (j.ok !== false) setState(j.state); } catch(e){}
   refreshing = false;
 }
 
@@ -2905,7 +2906,11 @@ window.addEventListener('offline', renderNet);
 window.addEventListener('pageshow', wake);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
 setInterval(() => { flush(); if (drops.length) sendDrops(); }, 4000);
-setInterval(() => { if (!document.hidden) refresh(); }, 45000);
+// Автообновление цифр каждые 10 секунд: свежие данные с сервера (со сбросом его кэша), без перезагрузки страницы.
+// Экран перерисовывается, только если данные правда поменялись. Не трогаем, пока человек вводит текст, открыто окно или идёт запись.
+const busyUI = () => document.hidden || !navigator.onLine || document.body.classList.contains('modal-on')
+  || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) || (typeof rec !== 'undefined' && !!rec);
+setInterval(() => { if (!busyUI()) refresh(true); }, 10000);
 
 async function answer(pid, keep){
   answered.add(pid); renderFeed();
