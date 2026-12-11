@@ -1129,7 +1129,10 @@ html[data-theme=light] .vbg{display:none!important}
   linear-gradient(140deg,#7CF5C4,#17C47E 45%,#0B6E48);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px -6px rgba(23,196,126,.7)}
 .hdr .brand b{font:750 19px/1 var(--font-d);letter-spacing:-.03em;color:var(--text)}
 .pair .av{border-color:var(--bg)!important;box-shadow:0 0 0 1.5px rgba(var(--acc-rgb),.55)!important;background:var(--s3)!important}
-.pair .lk{background:var(--acc)!important}
+.pair .lk{display:none!important}
+/* статус связи: когда всё в порядке — не показываем; появляется только «Нет сети» или «в очереди N» */
+body:not(.val) .net.ok{display:none!important}
+.net:not(.ok){background:var(--glass)!important;border:1px solid var(--glass-bd)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 
 /* ---------- поверхности ---------- */
 .card,.list,.bal,.fx,.sum,.chart,.morefam,.grossline,.tip,.toggle,.netcard{background:var(--card)!important;border:1px solid var(--card-bd)!important;box-shadow:var(--shadow)}
@@ -1242,7 +1245,16 @@ html[data-theme=light] .hsum .nums>span:nth-of-type(3){background:linear-gradien
 .mic.rec{box-shadow:0 0 0 6px rgba(46,229,157,.16),0 0 0 1px rgba(150,255,210,.35),0 30px 80px -12px rgba(46,229,157,.9)!important}
 html[data-theme=light] .mic{box-shadow:0 0 0 1px rgba(14,163,113,.25),0 28px 60px -22px rgba(14,100,70,.6)!important}
 .stage .hint{color:var(--text-2)!important;font-weight:600}
-.piggy{border-radius:20px!important;background:var(--glass)!important;border:1px solid var(--glass-bd)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.piggy{background:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;gap:6px!important}
+.piggy .pring{width:64px!important;height:64px!important;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.12),rgba(255,255,255,.02) 60%),var(--glass)!important;
+  border:1px solid var(--glass-bd);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 12px 26px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)!important}
+html[data-theme=light] .piggy .pring{background:#fff!important;box-shadow:0 12px 24px -12px rgba(20,40,30,.35)!important}
+.piggy .pring .fg{stroke:var(--acc)!important;stroke-width:3!important;filter:drop-shadow(0 0 4px rgba(var(--acc-rgb),.6))}
+.piggy .pring .bg{stroke:rgba(255,255,255,.08)!important;stroke-width:3!important}
+html[data-theme=light] .piggy .pring .bg{stroke:var(--s3)!important}
+.piggy .pimg{position:relative;width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));animation:ill-float 5s ease-in-out infinite}
+.piggy b{font:700 12px/1 var(--font)!important;color:var(--text)!important;text-shadow:none!important;padding:5px 9px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-bd);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.piggy:not(.empty) b{color:var(--acc)!important}
 .composer{background:var(--glass)!important;border:1px solid var(--glass-bd)!important;border-radius:24px!important}
 .composer .send{background:var(--acc)!important;color:var(--acc-ink)!important;border-radius:50%!important}
 html[data-theme=light] .composer .send{background:#0D1410!important;color:#fff!important}
@@ -1943,7 +1955,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '105';
+const APP_V = '106';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -3497,7 +3509,7 @@ const pigS = () => (state && state.piggy) || { active: null, done: null };
 function renderPiggyBtn(){
   const b = $('piggyBtn'); if (!b) return;
   const a = pigS().active, pct = a ? a.pct : 0, C = 2 * Math.PI * 23;
-  b.innerHTML = `<span class="pring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" class="bg"/><circle cx="26" cy="26" r="23" class="fg" style="stroke-dasharray:${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}"/></svg>${pigIc(a && a.name)}</span><b>${a ? (pct >= 10 ? Math.floor(pct) : String(pct).replace('.', ',')) + '%' : 'Копилка'}</b>`;
+  b.innerHTML = `<span class="pring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" class="bg"/><circle cx="26" cy="26" r="23" class="fg" style="stroke-dasharray:${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}"/></svg><img class="pimg" src="img/3d/piggy.webp" alt="" decoding="async"></span><b>${a ? (pct >= 10 ? Math.floor(pct) : String(pct).replace('.', ',')) + '%' : 'Копилка'}</b>`;
   b.setAttribute('aria-label', a ? `Копилка «${a.name}»: заполнена на ${pct}%` : 'Открыть копилку');
   b.classList.toggle('empty', !a);
 }

@@ -1,5 +1,5 @@
 // Кэш оболочки приложения — чтобы открывалось мгновенно, даже без сети
-const CACHE = 'dengi-v105';
+const CACHE = 'dengi-v106';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png','./logo.png','./fonts/manrope-cyrillic-wght-normal.woff2','./fonts/manrope-latin-wght-normal.woff2','./fonts/wix-madefor-text-cyrillic-wght-normal.woff2','./fonts/wix-madefor-text-latin-wght-normal.woff2','./fonts/wix-madefor-display-cyrillic-wght-normal.woff2','./fonts/wix-madefor-display-latin-wght-normal.woff2','./img/orb.webp','./img/orb.mp4','./fonts/playfair-display-cyrillic-500-italic.woff2','./img/3d/wallet.webp','./img/3d/pie.webp','./img/3d/calendar.webp','./img/3d/piggy.webp','./img/3d/swap.webp','./img/3d/globe.webp','./img/3d/bulb.webp','./img/3d/shield.webp','./img/3d/gear.webp','./img/3d/rings.webp','./img/hero.webp','./img/hive.mp4','./img/hive.jpg','./img/tex.jpg'];
 
 self.addEventListener('install', e => {
