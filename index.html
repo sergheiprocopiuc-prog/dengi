@@ -798,7 +798,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .fxc .gl{stroke:rgba(255,255,255,.06)!important}
 
 /* ===== v73: раскладка — нижнее меню, пара в шапке ===== */
-html,body{overflow-x:hidden;max-width:100%}
+html,body{overflow-x:clip;max-width:100%}
 .app{overflow-x:clip}
 .stage{overflow:visible}
 .bal{overflow:hidden}
@@ -1616,7 +1616,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '81';
+const APP_V = '82';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
