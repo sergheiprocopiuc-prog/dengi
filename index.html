@@ -1191,6 +1191,8 @@ html[data-theme=light] .btn.primary,html[data-theme=light] .btn.gold{background:
 .fxd.up,.fxf b.up{color:#FF9A4D!important}
 html[data-theme=light] .fxd.up,html[data-theme=light] .fxf b.up{color:#C2410C!important}
 html[data-theme=light] .pigdel{color:#C9363D!important}
+/* невысокие экраны (iPhone SE, окно ПК): приветствие не прячем, а уменьшаем */
+@media (max-height:690px){.hsum .g{display:block!important;font-size:24px!important}.hsum{padding-top:0!important}}
 /* выбор темы */
 .throw{border-bottom:0!important;padding-bottom:4px!important}
 .thseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 14px 12px 64px;padding:4px;border-radius:14px;background:var(--s3)}
@@ -1969,7 +1971,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '108';
+const APP_V = '109';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
