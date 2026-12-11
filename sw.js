@@ -1,5 +1,5 @@
 // Кэш оболочки приложения — чтобы открывалось мгновенно, даже без сети
-const CACHE = 'dengi-v92';
+const CACHE = 'dengi-v93';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png','./logo.png','./fonts/manrope-cyrillic-wght-normal.woff2','./fonts/manrope-latin-wght-normal.woff2','./fonts/wix-madefor-text-cyrillic-wght-normal.woff2','./fonts/wix-madefor-text-latin-wght-normal.woff2','./fonts/wix-madefor-display-cyrillic-wght-normal.woff2','./fonts/wix-madefor-display-latin-wght-normal.woff2','./img/hero.webp','./img/tex.jpg'];
 
 self.addEventListener('install', e => {
@@ -14,7 +14,7 @@ self.addEventListener('fetch', e => {
   const isPage = req.mode === 'navigate' || /\/(index\.html)?(\?.*)?$/.test(new URL(req.url).pathname + new URL(req.url).search);
   if (isPage) {
     // страница — сначала из сети (свежая версия сразу), без сети — из кэша
-    e.respondWith(fetch(req, { cache: 'no-store' }).then(r => { if (r.ok) caches.open(CACHE).then(c => c.put('./index.html', r.clone())); return r; })
+    e.respondWith(fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }).then(r => { if (r.ok) caches.open(CACHE).then(c => c.put('./index.html', r.clone())); return r; })
       .catch(() => caches.match('./index.html', { ignoreSearch: true }).then(r => r || caches.match('./', { ignoreSearch: true }))));
     return;
   }

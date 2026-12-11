@@ -1135,6 +1135,13 @@ body{overscroll-behavior:none}
 <button class="fab" id="fab" aria-label="Вернуться к записи"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/> <path d="M19 10v2a7 7 0 0 1-14 0v-2"/> <line x1="12" x2="12" y1="19" y2="22"/></svg></i>Записать</button>
 
 <script>
+// если при запуске что-то сломалось — показываем причину, а не пустой экран
+window.__bootErr = e => { try { if (window.__booted) return; const d = document.getElementById('bootErr') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'bootErr' }));
+  d.style.cssText = 'position:fixed;left:16px;right:16px;top:90px;z-index:99;padding:16px;border-radius:16px;background:#2a1215;border:1px solid #ff5c67;color:#fff;font:14px/1.45 -apple-system,sans-serif;white-space:pre-wrap';
+  d.innerHTML = '<b>Приложение не запустилось.</b>\nОтправьте скриншот этого окна.\n\n' + String((e && (e.message || e.reason && e.reason.message || e.reason)) || e).slice(0, 400) + (e && e.filename ? '\n' + e.lineno + ':' + e.colno : '') + '\n\n<button onclick="location.reload()" style="margin-top:8px;padding:10px 16px;border-radius:12px;border:0;background:#E2B865;color:#1A1204;font-weight:700">Перезапустить</button>'; } catch(_){} };
+window.addEventListener('error', window.__bootErr);
+</script>
+<script>
 (() => {
 const $ = id => document.getElementById(id);
 const LS = {
@@ -1144,6 +1151,7 @@ const LS = {
 const DEMO = /[?&]demo\b/.test(location.search);
 const FORCE_SEASON = (location.search.match(/[?&]season=(\w+)/) || [])[1] || '';
 let cfg = LS.get('cfg', null);
+let hideBal = LS.get('hideBal', false);
 let feed = LS.get('feed', []);
 let state = LS.get('state', null);
 let queue = [];                       // то, что ещё не дошло до сервера (хранится в IndexedDB)
@@ -1662,7 +1670,6 @@ async function hardRefresh(silent){
   if (!silent) toast('Обновляю…');
   try { const j = await api({ action: 'state', fresh: true }, 20000); if (j && j.state) setState(j.state); } catch(e){}
   ['logByMonth', 'usdrub'].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
-  try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch(e){}
   try { if (navigator.serviceWorker) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.update().catch(() => {}))); } } catch(e){}
   location.reload();
 }
@@ -1674,7 +1681,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '92';
+const APP_V = '93';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -1813,7 +1820,7 @@ function renderPanel(){
 
 /* ---------- форматирование ---------- */
 const HID = '•••';
-const fmt = n => (typeof hideBal !== 'undefined' && hideBal) ? HID : Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ').replace('-', '−');
+const fmt = n => hideBal ? HID : Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ').replace('-', '−');
 // суммы меньше 1 (копейки/центы) показываем с дробью, чтобы не было «−$0»
 const fmtA = a => hideBal ? HID : a > 0 && a < 1 ? a.toFixed(2).replace('.', ',') : fmt(a);
 // Точная сумма для остатков кошельков: с копейками, если они есть (−415,42 р. ПМР, −$0,31)
@@ -1890,7 +1897,6 @@ const catIc = n => CAT_IC[n] || 'circle-ellipsis';
 
 /* ================= кошелёк ================= */
 let balCur = LS.get('balCur', 'PRB');
-let hideBal = LS.get('hideBal', false);
 let walOff = LS.get('walOff', []);                       // кошельки, снятые галочкой: не входят в «Общий баланс»
 const MASK = '•••••';
 const mk = s => hideBal ? MASK : s;
@@ -4015,7 +4021,8 @@ function demoApi(b){
 
 /* ================= старт ================= */
 (async () => {
-  if (cfg) showMain(); else showSetup();
+  try { if (cfg) showMain(); else showSetup(); } catch(e){ window.__bootErr(e); throw e; }
+  window.__booted = true; setTimeout(() => { const d = $('bootErr'); if (d) d.remove(); }, 0);
   await loadQueue();
   if (cfg) { renderFeed(); refresh(); flush(true); }
 })();
