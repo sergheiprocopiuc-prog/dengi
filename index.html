@@ -1219,6 +1219,8 @@ html[data-theme=light] .hsum .nums>span:nth-of-type(3){background:linear-gradien
 .quote q{font-family:var(--font-s);font-style:italic;font-weight:500;font-size:15px;color:var(--text-2)}
 .quote small{color:var(--text-3)}
 
+/* искры вокруг шара */
+.micwrap .sparks{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none}
 /* кнопка записи — стеклянный шар с частицами */
 .micwrap .glassd,.micwrap .halo{display:none!important}
 .micwrap::before{border-color:rgba(var(--acc-rgb),.16)!important}
@@ -1230,6 +1232,9 @@ html[data-theme=light] .hsum .nums>span:nth-of-type(3){background:linear-gradien
 .mic::before{animation:orb-breath 7s ease-in-out infinite}
 .mic::after{opacity:.35;mix-blend-mode:screen;animation:orb-spin 38s linear infinite}
 .mic.rec::after{opacity:.6;animation-duration:7s}
+.mic .orbv{position:absolute;left:-1%;top:-1%;width:102%;height:102%;object-fit:cover;border-radius:50%;z-index:0;pointer-events:none;animation:orb-breath 9s ease-in-out infinite}
+.mic.hasv::after{display:none}
+.mic.rec .orbv{animation-duration:1.8s}
 .mic.rec::before{animation-duration:1.6s}
 @keyframes orb-spin{to{transform:rotate(360deg)}}
 @keyframes orb-breath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
@@ -1344,10 +1349,10 @@ html[data-theme=light] .bal{background:
     <button class="hsum" id="hsum" type="button" aria-label="Открыть кошелёк"></button>
     <button class="quote" id="quote" aria-label="Следующая мысль"></button>
     <div class="stage" id="stage">
-      <div class="micwrap" id="micwrap">
+      <div class="micwrap" id="micwrap"><canvas class="sparks" id="sparks" aria-hidden="true"></canvas>
                 <div class="ring"></div><div class="ring r2"></div>
         <button class="piggy" id="piggyBtn" type="button" aria-label="Копилка"></button>
-        <button class="mic" id="mic" aria-label="Удерживайте, чтобы записать голос">
+        <button class="mic" id="mic" aria-label="Удерживайте, чтобы записать голос"><video class="orbv" src="img/orb.mp4?v=103" poster="img/orb.webp" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/> <path d="M19 10v2a7 7 0 0 1-14 0v-2"/> <line x1="12" x2="12" y1="19" y2="22"/></svg>
           <svg class="ok-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         </button>
@@ -1938,7 +1943,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '102';
+const APP_V = '103';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4292,6 +4297,58 @@ function demoApi(b){
 (function(){ const v = document.querySelector('.hvid'); if (!v) return; v.playbackRate = 1;
   const sync = () => { const on = !document.hidden && !document.body.classList.contains('in-sec'); if (on) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); };
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', sync); document.addEventListener('touchstart', sync, { once: true, passive: true }); sync(); })();
+/* живой шар: видео играет только на главном, при записи крутится быстрее */
+(function(){ const v = document.querySelector('#mic .orbv'), m = $('mic'); if (!v || !m) return;
+  v.addEventListener('playing', () => m.classList.add('hasv'), { once: true });
+  const sync = () => { const on = !document.hidden && !document.body.classList.contains('in-sec') && !$('main').classList.contains('hidden');
+    try { v.playbackRate = m.classList.contains('rec') ? 1.8 : 1; } catch(e){}
+    if (on) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); };
+  new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(sync).observe(m, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(sync).observe($('main'), { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('visibilitychange', sync); document.addEventListener('touchstart', sync, { once: true, passive: true }); sync(); })();
+/* искры от шара: медленно отлетают и гаснут (белые, мятные, тёмно-зелёные) */
+(function(){
+  const cv = $('sparks'), mic = $('mic'); if (!cv || !mic || !cv.getContext) return;
+  const ctx = cv.getContext('2d'), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLS = [[239,255,247], [46,229,157], [120,245,190], [14,122,78], [9,92,58]], W8 = [22, 34, 16, 16, 12];
+  const sprite = c => { const s = document.createElement('canvas'); s.width = s.height = 32; const g = s.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    r.addColorStop(0, `rgba(${c},1)`); r.addColorStop(.25, `rgba(${c},.85)`); r.addColorStop(.6, `rgba(${c},.18)`); r.addColorStop(1, `rgba(${c},0)`); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return s; };
+  const SPR = COLS.map(sprite);
+  const pickC = () => { let x = Math.random() * 100; for (let i = 0; i < W8.length; i++) { if ((x -= W8[i]) < 0) return i; } return 1; };
+  let P = [], S = 0, R = 0, dpr = 1, last = 0, acc = 0, raf = 0, light = false;
+  const size = () => { const m = mic.getBoundingClientRect(); R = m.width / 2; S = Math.round(R * 2 * 2.3); dpr = Math.min(2, devicePixelRatio || 1);
+    cv.style.width = cv.style.height = S + 'px'; cv.width = cv.height = Math.round(S * dpr); };
+  const spawn = boost => { const a = Math.random() * Math.PI * 2, r0 = R * (.86 + Math.random() * .16), sp = (5 + Math.random() * 11) * boost;
+    P.push({ x: Math.cos(a) * r0, y: Math.sin(a) * r0, vx: Math.cos(a) * sp + Math.sin(a) * 3, vy: Math.sin(a) * sp - Math.cos(a) * 3 - 3,
+      t: 0, life: 4.5 + Math.random() * 4.5, z: .5 + Math.random() * 1.9, c: pickC(), tw: Math.random() * 6.28, tws: 1.5 + Math.random() * 3 }); };
+  const on = () => !document.hidden && !document.body.classList.contains('in-sec') && !$('main').classList.contains('hidden');
+  const tick = now => {
+    raf = 0; if (!on()) { last = 0; return; }
+    const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
+    if (!S || Math.abs(mic.getBoundingClientRect().width / 2 - R) > 1) size();
+    const rec = mic.classList.contains('rec'), boost = rec ? 1.9 : 1, rate = (RM ? 3 : rec ? 30 : 11);
+    acc += dt * rate; while (acc > 1) { acc--; if (P.length < 160) spawn(boost); }
+    light = document.documentElement.dataset.theme === 'light';
+    ctx.setTransform(dpr, 0, 0, dpr, S / 2 * dpr, S / 2 * dpr); ctx.clearRect(-S / 2, -S / 2, S, S);
+    ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
+    const maxR = S / 2;
+    for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.t += dt;
+      p.vx *= (1 - .12 * dt); p.vy = p.vy * (1 - .12 * dt) - 1.2 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      const k = p.t / p.life, d = Math.hypot(p.x, p.y);
+      if (k >= 1 || d > maxR) { P.splice(i, 1); continue; }
+      let a = Math.min(1, p.t / .6) * (1 - k) * (1 - Math.max(0, (d - maxR * .78) / (maxR * .22))) * (.65 + .35 * Math.sin(p.tw + p.t * p.tws));
+      if (light && p.c === 0) a *= .5;
+      const s = p.z * (light ? 6 : 8.5); ctx.globalAlpha = Math.max(0, Math.min(1, light ? a : a * 1.35)); ctx.drawImage(SPR[p.c], p.x - s / 2, p.y - s / 2, s, s); }
+    ctx.globalAlpha = 1; raf = requestAnimationFrame(tick);
+  };
+  const go = () => { if (!raf && on()) raf = requestAnimationFrame(tick); };
+  addEventListener('resize', () => { S = 0; go(); });
+  document.addEventListener('visibilitychange', go);
+  new MutationObserver(go).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(go).observe($('main'), { attributes: true, attributeFilter: ['class'] });
+  go();
+})();
 /* свой значок микрофона на большой кнопке и в меню */
 document.querySelectorAll('#mic > svg:not(.ok-ic), #tab-0 b > svg').forEach(el => { const t = document.createElement('span'); t.innerHTML = ic('mic'); const n = t.firstChild; n.setAttribute('class', (el.getAttribute('class') || '') + ' lc'); el.replaceWith(n); });
 /* ================= старт ================= */
