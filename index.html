@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Деньги">
+<meta name="apple-mobile-web-app-title" content="Sota">
 <meta name="theme-color" content="#06120D">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Деньги</title>
+<title>Sota</title>
 <link rel="preload" href="fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* ==========================================================================
@@ -736,7 +736,7 @@ body.val .rec-on .mic{animation:vbeat 1.4s ease-in-out infinite}
 <!-- ======= ПОДКЛЮЧЕНИЕ ======= -->
 <div id="setup" class="setup hidden">
   <img src="logo.png" class="lg" alt="">
-  <h1>Деньги <em>на связи</em></h1>
+  <h1>Sota</h1>
   <p>Вставьте код подключения из Telegram-бота (команда <b>/app</b>) и выберите, кто вы.</p>
   <textarea id="code" placeholder="Код подключения" aria-label="Код подключения"></textarea>
   <div class="who2" id="whoChips">
@@ -753,7 +753,7 @@ body.val .rec-on .mic{animation:vbeat 1.4s ease-in-out infinite}
 <div id="main" class="app hidden">
   <header class="hdr">
     <img src="logo.png" class="logo" alt="">
-    <div class="brand"><b>Деньги <em>на связи</em></b><span class="sIcon" id="sIcon"></span></div>
+    <div class="brand"><b>Sota</b><span class="sIcon" id="sIcon"></span></div>
     <span class="net ok" id="net" role="status" aria-live="polite"><span class="d"></span></span>
     <button class="who" id="whoBtn" aria-label="Профиль и подключение">?</button>
   </header>
@@ -1348,7 +1348,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '70';
+const APP_V = '71';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
