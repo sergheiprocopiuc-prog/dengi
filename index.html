@@ -1010,6 +1010,16 @@ body.in-sec #feed{display:none}
 .psel select{height:50px;border-radius:14px;background:var(--s2);border:1px solid var(--line-2);color:var(--text);font:500 16px var(--font);padding:0 12px;-webkit-appearance:none;appearance:none}
 .pswap{align-self:center;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--s3);border:1px solid var(--line-2)}
 .pswap svg.lc{width:18px;height:18px;color:var(--gold)!important}
+
+/* ===== v87: индикатор обновления стоит на месте ===== */
+html{overscroll-behavior:none}
+body{overscroll-behavior:none}
+.ptr{transform:none!important;top:calc(var(--st) + 14px);transition:opacity .2s ease;--p:0}
+.ptr i{width:22px;height:22px;border:0;border-radius:50%;
+  background:conic-gradient(var(--gold) calc(var(--p) * 360deg),rgba(255,255,255,.12) 0);
+  -webkit-mask:radial-gradient(circle,transparent 7.5px,#000 8px);mask:radial-gradient(circle,transparent 7.5px,#000 8px);transition:none}
+.ptr.go i{background:var(--gold)}
+.ptr.spin i{background:conic-gradient(var(--gold) 270deg,transparent 0);animation:ptrs .7s linear infinite}
 </style>
 </head>
 <body>
@@ -1635,7 +1645,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '86';
+const APP_V = '87';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2852,7 +2862,7 @@ $('whoName').addEventListener('input', () => document.querySelectorAll('#whoChip
 /* ================= потянуть вниз — обновить ================= */
 (function(){
   const el = $('ptr'), TH = 72;
-  let y0 = null, x0 = 0, d = 0, on = false;
+  let y0 = null, x0 = 0, d = 0, on = false, raf = 0;
   const blocked = t => t.closest('#mic,#micwrap,textarea,input,select,.modal,.ov,[role=dialog],canvas,.chips,.curs');
   document.addEventListener('touchstart', e => {
     if (e.touches.length !== 1 || (window.scrollY || document.documentElement.scrollTop) > 0 || blocked(e.target) || document.body.classList.contains('rec-on') || $('main').classList.contains('hidden')) { y0 = null; return; }
@@ -2864,21 +2874,22 @@ $('whoName').addEventListener('input', () => document.querySelectorAll('#whoChip
     if (!on) { if (dy > 8 && dy > dx * 1.4 && (window.scrollY || 0) <= 0) on = true; else if (dy < -4 || dx > 12) { y0 = null; return; } else return; }
     e.preventDefault();
     d = Math.min(120, Math.max(0, dy - 8) * .5);
-    el.style.transition = 'none';
-    el.style.transform = `translate3d(0, ${(d - 50).toFixed(1)}px, 0)`;
-    el.style.opacity = Math.min(1, d / 40);
-    el.classList.toggle('go', d >= TH);
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0;
+      el.style.setProperty('--p', Math.min(1, d / TH).toFixed(3));
+      el.style.opacity = Math.min(1, d / 30).toFixed(2);
+      el.classList.toggle('go', d >= TH);
+    });
   }, { passive: false });
   const end = () => {
     if (y0 !== null && on && d >= TH) {}
     if (y0 === null) return; y0 = null;
-    el.style.transition = '';
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
     if (on && d >= TH) {
-      el.classList.add('spin'); el.style.transform = 'translate3d(0, 18px, 0)'; el.style.opacity = 1;
+      el.classList.add('spin'); el.style.opacity = 1;
       try { navigator.vibrate && navigator.vibrate(10); } catch(e){}
-      if (DEMO) { setTimeout(() => { el.classList.remove('spin', 'go'); el.style.transform = ''; el.style.opacity = 0; toast('Обновлено'); }, 900); return; }
-      Promise.all([refresh(true), loadAvatars()]).catch(() => {}).finally(() => { el.classList.remove('spin', 'go'); el.style.transform = ''; el.style.opacity = 0; });
-    } else { el.style.transform = ''; el.style.opacity = 0; el.classList.remove('go'); }
+      if (DEMO) { setTimeout(() => { el.classList.remove('spin', 'go'); el.style.opacity = 0; el.style.setProperty('--p', 0); toast('Обновлено'); }, 900); return; }
+      Promise.all([refresh(true), loadAvatars()]).catch(() => {}).finally(() => { el.classList.remove('spin', 'go'); el.style.opacity = 0; el.style.setProperty('--p', 0); });
+    } else { el.style.opacity = 0; el.style.setProperty('--p', 0); el.classList.remove('go'); }
     on = false; d = 0;
   };
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
