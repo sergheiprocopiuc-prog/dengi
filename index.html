@@ -1020,6 +1020,10 @@ body{overscroll-behavior:none}
   -webkit-mask:radial-gradient(circle,transparent 7.5px,#000 8px);mask:radial-gradient(circle,transparent 7.5px,#000 8px);transition:none}
 .ptr.go i{background:var(--gold)}
 .ptr.spin i{background:conic-gradient(var(--gold) 270deg,transparent 0);animation:ptrs .7s linear infinite}
+.cbrw{position:relative}
+.cbrw .fx{margin-top:12px}
+.cbrx{position:absolute;top:26px;right:62px;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--s2);border:1px solid var(--line)}
+.cbrx svg.lc{width:16px;height:16px;color:var(--text-2)!important}
 </style>
 </head>
 <body>
@@ -1645,7 +1649,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '88';
+const APP_V = '89';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2454,7 +2458,7 @@ function converterHtml(){
   let h = secHead('Конвертер', `<button class="btn ghost" id="cvClear" style="min-height:40px">${ic('eraser')}Очистить</button>`);
   h += '<div class="list">';
   CURS.forEach(([c, sym, name]) => h += `<label class="cv" data-row="${c}"><span class="tile">${sym}</span><span class="tx" style="flex:1;min-width:0"><span class="t1" style="display:block;font-size:16px;font-weight:600">${name}</span><span class="t2" style="display:block;font-size:13px;color:var(--text-2);font-variant-numeric:tabular-nums" data-r="${c}"></span></span><input data-c="${c}" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="${name}"></label>`);
-  h += `</div><div class="btns" style="margin-top:12px"><button class="btn primary block" id="cvRecord">${ic('arrow-left-right')}Записать обмен</button></div><div class="note" id="cvDate"></div><div id="fxCard">${fxHtml()}</div><div id="pairs"></div><button class="btn ghost block" id="pairAdd" style="margin-top:14px">${ic('plus')}Добавить курс для отслеживания</button>`;
+  h += `</div><div class="btns" style="margin-top:12px"><button class="btn primary block" id="cvRecord">${ic('arrow-left-right')}Записать обмен</button></div><div class="note" id="cvDate"></div><div id="pairs"></div><button class="btn ghost block" id="pairAdd" style="margin-top:14px">${ic('plus')}Добавить курс для отслеживания</button>`;
   return h;
 }
 let cvLast = null;
@@ -2478,7 +2482,7 @@ function bindConverter(){
     inp.addEventListener('input', () => { const s = inp.value.replace(/[^\d.,\s]/g, ''); if (s !== inp.value) inp.value = s; cvLast = inp; recalc(inp); });
     inp.addEventListener('focus', () => { document.querySelectorAll('.cv').forEach(r => r.classList.toggle('act-row', r.dataset.row === inp.dataset.c)); setTimeout(() => inp.select && inp.select(), 0); });
   });
-  bindFx(); loadFx(); renderPairs(); loadPairHist(); $('pairAdd').onclick = addPair;
+  renderPairs(); loadFx(); loadPairHist(); $('pairAdd').onclick = addPair;
   const cr = $('cvRecord'); if (cr) cr.onclick = () => openFxNew();
   $('cvClear').onclick = () => { document.querySelectorAll('.cv input').forEach(i => i.value = ''); document.querySelectorAll('.cv').forEach(r => r.classList.remove('act-row')); cvLast = null; };
   updateConverterRates();
@@ -2486,7 +2490,7 @@ function bindConverter(){
 
 
 /* ================= свои курсы: любые пары, онлайн + график ================= */
-let fxPairs = LS.get('fxPairs', [['USD', 'EUR'], ['EUR', 'MDL']]), pairPer = LS.get('pairPer', 30), fxHist = LS.get('fxHist', {}), histBusy = false;
+let fxPairs = LS.get('fxPairs2', null) || [['USD', 'RUB', 'cbr']].concat(LS.get('fxPairs', [['USD', 'EUR'], ['EUR', 'MDL']])), pairPer = LS.get('pairPer', 30), fxHist = LS.get('fxHist', {}), histBusy = false;
 const PAIR_PER = [[30, '1 мес', 1], [90, '3 мес', 3], [180, '6 мес', 7], [365, 'Год', 14]];
 const ONLINE = () => CUR_CAT.filter(c => c[0] !== 'PRB');
 const pairDates = () => { const [d, , st] = PAIR_PER.find(x => x[0] === pairPer) || PAIR_PER[0]; const out = []; for (let i = d; i >= 1; i -= st) out.push(new Date(Date.now() - i * 864e5).toISOString().slice(0, 10)); return out; };
@@ -2533,25 +2537,29 @@ function pairHtml(pr, i){
 }
 function renderPairs(){
   const box = $('pairs'); if (!box) return;
-  let h = fxPairs.length ? `<div class="h2" style="margin-top:22px"><h2>Мои курсы</h2></div><div class="fxp" role="group" aria-label="Период">${PAIR_PER.map(([d, l]) => `<button class="${d === pairPer ? 'on' : ''}" data-pp="${d}">${l}</button>`).join('')}</div>` : '';
-  h += fxPairs.map(pairHtml).join('');
+  let h = `<div class="h2" style="margin-top:22px"><h2>Мои курсы</h2></div>` + (fxPairs.some(p => !p[2]) ? `<div class="fxp" role="group" aria-label="Период">${PAIR_PER.map(([d, l]) => `<button class="${d === pairPer ? 'on' : ''}" data-pp="${d}">${l}</button>`).join('')}</div>` : '');
+  h += fxPairs.map((pr, i) => pr[2] === 'cbr' ? `<div class="cbrw"><div id="fxCard">${fxHtml()}</div><button class="cbrx" data-pdel="${i}" aria-label="Убрать">${ic('x')}</button></div>` : pairHtml(pr, i)).join('');
+  if (!fxPairs.length) h += `<div class="empty" style="margin-top:14px">${ic('trending-up')}Курсов пока нет — добавьте любую пару</div>`;
   box.innerHTML = h;
-  box.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { pairPer = Number(b.dataset.pp); LS.set('pairPer', pairPer); renderPairs(); loadPairHist(); });
-  box.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => { fxPairs.splice(Number(b.dataset.pdel), 1); LS.set('fxPairs', fxPairs); renderPairs(); });
-  box.querySelectorAll('[data-pflip]').forEach(b => b.onclick = () => { const k = Number(b.dataset.pflip); fxPairs[k] = [fxPairs[k][1], fxPairs[k][0]]; LS.set('fxPairs', fxPairs); renderPairs(); });
+  if (fxPairs.some(p => p[2] === 'cbr')) bindFx();
+  box.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => { pairPer = Number(b.dataset.pp); LS.set('pairPer', pairPer); fxPer = pairPer; LS.set('fxPer', fxPer); fxHover = -1; renderPairs(); loadPairHist(); });
+  box.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => { fxPairs.splice(Number(b.dataset.pdel), 1); LS.set('fxPairs2', fxPairs); renderPairs(); });
+  box.querySelectorAll('[data-pflip]').forEach(b => b.onclick = () => { const k = Number(b.dataset.pflip); fxPairs[k] = [fxPairs[k][1], fxPairs[k][0]]; LS.set('fxPairs2', fxPairs); renderPairs(); });
 }
 function addPair(){
   const opts = sel => ONLINE().map(c => `<option value="${c[0]}" ${c[0] === sel ? 'selected' : ''}>${c[3]} ${c[0]} · ${esc(c[2])}</option>`).join('');
   const m = showModal('Новый курс', `<p class="cfm">Выберите две валюты — курс будет обновляться онлайн, с графиком за выбранный период.</p>
     <div class="psel"><label>Из<select id="pA">${opts('USD')}</select></label><button class="pswap" id="pSw" aria-label="Поменять местами">${ic('arrow-up-down')}</button><label>В<select id="pB">${opts('KZT')}</select></label></div>
+    ${fxPairs.some(p => p[2] === 'cbr') ? '' : `<button class="btn ghost block" id="pCbr" style="margin-top:10px">${ic('landmark')}Официальный курс ЦБ РФ: доллар → рубль</button>`}
     <div class="note" style="margin:8px 0 0">Рубля ПМР в мировых источниках нет, поэтому в отслеживании его нет. В конвертере он остаётся по курсу из таблицы.</div>
     <div class="btns" style="margin-top:14px"><button class="btn primary block" id="pOk">${ic('plus')}Добавить</button></div>`);
+  const cb = m.querySelector('#pCbr'); if (cb) cb.onclick = () => { fxPairs.unshift(['USD', 'RUB', 'cbr']); LS.set('fxPairs2', fxPairs); closeModal(null); renderPairs(); loadFx(); };
   m.querySelector('#pSw').onclick = () => { const a = m.querySelector('#pA'), b = m.querySelector('#pB'), t = a.value; a.value = b.value; b.value = t; };
   m.querySelector('#pOk').onclick = () => {
     const a = m.querySelector('#pA').value, b = m.querySelector('#pB').value;
     if (a === b) return toast('Выберите две разные валюты');
-    if (fxPairs.some(p => p[0] === a && p[1] === b)) return toast('Такой курс уже есть');
-    fxPairs.push([a, b]); LS.set('fxPairs', fxPairs); closeModal(null); renderPairs(); loadPairHist();
+    if (fxPairs.some(p => p[0] === a && p[1] === b && !p[2])) return toast('Такой курс уже есть');
+    fxPairs.push([a, b]); LS.set('fxPairs2', fxPairs); closeModal(null); renderPairs(); loadPairHist();
     setTimeout(() => { const el = document.querySelectorAll('.pfx'); if (el.length) el[el.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120);
   };
 }
