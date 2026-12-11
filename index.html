@@ -974,6 +974,22 @@ html,body{touch-action:pan-y}
 .cmain svg.lc{width:16px;height:16px;color:var(--text-3)!important}
 .cmain.on svg.lc{color:#1A1204!important;fill:#1A1204}
 .cnote{font-size:12px}
+
+/* ===== v80: поиск с выпадающим списком ===== */
+.cdrop{position:relative;z-index:5}
+.cdd{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:min(56vh,440px);overflow-y:auto;border-radius:18px;padding:6px;
+  background:rgba(20,22,28,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.09);box-shadow:0 24px 50px -12px rgba(0,0,0,.85)}
+.ddi{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border-radius:12px;text-align:left}
+.ddi:active{background:var(--s3)}
+.ddi .flag{font-size:22px;width:28px;text-align:center;flex:none}
+.ddi .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.ddi .t1{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ddi .t2{font-size:12.5px;color:var(--text-3)}
+.ddb{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;color:#1A1204;background:var(--gold);flex:none}
+.ddb.on{background:none;color:var(--text-3);border:1px solid var(--line)}
+.ddb svg.lc{width:14px;height:14px;color:currentColor!important}
+.ddn{padding:16px;text-align:center;color:var(--text-3)}
+.cgrp{margin:16px 4px 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
 </style>
 </head>
 <body>
@@ -1599,7 +1615,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '79';
+const APP_V = '80';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -1757,9 +1773,17 @@ const CUR_CAT = [
   ['HUF','Ft','Венгерский форинт','🇭🇺','eu'], ['RON','lei','Румынский лей','🇷🇴','eu'], ['SEK','kr','Шведская крона','🇸🇪','eu'], ['NOK','kr','Норвежская крона','🇳🇴','eu'],
   ['DKK','kr','Датская крона','🇩🇰','eu'], ['ISK','kr','Исландская крона','🇮🇸','eu'], ['RSD','дин','Сербский динар','🇷🇸','eu'], ['MKD','ден','Македонский денар','🇲🇰','eu'],
   ['ALL','L','Албанский лек','🇦🇱','eu'], ['BAM','KM','Боснийская марка','🇧🇦','eu'], ['TRY','₺','Турецкая лира','🇹🇷','eu'],
-  ['CNY','¥','Китайский юань','🇨🇳','world'], ['AED','د.إ','Дирхам ОАЭ','🇦🇪','world'], ['ILS','₪','Израильский шекель','🇮🇱','world'], ['JPY','¥','Японская иена','🇯🇵','world'],
-  ['CAD','C$','Канадский доллар','🇨🇦','world'], ['AUD','A$','Австралийский доллар','🇦🇺','world'], ['THB','฿','Тайский бат','🇹🇭','world'], ['EGP','E£','Египетский фунт','🇪🇬','world'],
-  ['INR','₹','Индийская рупия','🇮🇳','world'], ['KRW','₩','Южнокорейская вона','🇰🇷','world'], ['VND','₫','Вьетнамский донг','🇻🇳','world'], ['GBX','','','','x']
+  ['CNY','¥','Китайский юань','🇨🇳','asia'], ['JPY','¥','Японская иена','🇯🇵','asia'], ['KRW','₩','Южнокорейская вона','🇰🇷','asia'], ['INR','₹','Индийская рупия','🇮🇳','asia'],
+  ['HKD','HK$','Гонконгский доллар','🇭🇰','asia'], ['SGD','S$','Сингапурский доллар','🇸🇬','asia'], ['TWD','NT$','Тайваньский доллар','🇹🇼','asia'], ['THB','฿','Тайский бат','🇹🇭','asia'],
+  ['VND','₫','Вьетнамский донг','🇻🇳','asia'], ['IDR','Rp','Индонезийская рупия','🇮🇩','asia'], ['MYR','RM','Малайзийский ринггит','🇲🇾','asia'], ['PHP','₱','Филиппинское песо','🇵🇭','asia'],
+  ['PKR','₨','Пакистанская рупия','🇵🇰','asia'], ['BDT','৳','Бангладешская така','🇧🇩','asia'], ['LKR','Rs','Шри-ланкийская рупия','🇱🇰','asia'], ['MNT','₮','Монгольский тугрик','🇲🇳','asia'],
+  ['AED','د.إ','Дирхам ОАЭ','🇦🇪','me'], ['SAR','﷼','Саудовский риял','🇸🇦','me'], ['QAR','QR','Катарский риал','🇶🇦','me'], ['KWD','KD','Кувейтский динар','🇰🇼','me'],
+  ['BHD','BD','Бахрейнский динар','🇧🇭','me'], ['OMR','OR','Оманский риал','🇴🇲','me'], ['ILS','₪','Израильский шекель','🇮🇱','me'], ['JOD','JD','Иорданский динар','🇯🇴','me'],
+  ['CAD','C$','Канадский доллар','🇨🇦','am'], ['MXN','Mex$','Мексиканское песо','🇲🇽','am'], ['BRL','R$','Бразильский реал','🇧🇷','am'], ['ARS','ARS','Аргентинское песо','🇦🇷','am'],
+  ['CLP','CLP','Чилийское песо','🇨🇱','am'], ['COP','COL$','Колумбийское песо','🇨🇴','am'], ['PEN','S/','Перуанский соль','🇵🇪','am'], ['UYU','$U','Уругвайское песо','🇺🇾','am'],
+  ['EGP','E£','Египетский фунт','🇪🇬','af'], ['ZAR','R','Южноафриканский рэнд','🇿🇦','af'], ['MAD','DH','Марокканский дирхам','🇲🇦','af'], ['TND','DT','Тунисский динар','🇹🇳','af'],
+  ['NGN','₦','Нигерийская найра','🇳🇬','af'], ['KES','KSh','Кенийский шиллинг','🇰🇪','af'],
+  ['AUD','A$','Австралийский доллар','🇦🇺','oc'], ['NZD','NZ$','Новозеландский доллар','🇳🇿','oc']
 ].filter(c => c[4] !== 'x');
 const CUR_BY = Object.fromEntries(CUR_CAT.map(c => [c[0], c]));
 const CUR_SHORT = Object.fromEntries(CUR_CAT.map(c => [c[0], c[1]]));
@@ -2799,47 +2823,65 @@ $('avIn').onchange = async e => {
 
 /* ================= раздел «Валюты» ================= */
 let curQ = '';
-const GRP = { base: 'Основные', cis: 'СНГ', eu: 'Европа', world: 'Другие страны' };
+const GRP = { base: 'Основные', cis: 'СНГ', eu: 'Европа', asia: 'Азия', me: 'Ближний Восток', am: 'Америка', af: 'Африка', oc: 'Австралия и Океания' };
 function curHtml(){
   let h = `<div class="curpg">` + secHead('Валюты');
   h += `<div class="note" style="margin:-4px 2px 12px">Включённая валюта появляется везде: в конвертере, в балансе кошелька и в пересчётах. Звёздочка — основная валюта, в ней показан общий баланс. Курсы онлайн, обновляются каждую минуту.</div>`;
-  h += `<label class="csearch">${ic('search')}<input id="curQ" type="search" placeholder="Найти валюту: тенге, KZT, злотый…" value="${esc(curQ)}" autocomplete="off" enterkeyhint="search"></label><div id="curList"></div></div>`;
+  h += `<div class="cdrop"><label class="csearch">${ic('search')}<input id="curQ" type="search" placeholder="Найти валюту: юань, KZT, злотый…" autocomplete="off" enterkeyhint="search"></label><div class="cdd hidden" id="curDD" role="listbox"></div></div><div id="curList"></div></div>`;
   return h;
 }
+const curRt = (c, R) => c[0] === 'USD' ? 'базовая для курсов' : R[c[0]] ? '1 $ = ' + nf(R[c[0]], R[c[0]] < 10 ? 3 : 2) + ' ' + (c[1] || c[0]) : 'курс загружается…';
+function curToggle(c, sh){
+  const i = curOn.indexOf(c);
+  if (i >= 0) { if (c === 'PRB' || c === balCur) return; curOn.splice(i, 1); toast(curName(c) + ' — убрана'); }
+  else { curOn.push(c); toast(curName(c) + ' — добавлена в конвертер и баланс'); }
+  LS.set('curOn', curOn); fillCur(sh);
+}
 function fillCur(sh){
-  const R = getRates(), q = curQ.trim().toLowerCase();
-  const match = c => !q || (c[0] + ' ' + c[2] + ' ' + c[1]).toLowerCase().indexOf(q) >= 0;
+  const R = getRates();
   const row = c => {
     const on = curOn.indexOf(c[0]) >= 0, main = c[0] === balCur, lock = c[0] === 'PRB';
-    const rt = c[0] === 'USD' ? 'базовая для курсов' : R[c[0]] ? '1 $ = ' + nf(R[c[0]], R[c[0]] < 10 ? 3 : 2) + ' ' + (c[1] || c[0]) : 'курс загружается…';
     return `<div class="row crow ${on ? 'on' : ''}"><button class="cchk ${on ? 'on' : ''}" data-ct="${c[0]}" role="checkbox" aria-checked="${on}" ${lock || main ? 'disabled' : ''} aria-label="${on ? 'Убрать' : 'Добавить'} ${esc(c[2])}">${on ? ic('check') : ''}</button>
-      <span class="flag" aria-hidden="true">${c[3]}</span><span class="tx"><span class="t1">${esc(c[2])}</span><span class="t2">${c[0]} · ${esc(rt)}</span></span>
+      <span class="flag" aria-hidden="true">${c[3]}</span><span class="tx"><span class="t1">${esc(c[2])}</span><span class="t2">${c[0]} · ${esc(curRt(c, R))}</span></span>
       <button class="cmain ${main ? 'on' : ''}" data-cm="${c[0]}" aria-pressed="${main}" aria-label="${main ? 'Основная валюта' : 'Сделать основной: ' + esc(c[2])}">${ic('star')}${main ? '<span>Основная</span>' : ''}</button></div>`;
   };
-  let h = '';
-  const onList = CUR_CAT.filter(c => curOn.indexOf(c[0]) >= 0 && match(c));
-  if (!q) h += `<div class="h2"><h2>Включены</h2><span class="aside">${curOn.length}</span></div><div class="list">${onList.map(row).join('')}</div>`;
+  const onList = curOn.map(k => CUR_BY[k]).filter(Boolean);
+  let h = `<div class="h2"><h2>Включены</h2><span class="aside">${onList.length}</span></div><div class="list">${onList.map(row).join('')}</div>`;
+  h += `<div class="h2"><h2>Все валюты</h2><span class="aside">${CUR_CAT.length}</span></div>`;
   Object.keys(GRP).forEach(g => {
-    const items = CUR_CAT.filter(c => c[4] === g && match(c) && (q || curOn.indexOf(c[0]) < 0));
-    if (items.length) h += `<div class="h2"><h2>${GRP[g]}</h2></div><div class="list">${items.map(row).join('')}</div>`;
+    const items = CUR_CAT.filter(c => c[4] === g);
+    if (items.length) h += `<div class="cgrp">${GRP[g]}</div><div class="list">${items.map(row).join('')}</div>`;
   });
-  if (!h) h = `<div class="empty">${ic('search')}Такой валюты нет в списке</div>`;
   const box = sh.querySelector('#curList'); box.innerHTML = h;
-  box.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => {
-    const c = b.dataset.ct, i = curOn.indexOf(c);
-    if (i >= 0) { if (c === 'PRB' || c === balCur) return; curOn.splice(i, 1); toast(curName(c) + ' убран'); }
-    else { curOn.push(c); toast(curName(c) + ' добавлен в конвертер и баланс'); }
-    LS.set('curOn', curOn); fillCur(sh);
-  });
+  box.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => curToggle(b.dataset.ct, sh));
   box.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => {
     const c = b.dataset.cm; balCur = c; LS.set('balCur', balCur);
     if (curOn.indexOf(c) < 0) { curOn.push(c); LS.set('curOn', curOn); }
     toast('Основная валюта: ' + curName(c)); fillCur(sh);
   });
 }
+function fillDD(sh){
+  const dd = sh.querySelector('#curDD'), q = curQ.trim().toLowerCase();
+  if (!q) { dd.classList.add('hidden'); dd.innerHTML = ''; return; }
+  const R = getRates();
+  const hits = CUR_CAT.filter(c => (c[0] + ' ' + c[2] + ' ' + c[1]).toLowerCase().indexOf(q) >= 0)
+    .sort((a, b) => (a[0].toLowerCase().startsWith(q) || a[2].toLowerCase().startsWith(q) ? 0 : 1) - (b[0].toLowerCase().startsWith(q) || b[2].toLowerCase().startsWith(q) ? 0 : 1)).slice(0, 8);
+  dd.innerHTML = hits.length ? hits.map(c => { const on = curOn.indexOf(c[0]) >= 0;
+    return `<button class="ddi" data-dd="${c[0]}" role="option"><span class="flag">${c[3]}</span><span class="tx"><span class="t1">${esc(c[2])}</span><span class="t2">${c[0]} · ${esc(curRt(c, R))}</span></span><span class="ddb ${on ? 'on' : ''}">${on ? ic('check') + 'Есть' : ic('plus') + 'Добавить'}</span></button>`; }).join('')
+    : `<div class="ddn">Ничего не нашлось</div>`;
+  dd.classList.remove('hidden');
+  dd.querySelectorAll('[data-dd]').forEach(b => b.onclick = () => {
+    const c = b.dataset.dd;
+    if (curOn.indexOf(c) < 0) curToggle(c, sh); else toast(curName(c) + ' уже включена');
+    curQ = ''; sh.querySelector('#curQ').value = ''; sh.querySelector('#curQ').blur(); fillDD(sh);
+  });
+}
 function bindCur(sh){
   const inp = sh.querySelector('#curQ');
-  inp.addEventListener('input', () => { curQ = inp.value; fillCur(sh); });
+  curQ = '';
+  inp.addEventListener('input', () => { curQ = inp.value; fillDD(sh); });
+  inp.addEventListener('focus', () => fillDD(sh));
+  sh.addEventListener('pointerdown', e => { if (!e.target.closest('.cdrop')) { sh.querySelector('#curDD').classList.add('hidden'); } });
   fillCur(sh);
 }
 
