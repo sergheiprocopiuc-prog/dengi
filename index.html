@@ -1024,6 +1024,19 @@ body{overscroll-behavior:none}
 .cbrw .fx{margin-top:12px}
 .cbrx{position:absolute;top:26px;right:62px;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--s2);border:1px solid var(--line)}
 .cbrx svg.lc{width:16px;height:16px;color:var(--text-2)!important}
+
+/* ===== v90: управление валютами в конвертере ===== */
+.cv{position:relative}
+.cvx{flex:none;width:32px;height:32px;margin-left:6px;border-radius:10px;display:grid;place-items:center;color:var(--text-3)}
+.cvx svg.lc{width:16px;height:16px;color:var(--text-3)!important}
+.cvadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;font-weight:600;font-size:15px;color:var(--gold-2);border-top:1px solid var(--line)}
+.cvadd svg.lc{width:18px;height:18px;color:var(--gold-2)!important}
+.pclist{margin-top:10px;max-height:56vh;overflow-y:auto}
+.cv input{width:38%!important}
+.cv .t2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv .t1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvx{width:28px;margin-left:4px;margin-right:-6px}
+.cv:has(.cvx) {padding-right:10px}
 </style>
 </head>
 <body>
@@ -1649,7 +1662,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '89';
+const APP_V = '90';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -1824,8 +1837,9 @@ const CUR_SHORT = Object.fromEntries(CUR_CAT.map(c => [c[0], c[1]]));
 const CUR_NAME = Object.fromEntries(CUR_CAT.map(c => [c[0], c[2]]));
 CUR_NAME.USD = 'Доллар'; CUR_NAME.EUR = 'Евро';
 const BASE_CURS = ['PRB', 'USD', 'EUR', 'RUB', 'MDL'];
-let curOn = LS.get('curOn', BASE_CURS.slice());
-if (curOn.indexOf('PRB') < 0) curOn.unshift('PRB');
+const OLD_USER = !!LS.get('cfg', null) || /[?&]demo\b/.test(location.search);
+let curOn = LS.get('curOn', null);
+if (!curOn) { curOn = OLD_USER ? BASE_CURS.slice() : [LS.get('balCur', 'PRB')]; LS.set('curOn', curOn); }
 const curSym = c => c === 'PRB' ? 'р. ПМР' : (CUR_SHORT[c] || c);
 // живые курсы к доллару: Coinbase (обновляется постоянно), запасной — open.er-api.com
 let liveFx = LS.get('liveFx', null);
@@ -2457,7 +2471,8 @@ function converterHtml(){
   CURS = CURS_ORDER().map(c => [c, CUR_SHORT[c] || c, CUR_NAME[c] || c]);
   let h = secHead('Конвертер', `<button class="btn ghost" id="cvClear" style="min-height:40px">${ic('eraser')}Очистить</button>`);
   h += '<div class="list">';
-  CURS.forEach(([c, sym, name]) => h += `<label class="cv" data-row="${c}"><span class="tile">${sym}</span><span class="tx" style="flex:1;min-width:0"><span class="t1" style="display:block;font-size:16px;font-weight:600">${name}</span><span class="t2" style="display:block;font-size:13px;color:var(--text-2);font-variant-numeric:tabular-nums" data-r="${c}"></span></span><input data-c="${c}" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="${name}"></label>`);
+  CURS.forEach(([c, sym, name]) => h += `<label class="cv" data-row="${c}"><span class="tile">${sym}</span><span class="tx" style="flex:1;min-width:0"><span class="t1" style="display:block;font-size:16px;font-weight:600">${name}</span><span class="t2" style="display:block;font-size:13px;color:var(--text-2);font-variant-numeric:tabular-nums" data-r="${c}"></span></span><input data-c="${c}" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="${name}">${c === balCur ? '' : `<button class="cvx" data-cvx="${c}" type="button" aria-label="Убрать ${name}">${ic('x')}</button>`}</label>`);
+  h += `<button class="cvadd" id="cvAdd" type="button">${ic('plus')}Добавить валюту</button>`;
   h += `</div><div class="btns" style="margin-top:12px"><button class="btn primary block" id="cvRecord">${ic('arrow-left-right')}Записать обмен</button></div><div class="note" id="cvDate"></div><div id="pairs"></div><button class="btn ghost block" id="pairAdd" style="margin-top:14px">${ic('plus')}Добавить курс для отслеживания</button>`;
   return h;
 }
@@ -2482,7 +2497,9 @@ function bindConverter(){
     inp.addEventListener('input', () => { const s = inp.value.replace(/[^\d.,\s]/g, ''); if (s !== inp.value) inp.value = s; cvLast = inp; recalc(inp); });
     inp.addEventListener('focus', () => { document.querySelectorAll('.cv').forEach(r => r.classList.toggle('act-row', r.dataset.row === inp.dataset.c)); setTimeout(() => inp.select && inp.select(), 0); });
   });
-  renderPairs(); loadFx(); loadPairHist(); $('pairAdd').onclick = addPair;
+  renderPairs(); loadFx();
+  document.querySelectorAll('[data-cvx]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); const c = b.dataset.cvx, i = curOn.indexOf(c); if (i < 0 || c === balCur) return; curOn.splice(i, 1); LS.set('curOn', curOn); toast(curName(c) + ' — убрана'); const sh = $('sheet'); sh.innerHTML = converterHtml(); bindConverter(); });
+  const ca = $('cvAdd'); if (ca) ca.onclick = () => pickCurrency(c => { const sh = $('sheet'); sh.innerHTML = converterHtml(); bindConverter(); }); loadPairHist(); $('pairAdd').onclick = addPair;
   const cr = $('cvRecord'); if (cr) cr.onclick = () => openFxNew();
   $('cvClear').onclick = () => { document.querySelectorAll('.cv input').forEach(i => i.value = ''); document.querySelectorAll('.cv').forEach(r => r.classList.remove('act-row')); cvLast = null; };
   updateConverterRates();
@@ -2490,7 +2507,7 @@ function bindConverter(){
 
 
 /* ================= свои курсы: любые пары, онлайн + график ================= */
-let fxPairs = LS.get('fxPairs2', null) || [['USD', 'RUB', 'cbr']].concat(LS.get('fxPairs', [['USD', 'EUR'], ['EUR', 'MDL']])), pairPer = LS.get('pairPer', 30), fxHist = LS.get('fxHist', {}), histBusy = false;
+let fxPairs = LS.get('fxPairs2', null) || (OLD_USER ? [['USD', 'RUB', 'cbr']].concat(LS.get('fxPairs', [['USD', 'EUR'], ['EUR', 'MDL']])) : []), pairPer = LS.get('pairPer', 30), fxHist = LS.get('fxHist', {}), histBusy = false;
 const PAIR_PER = [[30, '1 мес', 1], [90, '3 мес', 3], [180, '6 мес', 7], [365, 'Год', 14]];
 const ONLINE = () => CUR_CAT.filter(c => c[0] !== 'PRB');
 const pairDates = () => { const [d, , st] = PAIR_PER.find(x => x[0] === pairPer) || PAIR_PER[0]; const out = []; for (let i = d; i >= 1; i -= st) out.push(new Date(Date.now() - i * 864e5).toISOString().slice(0, 10)); return out; };
@@ -2966,6 +2983,20 @@ $('avIn').onchange = async e => {
   } catch(err){ toast('Не получилось сохранить фото'); }
 };
 
+
+/* ---------- выбор валюты с поиском (для конвертера) ---------- */
+function pickCurrency(done){
+  const m = showModal('Добавить валюту', `<label class="csearch">${ic('search')}<input id="pcQ" type="search" placeholder="Найти: юань, KZT, злотый…" autocomplete="off"></label><div class="pclist" id="pcL"></div>`);
+  const R = getRates(), q0 = m.querySelector('#pcQ'), L = m.querySelector('#pcL');
+  const draw = () => {
+    const q = q0.value.trim().toLowerCase();
+    const items = CUR_CAT.filter(c => curOn.indexOf(c[0]) < 0 && (!q || (c[0] + ' ' + c[2] + ' ' + c[1]).toLowerCase().indexOf(q) >= 0));
+    L.innerHTML = items.length ? items.map(c => `<button class="ddi" data-pc="${c[0]}"><span class="flag">${c[3]}</span><span class="tx"><span class="t1">${esc(c[2])}</span><span class="t2">${c[0]} · ${esc(curRt(c, R))}</span></span><span class="ddb">${ic('plus')}Добавить</span></button>`).join('') : `<div class="ddn">Ничего не нашлось</div>`;
+    L.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => { const c = b.dataset.pc; curOn.push(c); LS.set('curOn', curOn); toast(curName(c) + ' — добавлена'); closeModal(null); done && done(c); });
+  };
+  q0.addEventListener('input', draw); draw();
+}
+
 /* ================= раздел «Валюты» ================= */
 let curQ = '';
 const GRP = { base: 'Основные', cis: 'СНГ', eu: 'Европа', asia: 'Азия', me: 'Ближний Восток', am: 'Америка', af: 'Африка', oc: 'Австралия и Океания' };
@@ -2978,14 +3009,14 @@ function curHtml(){
 const curRt = (c, R) => c[0] === 'USD' ? 'базовая для курсов' : R[c[0]] ? '1 $ = ' + nf(R[c[0]], R[c[0]] < 10 ? 3 : 2) + ' ' + (c[1] || c[0]) : 'курс загружается…';
 function curToggle(c, sh){
   const i = curOn.indexOf(c);
-  if (i >= 0) { if (c === 'PRB' || c === balCur) return; curOn.splice(i, 1); toast(curName(c) + ' — убрана'); }
+  if (i >= 0) { if (c === balCur) return toast('Основную валюту убрать нельзя — сначала выберите другую основную'); curOn.splice(i, 1); toast(curName(c) + ' — убрана'); }
   else { curOn.push(c); toast(curName(c) + ' — добавлена в конвертер и баланс'); }
   LS.set('curOn', curOn); fillCur(sh);
 }
 function fillCur(sh){
   const R = getRates();
   const row = c => {
-    const on = curOn.indexOf(c[0]) >= 0, main = c[0] === balCur, lock = c[0] === 'PRB';
+    const on = curOn.indexOf(c[0]) >= 0, main = c[0] === balCur, lock = false;
     return `<div class="row crow ${on ? 'on' : ''}"><button class="cchk ${on ? 'on' : ''}" data-ct="${c[0]}" role="checkbox" aria-checked="${on}" ${lock || main ? 'disabled' : ''} aria-label="${on ? 'Убрать' : 'Добавить'} ${esc(c[2])}">${on ? ic('check') : ''}</button>
       <span class="flag" aria-hidden="true">${c[3]}</span><span class="tx"><span class="t1">${esc(c[2])}</span><span class="t2">${c[0]} · ${esc(curRt(c, R))}</span></span>
       <button class="cmain ${main ? 'on' : ''}" data-cm="${c[0]}" aria-pressed="${main}" aria-label="${main ? 'Основная валюта' : 'Сделать основной: ' + esc(c[2])}">${ic('star')}${main ? '<span>Основная</span>' : ''}</button></div>`;
