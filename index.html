@@ -4604,16 +4604,17 @@ async function loadWeek(force){
   weekBusy = false;
 }
 const pctD = (a, b) => b > 0 ? Math.round((a - b) / b * 100) : null;
+const dTxt = (d, a, b) => d > 300 ? '×' + Math.round(a / b) : (d > 0 ? '+' : '−') + Math.abs(d) + '%';
 function weekHtml(){
   const w = weekData;
   let h = `<div class="card wk">`;
   if (!w) return h + `<div class="wkh">${ic('calendar-range')}<span><b>Итог недели</b><small>Считаю…</small></span></div></div>`;
   const d = pctD(w.total, w.prev), cats = (w.cats || []).filter(c => c.sum > 0), list = wkOpen ? cats : cats.slice(0, 4);
   h += `<button class="wkh" id="wkT" type="button" aria-expanded="${wkOpen}">${ic('calendar-range')}<span><b>Итог недели</b><small>${esc(w.from)}–${esc(w.to)} · ${w.n} ${plural(w.n, 'запись', 'записи', 'записей')}</small></span>${ic(wkOpen ? 'chevron-down' : 'chevron-right')}</button>`;
-  h += `<div class="wksum"><b class="num">${fmt(w.total)}</b><small>${esc(w.sym)}</small>${d === null ? '' : `<span class="wkd ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${Math.abs(d)}% к прошлой неделе</span>`}</div>`;
+  h += `<div class="wksum"><b class="num">${fmt(w.total)}</b><small>${esc(w.sym)}</small>${d === null ? '' : `<span class="wkd ${d > 0 ? 'up' : 'dn'}">${dTxt(d, w.total, w.prev)} к прошлой неделе</span>`}</div>`;
   if ((w.curs || []).length > 1 || w.cash) h += `<div class="wkcur">${(w.curs || []).map(c => `<span>${esc(money(c.v, c.sym))}</span>`).join('')}${w.cash ? `<span class="cash">${ic('banknote')}наличными ${fmt(w.cash)}</span>` : ''}</div>`;
   if (!cats.length) h += `<div class="note" style="margin:8px 0 0">За неделю трат пока нет.</div>`;
-  else h += `<div class="wkl">${list.map(c => { const dd = pctD(c.sum, c.prev); return `<div class="wkr"><span>${esc(c.name)}</span><b class="num">${fmt(c.sum)}</b><em class="${dd === null ? 'new' : dd > 0 ? 'up' : 'dn'}">${dd === null ? 'новое' : (dd > 0 ? '+' : '−') + Math.abs(dd) + '%'}</em></div>`; }).join('')}</div>`;
+  else h += `<div class="wkl">${list.map(c => { const dd = pctD(c.sum, c.prev); return `<div class="wkr"><span>${esc(c.name)}</span><b class="num">${fmt(c.sum)}</b><em class="${dd === null ? 'new' : dd > 0 ? 'up' : 'dn'}">${dd === null ? 'новое' : dTxt(dd, c.sum, c.prev)}</em></div>`; }).join('')}</div>`;
   if (!wkOpen && cats.length > 4) h += `<button class="link" id="wkMore" type="button">Все категории недели (${cats.length}) ${ic('chevron-right')}</button>`;
   return h + `</div>`;
 }
