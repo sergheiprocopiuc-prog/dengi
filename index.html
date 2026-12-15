@@ -11,6 +11,7 @@
 <script>(function(){var t=localStorage.getItem("theme")||"dark";try{t=JSON.parse(t)}catch(e){}var r=t==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t;document.documentElement.setAttribute("data-theme",r==="light"?"light":"dark")})()</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
 <title>Sota</title>
 <style>
 /* ==========================================================================
@@ -779,7 +780,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 /* пустые состояния — иллюстрации */
 .empty img.ill{display:block;width:120px;height:auto;margin:0 auto 12px;opacity:.92}
 /* экран подключения */
-.setup .lg{width:200px;height:200px;border-radius:0;box-shadow:none;margin:-20px auto -16px;display:block}
+.setup .lg{width:96px;height:96px;border-radius:25%;margin:0 0 4px;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 18px 40px -12px rgba(23,196,126,.55)}
 .logo{border-radius:24%}
 
 /* иконки — светлые, золото только у действий */
@@ -1121,11 +1122,12 @@ html[data-theme=light] body::before{background:
 html[data-theme=light] .vbg{display:none!important}
 
 /* ---------- шапка ---------- */
+body.in-setup #seg,body.in-setup .fab{display:none!important}
+.tile.appmark{padding:0;object-fit:cover;background:#06261A!important;border-radius:10px}
 .hdr .logo{display:none!important}
 .hdr .brand{display:flex;align-items:center;gap:9px}
-.hdr .brand::before{content:"";width:30px;height:30px;border-radius:10px;flex:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 19.4 7.75v8.5L12 20.5 4.6 16.25v-8.5Z'/%3E%3Cpath d='M12 9.2 14.6 10.7v3L12 15.2 9.4 13.7v-3Z' fill='%23fff' stroke='none'/%3E%3C/svg%3E") center/18px no-repeat,
-  linear-gradient(140deg,#7CF5C4,#17C47E 45%,#0B6E48);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px -6px rgba(23,196,126,.7)}
+.hdr .brand::before{content:"";width:32px;height:32px;border-radius:9px;flex:none;
+  background:url(img/mark.webp) center/cover no-repeat,#06261A;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 6px 16px -6px rgba(23,196,126,.6)}
 .hdr .brand b{font:750 19px/1 var(--font-d);letter-spacing:-.03em;color:var(--text)}
 .pair .av{border-color:var(--bg)!important;box-shadow:0 0 0 1.5px rgba(var(--acc-rgb),.55)!important;background:var(--s3)!important}
 .pair .lk{display:none!important}
@@ -1406,7 +1408,7 @@ html[data-theme=light] .wkr em.up{color:#B45309}
 
 <!-- ======= ПОДКЛЮЧЕНИЕ ======= -->
 <div id="setup" class="setup hidden">
-  <img src="img/hero.webp" class="lg" alt="">
+  <img src="img/appicon.webp" class="lg" alt="Sota">
   <h1>Sota</h1>
   <p>Вставьте код подключения из Telegram-бота (команда <b>/app</b>) и выберите, кто вы.</p>
   <textarea id="code" placeholder="Код подключения" aria-label="Код подключения"></textarea>
@@ -1996,7 +1998,7 @@ if (hm) { $('code').value = hm[1]; history.replaceState(null, '', location.pathn
 if (DEMO && !cfg) cfg = { u: 'demo', k: 'demo', who: 'Сергей' };
 
 function showSetup(){
-  $('main').classList.add('hidden'); $('setup').classList.remove('hidden');
+  $('main').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.add('in-setup');
   if (window.navigator.standalone) $('a2hs').classList.add('hidden');
   if (cfg && cfg.who) $('whoName').value = cfg.who;
 }
@@ -2030,12 +2032,12 @@ async function hardRefresh(silent){
 
 /* ================= главный экран ================= */
 function showMain(){
-  $('setup').classList.add('hidden'); $('main').classList.remove('hidden');
+  $('setup').classList.add('hidden'); $('main').classList.remove('hidden'); document.body.classList.remove('in-setup');
   renderPair(); loadAvatars();
   renderQuote(false);
   renderAll();
 }
-const APP_V = '110';
+const APP_V = '111';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -3233,7 +3235,7 @@ function settingsHtml(){
     <div class="row"><span class="tile">${ic('arrow-left-right')}</span><span class="tx"><span class="t1">Курсы валют</span><span class="t2">${fxAt() ? 'Онлайн, обновлены в ' + fxAt() + ' · каждую минуту' : state && state.ratesAt ? 'Обновлены ' + esc(state.ratesAt) : 'Дата обновления неизвестна'} · рубль ПМР — из таблицы</span></span></div>
     <button class="row" id="stRefresh"><span class="tile">${ic('rotate-cw')}</span><span class="tx"><span class="t1">Обновить приложение</span><span class="t2" style="white-space:normal">Сбросить кэш, загрузить свежие данные и новую версию — без перезахода</span></span><span class="chev">${ic('chevron-right')}</span></button></div>`;
   h += settings2Html();
-  h += `<div class="h2"><h2>О приложении</h2></div><div class="list"><div class="row"><span class="tile">${ic('info')}</span><span class="tx"><span class="t1">Версия ${APP_V}</span><span class="t2" style="white-space:normal">Записывать можно и через Telegram-бота — всё попадает в одну таблицу.</span></span></div></div>`;
+  h += `<div class="h2"><h2>О приложении</h2></div><div class="list"><div class="row"><img src="img/mark.webp" class="tile appmark" alt=""><span class="tx"><span class="t1">Sota · версия ${APP_V}</span><span class="t2" style="white-space:normal">Записывать можно и через Telegram-бота — всё попадает в одну таблицу.</span></span></div></div>`;
   return h;
 }
 function bindSettings(sh){
