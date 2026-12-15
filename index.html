@@ -1096,10 +1096,10 @@ html[data-theme=light]{
   color-scheme:light;
   --bg:#F2F3EE; --s1:#FFFFFF; --s2:#F7F8F4; --s3:#EDEFE9; --s4:#E2E6DF;
   --line:rgba(12,24,18,.07); --line-2:rgba(12,24,18,.12);
-  --text:#0D1410; --text-2:#56615B; --text-3:#8B958F; --ic:#24312A;
-  --acc:#0EA371; --acc-2:#0B8A5F; --acc-rgb:14,163,113; --acc-hi-rgb:14,163,113; --acc-ink:#FFFFFF;
+  --text:#0D1410; --text-2:#56615B; --text-3:#636C67; --ic:#24312A;
+  --acc:#0B7A55; --acc-2:#0EA371; --acc-rgb:11,122,85; --acc-hi-rgb:14,163,113; --acc-ink:#FFFFFF;
   --gold-a12:rgba(14,163,113,.1); --gold-a24:rgba(14,163,113,.2);
-  --pos:#0E9F6E; --pos-a:rgba(14,159,110,.1); --neg:#E5484D; --neg-a:rgba(229,72,77,.1); --warn:#D97706;
+  --pos:#0B7A55; --pos-a:rgba(11,122,85,.1); --neg:#C9363D; --neg-a:rgba(201,54,61,.1); --warn:#B45309;
   --card:#FFFFFF; --card-bd:rgba(12,24,18,.06);
   --glass:rgba(255,255,255,.72); --glass-bd:rgba(12,24,18,.08);
   --shadow:0 18px 36px -24px rgba(20,40,30,.35);
@@ -1335,6 +1335,69 @@ html[data-theme=light] .bal{background:
   .sh h1{font-size:46px!important}
   .sh .ill3d{width:140px;height:140px;top:-18px}
 }
+
+/* ===== Sota 2.1: подсказки, живой текст, фото с компьютера, знакомство, итог недели, лимиты ===== */
+.hint2{margin-top:6px;min-height:20px;max-width:min(92vw,440px);padding:0 14px;text-align:center;font-size:13px;line-height:1.45;color:var(--text-3);transition:opacity .38s var(--ease),color var(--t);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hint2.fade{opacity:0}
+.rec-on .hint2:not(.live){opacity:0}
+.hint2.live{color:var(--text);font-size:15px;font-weight:500}
+.rec-on .hint2.live:empty::before{content:"Слушаю…";color:var(--text-3)}
+.micwrap.callout .mic{animation:callout 1.3s ease-out infinite}
+@keyframes callout{0%{box-shadow:0 0 0 0 rgba(var(--acc-rgb),.55)}100%{box-shadow:0 0 0 28px rgba(var(--acc-rgb),0)}}
+.dropov{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(5,8,7,.74);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none}
+.dropov.hidden{display:none}
+.dropin{display:flex;flex-direction:column;align-items:center;gap:8px;padding:34px 44px;border:2px dashed rgba(var(--acc-rgb),.6);border-radius:28px;color:var(--text);text-align:center}
+.dropin svg.lc{width:44px;height:44px;color:var(--acc)}
+.dropin b{font-size:19px}.dropin span{color:var(--text-2);font-size:14px}
+html[data-theme=light] .dropov{background:rgba(242,243,238,.82)}
+.onb{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(3,6,5,.64);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:fadeIn .3s var(--ease)}
+.onb.out{opacity:0;transition:opacity .3s}
+html[data-theme=light] .onb{background:rgba(230,233,226,.7)}
+.onbc{position:relative;width:min(400px,100%);background:var(--s1);border:1px solid var(--line-2);border-radius:28px;padding:30px 22px 20px;text-align:center;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.onbx{position:absolute;top:8px;right:10px;min-height:44px;padding:0 10px;color:var(--text-3);font-size:14px;font-weight:600}
+.onbi{height:168px;display:grid;place-items:center;margin:4px 0 10px}
+.onbi img{width:158px;height:158px;object-fit:contain;filter:drop-shadow(0 18px 30px rgba(var(--acc-rgb),.22));animation:vfloat 5s ease-in-out infinite}
+.onbc h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0 0 8px}
+.onbc p{color:var(--text-2);font-size:15px;line-height:1.5;margin:0 auto;max-width:330px;min-height:92px}
+.onbd{display:flex;justify-content:center;gap:6px;margin:16px 0 16px}
+.onbd i{width:7px;height:7px;border-radius:4px;background:var(--s4);transition:width var(--t),background var(--t)}
+.onbd i.on{width:22px;background:var(--acc)}
+.onbb{display:flex;gap:10px}.onbb .btn{flex:1;min-height:50px}
+.card.wk{margin:2px 0 14px;padding:12px 16px 14px}
+.wkh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:44px;color:var(--text)}
+.wkh>svg.lc:first-child{width:22px;height:22px;color:var(--acc);flex:none}
+.wkh span{flex:1;display:flex;flex-direction:column;min-width:0}.wkh b{font-size:16px}.wkh small{font-size:12px;color:var(--text-3);margin-top:1px}
+.wkh>svg.lc:last-child{width:18px;height:18px;color:var(--text-3);flex:none}
+.wksum{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 8px;margin:6px 0 2px}
+.wksum b{font-size:28px;font-weight:700;letter-spacing:-.02em}.wksum small{color:var(--text-2);font-size:14px}
+.wkd{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;align-self:center}
+.wkd.up{color:#FF9A4D;background:rgba(255,154,77,.12)}.wkd.dn{color:var(--pos);background:var(--pos-a)}
+html[data-theme=light] .wkd.up{color:#B45309;background:rgba(180,83,9,.1)}
+.wkcur{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.wkcur span{font-size:12px;font-weight:600;color:var(--text-2);background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;display:inline-flex;align-items:center;gap:5px}
+.wkcur svg.lc{width:14px;height:14px}
+.wkl{margin-top:10px;border-top:1px solid var(--line)}
+.wkr{display:grid;grid-template-columns:1fr auto 62px;gap:10px;align-items:center;min-height:40px;border-bottom:1px solid var(--line);font-size:14px}
+.wkr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wkr b{font-weight:600;font-variant-numeric:tabular-nums}
+.wkr em{font-style:normal;font-size:12px;font-weight:700;text-align:right}
+.wkr em.up{color:#FF9A4D}.wkr em.dn{color:var(--pos)}.wkr em.new{color:var(--text-3);font-weight:600}
+html[data-theme=light] .wkr em.up{color:#B45309}
+.card.wk .link{margin-top:8px}
+.back{display:inline-flex;align-items:center;gap:2px;min-height:44px;color:var(--acc);font-weight:700;margin-left:-6px}
+.back svg.lc{width:20px;height:20px}
+.lrow .tx .bar{display:block;height:5px;border-radius:3px;background:var(--s3);margin-top:7px;overflow:hidden}
+.lrow .tx .bar i{display:block;height:100%;border-radius:3px;background:var(--acc)}
+.lrow.warn .tx .bar i{background:#FF9A4D}.lrow.over .tx .bar i{background:var(--neg)}
+.lrow.over .t2{color:var(--neg)}
+.lchip{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);border:1px solid rgba(var(--acc-rgb),.38);border-radius:999px;padding:6px 10px;white-space:nowrap}
+.lchip.on{color:var(--text-2);border-color:var(--line-2)}
+.limin{display:flex;align-items:center;gap:10px;background:var(--s2);border:1px solid var(--line-2);border-radius:16px;padding:4px 14px}
+.limin input{flex:1;min-width:0;font-size:24px;font-weight:700;background:transparent;border:0;outline:0;color:var(--text);min-height:52px;font-family:inherit}
+.limin span{color:var(--text-2);font-size:14px;white-space:nowrap}
+.limbtn{display:flex;gap:10px;margin-top:14px}.limbtn .btn{flex:1;min-height:48px}
+.dinfo p{margin:0 0 12px;font-size:15px;line-height:1.5;color:var(--text-2)}.dinfo p b{color:var(--text)}.dinfo p:last-child{margin-bottom:0}
+.row.busy{opacity:.6;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.onbi img,.micwrap.callout .mic{animation:none}}
 </style>
 </head>
 <body>
@@ -1386,6 +1449,7 @@ html[data-theme=light] .bal{background:
         </button>
       </div>
       <div class="hint" id="hint">Зажмите и расскажите, что записать</div>
+      <div class="hint2" id="hint2"></div>
       <button class="recx" id="recX" type="button"><i data-ic="x"></i>Отменить запись</button>
       <div class="nyscene" aria-hidden="true">
         <svg class="drift" viewBox="0 0 400 30" preserveAspectRatio="none"><path d="M0 30V20C40 10 70 8 110 16S190 26 230 14 330 4 400 18V30z" fill="rgba(225,243,255,.08)"/><path d="M0 20C40 10 70 8 110 16S190 26 230 14 330 4 400 18" fill="none" stroke="rgba(215,238,255,.34)" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>
@@ -1971,7 +2035,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '109';
+const APP_V = '110';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2072,7 +2136,7 @@ $('quote').onclick = () => renderQuote(true);
 /* ---------- навигация ---------- */
 let panel = '';
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => openPanel(b.dataset.p));
-const TAB_OF = p => p === 'r' ? 'w' : ['c', 'a', 'p', 'set', 'm', 'cur', 'lang'].indexOf(p) >= 0 ? 'm' : p;
+const TAB_OF = p => p === 'r' ? 'w' : ['c', 'a', 'p', 'set', 'm', 'cur', 'lang', 'lim'].indexOf(p) >= 0 ? 'm' : p;
 function moveInd(tab){
 
 }
@@ -2106,6 +2170,7 @@ function renderPanel(){
   if (panel === 'p') { sh.innerHTML = piggyHtml(); bindPiggy(sh); }
   if (panel === 'a') { sh.innerHTML = recsHtml(); bindRecs(sh); }
   if (panel === 'c') { if (!sh.querySelector('.cv')) { sh.innerHTML = converterHtml(); bindConverter(); } else updateConverterRates(); }
+  if (panel === 'lim') { sh.innerHTML = limHtml(); bindLim(sh); }
 }
 
 /* ---------- форматирование ---------- */
@@ -2407,7 +2472,7 @@ function statsHtml(){
   const m = statMonth || (all[0] && all[0].m) || curMonth();
   const st = all.find(s => s.m === m);
   const mi = Number(m.slice(5)) - 1;
-  let h = secHead('Аналитика') + monthsHtml(m) + `<div class="toggle" role="tablist"><button data-mode="exp" class="${statMode === 'exp' ? 'on' : ''}">Расходы</button><button data-mode="inc" class="${statMode === 'inc' ? 'on' : ''}">Доходы</button></div>`;
+  let h = secHead('Аналитика') + weekHtml() + monthsHtml(m) + `<div class="toggle" role="tablist"><button data-mode="exp" class="${statMode === 'exp' ? 'on' : ''}">Расходы</button><button data-mode="inc" class="${statMode === 'inc' ? 'on' : ''}">Доходы</button></div>`;
   const inc = statMode === 'inc';
   const catOn = n => !statOff.has('c:' + n);
   const parts = !st ? [] : inc ? (st.income || []).map((c, i) => ({ name: c.name, sum: c.sum, full: c.sum, items: c.items || [], color: INC_COL[i % INC_COL.length] }))
@@ -2491,6 +2556,7 @@ function statsHtml(){
   return h;
 }
 function bindStats(root){
+  bindWeek(root); loadWeek();
   bindMonths(root, m => { statMonth = m; renderPanel(); });
   root.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { statMode = b.dataset.mode; renderPanel(); });
   root.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => { const k = b.dataset.ck; statOff.has(k) ? statOff.delete(k) : statOff.add(k); saveOff(); renderPanel(); });
@@ -3161,15 +3227,18 @@ function settingsHtml(){
     <button class="row" id="stHide" role="switch" aria-checked="${hideBal}"><span class="tile">${ic(hideBal ? 'eye-off' : 'eye')}</span><span class="tx"><span class="t1">Скрывать суммы</span><span class="t2">Баланс, кошельки и итоги месяца</span></span><span class="sw ${hideBal ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
     <button class="row" id="stCur"><span class="tile">${ic('coins')}</span><span class="tx"><span class="t1">Валюты</span><span class="t2">Основная: ${esc(curName(balCur))} · включено ${curOn.length}</span></span><span class="chev">${ic('chevron-right')}</span></button></div>`;
   h += `<div class="h2"><h2>Голос</h2></div><div class="list"><div class="row"><span class="tile">${ic('mic')}</span><span class="tx"><span class="t1">Микрофон ${esc(mp)}</span><span class="t2" style="white-space:normal">Зажмите кнопку и говорите — отпустите, чтобы отправить. Короткое нажатие — запись до второго нажатия. Увести палец в сторону — отмена.</span></span></div></div>`;
+  h += liveRowHtml();
   h += `<div class="h2"><h2>Связь</h2></div><div class="list">
     <div class="row"><span class="tile">${ic(off ? 'wifi-off' : 'wifi')}</span><span class="tx"><span class="t1">${off ? 'Нет интернета' : 'На связи'}</span><span class="t2">${n ? 'Ждут отправки: ' + n : 'Все записи отправлены'}</span></span></div>
     <div class="row"><span class="tile">${ic('arrow-left-right')}</span><span class="tx"><span class="t1">Курсы валют</span><span class="t2">${fxAt() ? 'Онлайн, обновлены в ' + fxAt() + ' · каждую минуту' : state && state.ratesAt ? 'Обновлены ' + esc(state.ratesAt) : 'Дата обновления неизвестна'} · рубль ПМР — из таблицы</span></span></div>
     <button class="row" id="stRefresh"><span class="tile">${ic('rotate-cw')}</span><span class="tx"><span class="t1">Обновить приложение</span><span class="t2" style="white-space:normal">Сбросить кэш, загрузить свежие данные и новую версию — без перезахода</span></span><span class="chev">${ic('chevron-right')}</span></button></div>`;
+  h += settings2Html();
   h += `<div class="h2"><h2>О приложении</h2></div><div class="list"><div class="row"><span class="tile">${ic('info')}</span><span class="tx"><span class="t1">Версия ${APP_V}</span><span class="t2" style="white-space:normal">Записывать можно и через Telegram-бота — всё попадает в одну таблицу.</span></span></div></div>`;
   return h;
 }
 function bindSettings(sh){
   bindFamily(sh);
+  bindSettings2(sh);
   sh.querySelector('#stSetup').onclick = () => { showSetup(); $('setupBack').classList.toggle('hidden', !cfg); };
   sh.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { LS.set('theme', b.dataset.th); applyTheme(); renderPanel(); });
   sh.querySelector('#stHide').onclick = () => { hideBal = !hideBal; LS.set('hideBal', hideBal); renderAll(); renderPanel(); };
@@ -3855,7 +3924,7 @@ function renderEdit(){
       const j = await api(b, 40000);
       if (j.state) setState(j.state);
       if (j.ok) {
-        toast(fee ? 'Запись изменена, комиссия добавлена' : 'Запись изменена'); delete editSrc[e.id]; ed = null; modalGuard = null; closeModal(null);
+        toast(j.curRule ? 'Запомнил: «' + j.curRule + '» — ' + curName(j.curRuleCur) + '. Дальше буду записывать так сам' : fee ? 'Запись изменена, комиссия добавлена' : 'Запись изменена'); delete editSrc[e.id]; ed = null; modalGuard = null; closeModal(null);
         Object.keys(logByMonth).forEach(k => delete logByMonth[k]); loadMonthLog(histMonth || curMonth());
         if (histQuery.trim().length >= 2) { hsRes = null; runSearch(); } return;
       }
@@ -3975,7 +4044,7 @@ async function api(body, timeoutMs, ctrl){
   } finally { clearTimeout(tm); }
 }
 let stateJson = '';
-function setState(s){ if (!s) return; const js = JSON.stringify(s); if (js === stateJson) return; stateJson = js; state = s; LS.set('state', s); if (s.rates) LS.set('rates', s.rates); renderAll(); }
+function setState(s){ if (!s) return; const js = JSON.stringify(s); if (js === stateJson) return; stateJson = js; state = s; LS.set('state', s); if (s.rates) LS.set('rates', s.rates); renderAll(); try { checkLimits(); } catch(e){} }
 let refreshing = false;
 async function refresh(fresh){
   if (refreshing || !cfg) return; refreshing = true;
@@ -4001,6 +4070,7 @@ async function flush(force){
     if (!queue.includes(q)) { /* отменили, пока ждали ответ */ }
     else if (j.busy) { q.status = 'busy'; q.next = Date.now() + 6000; }
     else if (j.ok) {
+      try { if (!j.queued && q.sentAt) perfAdd(q.kind, (Date.now() - q.sentAt) / 1000); weekAt = 0; } catch(e){}
       queue = queue.filter(x => x.cid !== q.cid); await unpersist(q.cid);
       const time = new Date(q.ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       (j.items || []).slice().reverse().forEach(it => feed.unshift({ id: it.id, line: it.line, who: cfg.who, date: time, ts: Date.now(), cid: q.cid }));
@@ -4112,6 +4182,7 @@ async function startRec(){
     };
     src.connect(proc); proc.connect(ctx.destination);
     rec = rc;
+    try { const tr = stream.getAudioTracks()[0]; if (tr) tr.onmute = () => { if (rec === rc) rc.muted = true; }; liveStart(rc); } catch(e){}
     mic.classList.add('rec'); stage.classList.add('rec-on');
     if (navigator.vibrate) navigator.vibrate(15);
     const lvTick = () => { if (rec !== rc) { micwrap.style.setProperty('--lvl', 0); return; } micwrap.style.setProperty('--lvl', (rc.lvl || 0).toFixed(3)); requestAnimationFrame(lvTick); };
@@ -4127,6 +4198,7 @@ async function startRec(){
 function stopRec(send){
   if (!rec) return;
   const r = rec; rec = null; tapMode = false;
+  let lt = ''; try { lt = liveText.trim(); liveStop(); } catch(e){}
   clearInterval(timerInt); hint.textContent = HINT;
   mic.classList.remove('rec'); stage.classList.remove('rec-on', 'willx'); willX = false;
   try { r.proc.disconnect(); r.src.disconnect(); } catch(e){}
@@ -4134,6 +4206,10 @@ function stopRec(send){
   const dur = (Date.now() - r.t0) / 1000;
   if (!send) return toast('Запись отменена');
   if (dur < 0.8) return toast('Слишком коротко — зажмите и говорите');
+  if ((r.peak < 0.006 || r.muted) && lt.length >= 3) {      // микрофон отдали распознаванию — записываем по распознанному тексту, ничего не теряем
+    mic.classList.add('done'); setTimeout(() => mic.classList.remove('done'), 900);
+    return enqueue({ kind: 'text', text: lt, label: lt });
+  }
   if (r.peak < 0.006) return toast('Тишина — ничего не отправил');
   mic.classList.add('done'); setTimeout(() => mic.classList.remove('done'), 900);
   enqueue({ kind: 'voice', mime: 'audio/wav', data: encodeWav(r.chunks, r.rate, 16000), dur: Math.round(dur), label: 'Голосовое' });
@@ -4322,6 +4398,10 @@ function demoApi(b){
     else if (b.action === 'log') r({ ok: true, log: st.log.filter(e => (e.k || '').slice(0, 7) === b.month) });
     else if (b.action === 'search') { const q = String(b.q || '').toLowerCase(), d = new Date().toISOString().slice(0, 10), hits = [{ id: 13, date: d, d, who: 'Юлия', type: 'расход', cur: 'PRB', sym: 'р. ПМР', name: 'Хлеб', cat: 'Базовые продукты', amount: 12, main: 12, store: 'Шериф' }, { id: 12, date: d, d, who: 'Юлия', type: 'расход', cur: 'PRB', sym: 'р. ПМР', name: 'хлеб и молоко', cat: 'Базовые продукты', amount: 350, main: 350 }].filter(h => h.name.toLowerCase().indexOf(q) >= 0); r({ ok: true, q, sym: 'р. ПМР', total: hits.reduce((a, h) => a + h.main, 0), totalInc: 0, count: hits.length, cExp: hits.length, cInc: 0, months: [[d.slice(0, 7), hits.reduce((a, h) => a + h.main, 0)], ['2026-10', 140]], hits, more: 0 }); }
     else if (b.action === 'usdrub') { const pts = []; let v = 92; for (let i = 365; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); if (d.getDay() === 0 || d.getDay() === 1) continue; v += Math.sin(i / 23) * .35 + (Math.random() - .52) * .6; pts.push([d.toISOString().slice(0, 10), Math.round(v * 100) / 100]); } r({ ok: true, src: 'ЦБ РФ (демо)', at: 'демо-данные', pts }); }
+    else if (b.action === 'week') { const dd = n => { const d = new Date(Date.now() - n * 864e5); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); };
+      r({ ok: true, sym: 'р. ПМР', from: dd(7), to: dd(0), n: 23, cash: 4120, total: 6890, prev: 5410, curs: [{ cur: 'PRB', sym: 'р. ПМР', v: 5320 }, { cur: 'MDL', sym: 'лей', v: 540 }, { cur: 'USD', sym: '$', v: 12 }],
+        cats: [{ name: 'Квартира и коммуналка', sum: 3500, prev: 0 }, { name: 'Базовые продукты', sum: 1240, prev: 1100 }, { name: 'Кафе и рестораны', sum: 820, prev: 1180 }, { name: 'Детские товары', sum: 420, prev: 380 }, { name: 'Авто и топливо', sum: 350, prev: 420 }, { name: 'Аптека', sum: 230, prev: 0 }, { name: 'Прочее', sum: 330, prev: 2330 }] }); }
+    else if (b.action === 'export') r({ ok: true, head: ['Дата', 'Тип', 'Сумма', 'Валюта', 'Категория', 'Описание', 'Кто', 'Кошелёк', 'Сумма 2', 'Валюта 2', 'Кошелёк 2', 'Позиции чека'], rows: [[new Date().toISOString().slice(0, 10) + ' 09:12', 'расход', 350, 'PRB', 'Базовые продукты', 'Шериф', 'Юлия', 'Наличные ПМР', '', '', '', 'хлеб 20; молоко 32,5'], [new Date().toISOString().slice(0, 10) + ' 10:40', 'расход', 60, 'PRB', 'Такси', 'такси', 'Сергей', 'Наличные ПМР', '', '', '', '']] });
     else r({ ok: true, state: st });
   }, b.action === 'add' ? 1400 : 150));
 }
@@ -4385,6 +4465,312 @@ function demoApi(b){
 })();
 /* свой значок микрофона на большой кнопке и в меню */
 document.querySelectorAll('#mic > svg:not(.ok-ic), #tab-0 b > svg').forEach(el => { const t = document.createElement('span'); t.innerHTML = ic('mic'); const n = t.firstChild; n.setAttribute('class', (el.getAttribute('class') || '') + ' lc'); el.replaceWith(n); });
+/* ================= Sota 2.1: живой текст, фото с компьютера, подсказки, знакомство, итог недели, лимиты, выгрузка, данные ================= */
+Object.assign(ICONS, {
+  'download': '<path d="M12 15V3"/> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/> <path d="m7 10 5 5 5-5"/>',
+  'gauge': '<path d="m12 14 4-4"/> <path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+  'scroll-text': '<path d="M15 12h-5"/> <path d="M15 8h-5"/> <path d="M19 17V5a2 2 0 0 0-2-2H4"/> <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+  'calendar-range': '<rect x="3" y="3" width="18" height="18" rx="2"/> <path d="M16 2v3"/> <path d="M3 9h18"/> <path d="M8 2v3"/> <path d="M17 13h-6"/> <path d="M13 17H7"/> <path d="M7 13h.01"/> <path d="M17 17h.01"/>',
+  'images': '<path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"/> <path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"/> <circle cx="13" cy="7" r="1" fill="currentColor"/> <rect x="8" y="2" width="14" height="14" rx="2"/>',
+  'shield-check': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/> <path d="m9 12 2 2 4-4"/>',
+  'sliders-horizontal': '<path d="M10 5H3"/> <path d="M12 19H3"/> <path d="M14 3v4"/> <path d="M16 17v4"/> <path d="M21 12h-9"/> <path d="M21 19h-5"/> <path d="M21 5h-7"/> <path d="M8 10v4"/> <path d="M8 12H3"/>',
+  'audio-lines': '<path d="M2 10v3"/> <path d="M6 6v11"/> <path d="M10 3v18"/> <path d="M14 8v7"/> <path d="M18 5v13"/> <path d="M22 10v3"/>'
+});
+const FINE = matchMedia('(pointer:fine)').matches;
+const mainSym = () => (state && state.month && state.month.sym) || 'р. ПМР';
+
+/* --- замер скорости и точности: только на этом телефоне --- */
+let perf = LS.get('perf', []);
+function perfAdd(kind, sec){ if (!(sec > 0 && sec < 300)) return; perf.push([kind, Math.round(sec * 10) / 10]); perf = perf.slice(-60); LS.set('perf', perf); }
+function perfInfo(){
+  const f1 = x => String(Math.round(x * 10) / 10).replace('.', ',');
+  const avg = k => { const a = perf.filter(p => p[0] === k).slice(-20); return a.length ? a.reduce((s, p) => s + p[1], 0) / a.length : null; };
+  const parts = [['voice', 'голос'], ['photo', 'фото'], ['text', 'текст']].map(([k, n]) => { const v = avg(k); return v == null ? '' : n + '\u00a0' + f1(v) + '\u00a0с'; }).filter(Boolean);
+  const rec = ((state && state.recent) || []).filter(r => r.id && !r.x && !r.secret), fx = rec.filter(r => r.fix).length;
+  return { speed: parts.length ? 'От отправки до записи: ' + parts.join(' · ') : 'Появится после первых записей с этого телефона',
+    acc: rec.length ? 'Исправляли руками ' + fx + ' из ' + rec.length + ' последних записей' : 'Точность появится после первых записей' };
+}
+
+/* --- живой текст во время записи: распознавание в браузере, только для показа --- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let liveOn = LS.get('liveTx', true), srec = null, liveText = '';
+const hint2 = $('hint2');
+function liveStart(rc){
+  liveText = '';
+  if (!SR || !liveOn || !hint2) return;
+  hint2.textContent = ''; hint2.classList.add('live');
+  try {
+    const r = new SR(); r.lang = 'ru-RU'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
+    let fin = '';
+    r.onresult = e => {
+      let im = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t + ' '; else im += t; }
+      liveText = (fin + im).replace(/\s+/g, ' ').trim();
+      if (rec === rc) hint2.textContent = liveText.length > 150 ? '…' + liveText.slice(-150) : liveText;
+    };
+    r.onerror = () => {};
+    r.onend = () => { if (rec === rc && srec === r) { try { r.start(); } catch(e){} } };
+    r.start(); srec = r;
+  } catch(e){ srec = null; }
+}
+function liveStop(){
+  const r = srec; srec = null;
+  if (r) { try { r.stop(); } catch(e){} }
+  if (hint2) setTimeout(() => { if (!rec) { hint2.classList.remove('live'); hintTick(true); } }, 1400);
+}
+
+/* --- подсказки под кнопкой записи --- */
+const HINTS = ['Скажите: «кофе 40, такси 60» — это две траты', 'Фото чека — разберу по товарам', 'Фото списка из блокнота — разнесу по тратам',
+  '«Юля купила продукты 350»', '«Поменял 100 долларов на рубли»', 'Можно выбрать фото из галереи — кнопка у поля ввода']
+  .concat(FINE ? ['Скриншот можно вставить сюда: Ctrl+V'] : []);
+let hintK = Math.floor(Math.random() * HINTS.length), hintT = 0;
+function hintTick(now){
+  if (!hint2 || hint2.classList.contains('live') || rec) return;
+  if (document.hidden || panel) return;
+  if (now) { hint2.textContent = HINTS[hintK % HINTS.length]; return; }
+  hint2.classList.add('fade');
+  setTimeout(() => { hintK++; if (!hint2.classList.contains('live') && !rec) hint2.textContent = HINTS[hintK % HINTS.length]; hint2.classList.remove('fade'); }, 380);
+}
+hintTick(true); setInterval(() => hintTick(false), 5200);
+
+/* --- фото с компьютера: вставка из буфера и перетаскивание --- */
+const imgFiles = list => Array.from(list || []).filter(f => f && /^image\//.test(f.type || ''));
+const homeReady = () => cfg && !$('main').classList.contains('hidden');
+async function addPhotos(fs){
+  if (panel) openPanel('');
+  await cAdd(fs);
+  toast(fs.length > 1 ? 'Фото добавлены — можно подписать и отправить' : 'Фото добавлено — можно подписать и отправить');
+  try { cIn.focus({ preventScroll: true }); } catch(e){}
+}
+document.addEventListener('paste', e => {
+  if (!homeReady() || document.body.classList.contains('modal-on')) return;
+  const cd = e.clipboardData; if (!cd) return;
+  let fs = imgFiles(cd.files);
+  if (!fs.length && cd.items) fs = Array.from(cd.items).filter(i => i.kind === 'file' && /^image\//.test(i.type)).map(i => i.getAsFile()).filter(Boolean);
+  if (!fs.length) return;
+  e.preventDefault(); addPhotos(fs);
+});
+const dropOv = document.createElement('div'); dropOv.className = 'dropov hidden';
+dropOv.innerHTML = `<div class="dropin">${ic('images')}<b>Отпустите — добавлю фото</b><span>Чек, скриншот или список трат</span></div>`;
+document.body.appendChild(dropOv);
+let dragN = 0;
+const hasFiles = e => !!(e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') >= 0);
+addEventListener('dragenter', e => { if (!homeReady() || !hasFiles(e)) return; e.preventDefault(); dragN++; dropOv.classList.remove('hidden'); });
+addEventListener('dragover', e => { if (homeReady() && hasFiles(e)) e.preventDefault(); });
+addEventListener('dragleave', e => { if (!hasFiles(e)) return; dragN = Math.max(0, dragN - 1); if (!dragN) dropOv.classList.add('hidden'); });
+addEventListener('drop', e => {
+  if (!hasFiles(e)) return; e.preventDefault(); dragN = 0; dropOv.classList.add('hidden');
+  if (!homeReady()) return;
+  const fs = imgFiles(e.dataTransfer.files);
+  if (!fs.length) return toast('Сюда можно перетащить только фото');
+  addPhotos(fs);
+});
+if (FINE) { const ch = document.querySelector('#textbar .chint'); if (ch) ch.textContent += ' Скриншот можно вставить Ctrl+V или перетащить в окно.'; }
+
+/* --- знакомство: три экрана для нового человека --- */
+const ONB = [
+  { img: 'img/3d/mic.webp', t: 'Скажите — и записано', b: 'Зажмите большую кнопку и скажите как есть: «кофе 40, такси 60». Sota сама разложит траты по категориям, кошелькам и валютам.' },
+  { img: 'img/3d/receipt.webp', t: 'Фото чека — по товарам', b: 'Сфотографируйте чек или выберите фото из галереи. Каждая позиция попадёт в свою категорию: хлеб — в продукты, шампунь — в уход.' },
+  { img: 'img/3d/notebook.webp', t: 'Список трат — одним фото', b: 'Записали траты за день в блокноте или в заметках? Сфотографируйте список или вставьте скриншот — Sota разнесёт его на отдельные траты. Валюту запоминает: поправите один раз — дальше сама.' }
+];
+function showOnb(){
+  if (document.querySelector('.onb')) return;
+  let k = 0;
+  const ov = document.createElement('div'); ov.className = 'onb'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Как пользоваться Sota');
+  const done = () => { LS.set('onb1', 1); ov.classList.add('out'); document.body.classList.remove('onb-on'); setTimeout(() => ov.remove(), 320); };
+  const draw = () => {
+    const s = ONB[k], last = k === ONB.length - 1;
+    ov.innerHTML = `<div class="onbc"><button class="onbx" type="button">Пропустить</button>
+      <div class="onbi"><img src="${s.img}" alt=""></div><h2>${s.t}</h2><p>${s.b}</p>
+      <div class="onbd" aria-hidden="true">${ONB.map((_, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="onbb">${k ? `<button class="btn ghost onbp" type="button">${ic('chevron-left')}Назад</button>` : ''}<button class="btn primary onbn" type="button">${last ? 'Начать' : 'Дальше'}</button></div></div>`;
+    ov.querySelector('.onbx').onclick = done;
+    ov.querySelector('.onbn').onclick = () => { if (last) done(); else { k++; draw(); } };
+    const p = ov.querySelector('.onbp'); if (p) p.onclick = () => { k--; draw(); };
+  };
+  draw(); document.body.appendChild(ov); document.body.classList.add('onb-on');
+}
+function maybeOnb(){ if (cfg && !LS.get('onb1') && !/[?&](go|noonb)\b/.test(location.search) && homeReady()) showOnb(); }
+const _showMain0 = showMain;
+showMain = function(){ const r = _showMain0.apply(this, arguments); setTimeout(maybeOnb, 600); return r; };
+
+/* --- итог недели (считает сервер по правилам аналитики) --- */
+let weekData = LS.get('week', null), weekAt = 0, weekBusy = false, wkOpen = false;
+async function loadWeek(force){
+  if (weekBusy || !cfg) return;
+  if (!force && weekData && Date.now() - weekAt < 120000) return;
+  weekBusy = true;
+  try { const j = await api({ action: 'week' }, 30000); if (j && j.ok) { weekData = j; weekAt = Date.now(); LS.set('week', j); if (panel === 's') renderPanel(); } } catch(e){}
+  weekBusy = false;
+}
+const pctD = (a, b) => b > 0 ? Math.round((a - b) / b * 100) : null;
+function weekHtml(){
+  const w = weekData;
+  let h = `<div class="card wk">`;
+  if (!w) return h + `<div class="wkh">${ic('calendar-range')}<span><b>Итог недели</b><small>Считаю…</small></span></div></div>`;
+  const d = pctD(w.total, w.prev), cats = (w.cats || []).filter(c => c.sum > 0), list = wkOpen ? cats : cats.slice(0, 4);
+  h += `<button class="wkh" id="wkT" type="button" aria-expanded="${wkOpen}">${ic('calendar-range')}<span><b>Итог недели</b><small>${esc(w.from)}–${esc(w.to)} · ${w.n} ${plural(w.n, 'запись', 'записи', 'записей')}</small></span>${ic(wkOpen ? 'chevron-down' : 'chevron-right')}</button>`;
+  h += `<div class="wksum"><b class="num">${fmt(w.total)}</b><small>${esc(w.sym)}</small>${d === null ? '' : `<span class="wkd ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${Math.abs(d)}% к прошлой неделе</span>`}</div>`;
+  if ((w.curs || []).length > 1 || w.cash) h += `<div class="wkcur">${(w.curs || []).map(c => `<span>${esc(money(c.v, c.sym))}</span>`).join('')}${w.cash ? `<span class="cash">${ic('banknote')}наличными ${fmt(w.cash)}</span>` : ''}</div>`;
+  if (!cats.length) h += `<div class="note" style="margin:8px 0 0">За неделю трат пока нет.</div>`;
+  else h += `<div class="wkl">${list.map(c => { const dd = pctD(c.sum, c.prev); return `<div class="wkr"><span>${esc(c.name)}</span><b class="num">${fmt(c.sum)}</b><em class="${dd === null ? 'new' : dd > 0 ? 'up' : 'dn'}">${dd === null ? 'новое' : (dd > 0 ? '+' : '−') + Math.abs(dd) + '%'}</em></div>`; }).join('')}</div>`;
+  if (!wkOpen && cats.length > 4) h += `<button class="link" id="wkMore" type="button">Все категории недели (${cats.length}) ${ic('chevron-right')}</button>`;
+  return h + `</div>`;
+}
+function bindWeek(root){
+  const t = root.querySelector('#wkT'), m = root.querySelector('#wkMore');
+  if (t) t.onclick = () => { wkOpen = !wkOpen; renderPanel(); };
+  if (m) m.onclick = () => { wkOpen = true; renderPanel(); };
+}
+
+/* --- лимиты на категории: выключены, пока человек сам не задаст --- */
+let limits = LS.get('limits', {}), limWarn = LS.get('limWarn', {}), limAll = false;
+function spentByCat(mk){
+  const st = ((state && state.stats) || []).find(s => s.m === mk), out = {};
+  if (st) (st.sections || []).forEach(x => (x.cats || []).forEach(c => out[c.name] = (out[c.name] || 0) + c.sum));
+  return out;
+}
+const prevMk = mk => { let y = +mk.slice(0, 4), m = +mk.slice(5) - 1; if (!m) { m = 12; y--; } return y + '-' + String(m).padStart(2, '0'); };
+function checkLimits(){
+  const ks = Object.keys(limits); if (!ks.length || !state || !state.stats) return;
+  const m = curMonth(), sp = spentByCat(m); let msg = '';
+  ks.forEach(c => {
+    const L = limits[c], v = sp[c] || 0; if (!(L > 0)) return;
+    const lvl = v >= L ? 100 : v >= L * .8 ? 80 : 0, w = limWarn[c], was = w && w.m === m ? w.l : 0;
+    if (lvl > was) {
+      limWarn[c] = { m, l: lvl };
+      const p = Math.round(v / L * 100);
+      if (!msg) msg = hideBal ? `${c}: потрачено ${p}% лимита на месяц` : lvl >= 100 ? `${c}: лимит ${fmt(L)} ${mainSym()} исчерпан — потрачено ${fmt(v)}` : `${c}: потрачено ${p}% лимита — ${fmt(v)} из ${fmt(L)} ${mainSym()}`;
+    }
+  });
+  if (!msg) return;
+  LS.set('limWarn', limWarn);
+  feed.unshift({ reply: msg, time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }), ts: Date.now() });
+  feed = feed.slice(0, 10); LS.set('feed', feed); renderFeed(); toast(msg);
+}
+function limHtml(){
+  const m = curMonth(), sp = spentByCat(m), pv = spentByCat(prevMk(m)), sym = mainSym();
+  const cats = catsOf('расход').filter(c => c.s !== 'Работа' && c.n !== 'Подарки друг другу');
+  let h = `<button class="back" id="limBack" type="button">${ic('chevron-left')}Настройки</button>` + secHead('Лимиты');
+  h += `<div class="note" style="margin:-4px 2px 12px">Лимитов нет, пока вы сами их не зададите. Задайте только там, где хотите себя придержать, — Sota предупредит на 80% и на 100% за месяц. Суммы в ${esc(sym)}, все валюты пересчитаны. Лимиты хранятся на этом телефоне.</div>`;
+  const row = c => {
+    const L = limits[c.n], v = sp[c.n] || 0, p = L > 0 ? Math.round(v / L * 100) : 0, cls = p >= 100 ? 'over' : p >= 80 ? 'warn' : '';
+    return `<button class="row lrow ${cls}" data-lim="${esc(c.n)}" type="button"><span class="tile">${ic(catIc(c.n))}</span><span class="tx"><span class="t1">${esc(c.n)}</span>` +
+      (L > 0 ? `<span class="t2">${fmt(v)} из ${fmt(L)} · ${p}%</span><span class="bar"><i style="width:${Math.min(100, p)}%"></i></span>` : `<span class="t2">${v ? 'В этом месяце ' + fmt(v) : 'В этом месяце трат нет'}${pv[c.n] ? ' · в прошлом ' + fmt(pv[c.n]) : ''}</span>`) +
+      `</span><span class="rt"><span class="lchip ${L > 0 ? 'on' : ''}">${L > 0 ? 'изменить' : '+ лимит'}</span></span></button>`;
+  };
+  const withL = cats.filter(c => limits[c.n] > 0), active = cats.filter(c => !(limits[c.n] > 0) && (sp[c.n] || pv[c.n])).sort((a, b) => (sp[b.n] || 0) - (sp[a.n] || 0)), rest = cats.filter(c => !(limits[c.n] > 0) && !sp[c.n] && !pv[c.n]);
+  if (withL.length) h += `<div class="h2"><h2>С лимитом</h2><span class="aside">${withL.length}</span></div><div class="list">${withL.map(row).join('')}</div>`;
+  if (active.length) h += `<div class="h2"><h2>Где были траты</h2></div><div class="list">${active.map(row).join('')}</div>`;
+  if (rest.length) h += limAll ? `<div class="h2"><h2>Остальные категории</h2></div><div class="list">${rest.map(row).join('')}</div>` : `<button class="link" id="limAll" type="button" style="margin-top:12px">Остальные категории (${rest.length}) ${ic('chevron-right')}</button>`;
+  return h;
+}
+function bindLim(root){
+  root.querySelector('#limBack').onclick = () => openPanel('set');
+  const a = root.querySelector('#limAll'); if (a) a.onclick = () => { limAll = true; renderPanel(); };
+  root.querySelectorAll('[data-lim]').forEach(b => b.onclick = () => editLimit(b.dataset.lim));
+}
+function editLimit(cat){
+  const m = curMonth(), v = spentByCat(m)[cat] || 0, pv = spentByCat(prevMk(m))[cat] || 0, L = limits[cat] || 0, sym = mainSym();
+  const md = showModal('Лимит: ' + cat, `<div class="note" style="margin:0 0 10px">${v ? 'В этом месяце уже ' + fmt(v) + ' ' + esc(sym) + '. ' : ''}${pv ? 'В прошлом месяце было ' + fmt(pv) + '.' : ''}</div>
+    <label class="limin"><input id="limV" type="text" inputmode="decimal" autocomplete="off" placeholder="Например, ${pv ? Math.ceil(pv / 100) * 100 : 2000}" value="${L || ''}"><span>${esc(sym)} в месяц</span></label>
+    <div class="limbtn">${L ? `<button class="btn ghost" id="limDel" type="button">Убрать лимит</button>` : ''}<button class="btn primary" id="limOk" type="button">Сохранить</button></div>`);
+  const inp = md.querySelector('#limV'); setTimeout(() => { try { inp.focus(); } catch(e){} }, 60);
+  const save = () => {
+    const x = Math.round(parseFloat(String(inp.value).replace(/\s/g, '').replace(',', '.')));
+    if (!(x > 0)) return toast('Укажите сумму');
+    limits[cat] = x; LS.set('limits', limits); if (limWarn[cat]) { delete limWarn[cat]; LS.set('limWarn', limWarn); }
+    closeModal(null); renderPanel(); toast('Лимит сохранён'); checkLimits();
+  };
+  md.querySelector('#limOk').onclick = save;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') save(); });
+  const d = md.querySelector('#limDel'); if (d) d.onclick = () => { delete limits[cat]; delete limWarn[cat]; LS.set('limits', limits); LS.set('limWarn', limWarn); closeModal(null); renderPanel(); toast('Лимит убран'); };
+}
+
+/* --- выгрузка всех записей в CSV (откроется в Excel и Google Таблицах) --- */
+async function exportCsv(btn){
+  if (btn && btn.classList.contains('busy')) return;
+  if (btn) btn.classList.add('busy');
+  try {
+    const j = await api({ action: 'export' }, 60000);
+    if (!j || !j.ok || !j.rows) throw new Error('export');
+    const q = v => { const s = typeof v === 'number' ? String(v).replace('.', ',') : String(v == null ? '' : v); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const csv = '﻿' + [j.head].concat(j.rows).map(r => r.map(q).join(';')).join('\r\n');
+    const name = 'sota-' + new Date().toISOString().slice(0, 10) + '.csv';
+    const file = new File([csv], name, { type: 'text/csv' });
+    const dl = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); };
+    const canShare = !FINE && navigator.canShare && navigator.canShare({ files: [file] });
+    const md = showModal('Выгрузка готова', `<div class="note" style="margin:0 0 12px">${j.rows.length} ${plural(j.rows.length, 'запись', 'записи', 'записей')} за всё время. Файл CSV открывается в Excel, Numbers и Google Таблицах. Разделитель — точка с запятой.</div>
+      <button class="btn primary" id="csvGo" type="button" style="width:100%">${ic('download')}${canShare ? 'Сохранить или отправить' : 'Скачать файл'}</button>`);
+    md.querySelector('#csvGo').onclick = async () => {
+      if (canShare) { try { await navigator.share({ files: [file], title: 'Sota — все записи' }); closeModal(null); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+      dl(); closeModal(null);
+    };
+  } catch(e){ toast('Не получилось выгрузить — проверьте связь'); }
+  if (btn) btn.classList.remove('busy');
+}
+
+/* --- «Где мои данные» и «Используемые материалы» --- */
+function showDataInfo(){
+  showModal('Где мои данные', `<div class="dinfo">
+    <p><b>Записи</b> хранятся в Google Таблице «Семейные финансы» на Google Диске вашей семьи. Открыть её можете вы и те, кому вы сами дали доступ.</p>
+    <p><b>Голос и фото</b> уходят на сервер приложения и в сервис распознавания (OpenAI, запасной — Google Gemini) только чтобы понять, что записать. После разбора файл удаляется с сервера, остаётся текст записи.</p>
+    <p><b>На этом телефоне</b> лежит копия, чтобы приложение работало без интернета: очередь неотправленных записей, последние данные, настройки и лимиты.</p>
+    <p><b>Telegram-бот</b> — если пишете через него, сообщения проходят через Telegram.</p>
+    <p><b>Реклама и продажа данных</b> — нет и не будет.</p>
+    <p><b>Забрать или удалить.</b> Все записи можно выгрузить файлом (Настройки → Выгрузить в Excel). Отдельную запись удаляют в истории. Чтобы удалить всё, напишите разработчику в Telegram — удалим таблицу вместе с вами.</p></div>`);
+}
+function showLicenses(){
+  showModal('Используемые материалы', `<div class="dinfo">
+    <p><b>Значки</b> — Lucide (lucide.dev), лицензия ISC. Часть значков нарисована для Sota в Midjourney и переведена в вектор.</p>
+    <p><b>Шрифты</b> — Wix Madefor Display и Wix Madefor Text, Playfair Display, Manrope. Все под SIL Open Font License 1.1.</p>
+    <p><b>Иллюстрации, видео шара и фон</b> — созданы для Sota в Midjourney на платном тарифе.</p>
+    <p><b>Курсы валют</b> — открытые источники курсов, обновляются каждую минуту; рубль ПМР — по данным таблицы семьи.</p>
+    <p><b>Распознавание</b> — OpenAI и Google Gemini.</p>
+    <p class="note">Тексты лицензий лежат вместе с приложением: файл LICENSES.txt.</p></div>`);
+}
+
+/* --- блок настроек --- */
+function settings2Html(){
+  const n = Object.keys(limits).filter(k => limits[k] > 0).length, p = perfInfo();
+  let h = `<div class="h2"><h2>Данные и контроль</h2></div><div class="list">
+    <button class="row" id="stLim" type="button"><span class="tile">${ic('sliders-horizontal')}</span><span class="tx"><span class="t1">Лимиты на категории</span><span class="t2">${n ? 'Задано: ' + n : 'Выключены — включите, если нужно'}</span></span><span class="chev">${ic('chevron-right')}</span></button>
+    <button class="row" id="stCsv" type="button"><span class="tile">${ic('download')}</span><span class="tx"><span class="t1">Выгрузить в Excel</span><span class="t2">Все записи одним файлом CSV</span></span><span class="chev">${ic('chevron-right')}</span></button>
+    <button class="row" id="stData" type="button"><span class="tile">${ic('shield-check')}</span><span class="tx"><span class="t1">Где мои данные</span><span class="t2">Где хранятся, кто видит, как удалить</span></span><span class="chev">${ic('chevron-right')}</span></button></div>`;
+  h += `<div class="h2"><h2>Помощь</h2></div><div class="list">
+    <button class="row" id="stOnb" type="button"><span class="tile">${ic('circle-help')}</span><span class="tx"><span class="t1">Как пользоваться</span><span class="t2">Голос, фото чека, список трат</span></span><span class="chev">${ic('chevron-right')}</span></button>
+    <div class="row"><span class="tile">${ic('gauge')}</span><span class="tx"><span class="t1">Скорость и точность</span><span class="t2" style="white-space:normal">${esc(p.speed)}<br>${esc(p.acc)}</span></span></div>
+    <button class="row" id="stLic" type="button"><span class="tile">${ic('scroll-text')}</span><span class="tx"><span class="t1">Используемые материалы</span><span class="t2">Значки, шрифты, иллюстрации</span></span><span class="chev">${ic('chevron-right')}</span></button></div>`;
+  return h;
+}
+function liveRowHtml(){
+  return SR ? `<div class="list" style="margin-top:8px"><button class="row" id="stLive" type="button" role="switch" aria-checked="${liveOn}"><span class="tile">${ic('audio-lines')}</span><span class="tx"><span class="t1">Текст во время записи</span><span class="t2" style="white-space:normal">Показывать, что слышит телефон, пока держите кнопку</span></span><span class="sw ${liveOn ? 'on' : ''}"><i></i></span></button></div>` : '';
+}
+function bindSettings2(sh){
+  const g = id => sh.querySelector(id);
+  if (g('#stLim')) g('#stLim').onclick = () => openPanel('lim');
+  if (g('#stCsv')) g('#stCsv').onclick = () => exportCsv(g('#stCsv'));
+  if (g('#stData')) g('#stData').onclick = showDataInfo;
+  if (g('#stLic')) g('#stLic').onclick = showLicenses;
+  if (g('#stOnb')) g('#stOnb').onclick = () => { openPanel(''); setTimeout(showOnb, 200); };
+  if (g('#stLive')) g('#stLive').onclick = () => { liveOn = !liveOn; LS.set('liveTx', liveOn); renderPanel(); };
+}
+
+/* --- ярлыки на иконке: ?go=voice | photo | week --- */
+(function(){
+  const m = location.search.match(/[?&]go=(\w+)/); if (!m) return;
+  const go = m[1];
+  try { history.replaceState(null, '', location.pathname + (DEMO ? '?demo' : '')); } catch(e){}
+  setTimeout(() => {
+    if (!cfg) return;
+    if (go === 'week') openPanel('s');
+    else if (go === 'photo') {
+      const md = showModal('Фото чека или списка', `<div class="note" style="margin:0 0 12px">Сфотографируйте чек или выберите фото из галереи — разберу по товарам. Список трат из блокнота тоже подойдёт.</div><button class="btn primary" id="goPh" type="button" style="width:100%">${ic('camera')}Выбрать фото</button>`);
+      md.querySelector('#goPh').onclick = () => { closeModal(null); $('photoIn').click(); };
+    } else if (go === 'voice') { micwrap.classList.add('callout'); hint.textContent = 'Зажмите кнопку и говорите'; setTimeout(() => { micwrap.classList.remove('callout'); if (!rec) hint.textContent = HINT; }, 5000); }
+  }, 500);
+})();
+
 /* ================= старт ================= */
 (async () => {
   try { if (cfg) showMain(); else showSetup(); } catch(e){ window.__bootErr(e); throw e; }

@@ -1,0 +1,18 @@
+Sota — используемые материалы
+=============================
+
+Значки: Lucide (https://lucide.dev)
+  Лицензия ISC. Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022
+  as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+  Permission to use, copy, modify, and/or distribute this software for any purpose with or without
+  fee is hereby granted, provided that the above copyright notice and this permission notice appear
+  in all copies. THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES.
+
+Шрифты (SIL Open Font License 1.1, полный текст — fonts/OFL.txt):
+  Wix Madefor Display, Wix Madefor Text — Copyright 2022 The Wix Madefor Project Authors
+  Playfair Display — Copyright 2017 The Playfair Display Project Authors
+  Manrope — Copyright 2018 The Manrope Project Authors
+
+Иллюстрации, видео шара, фон и часть значков — созданы для Sota в Midjourney (платный тариф).
+
+Распознавание речи и текста — OpenAI, Google Gemini (по API).
