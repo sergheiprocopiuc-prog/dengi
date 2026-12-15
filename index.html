@@ -1362,6 +1362,16 @@ html[data-theme=light] .onb{background:rgba(230,233,226,.7)}
 .onbc h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0 0 8px}
 .onbc p{color:var(--text-2);font-size:15px;line-height:1.5;margin:0 auto;max-width:330px;min-height:92px}
 .onbd{display:flex;justify-content:center;gap:6px;margin:16px 0 16px}
+.onbm{min-height:var(--onbt,0px);display:flex;flex-direction:column;justify-content:center}
+.onbt p{min-height:0!important}
+.onbl{display:flex;flex-direction:column;text-align:left;margin:12px auto 0;max-width:340px}
+.onbr{display:flex;align-items:center;gap:12px;min-height:46px}
+.onbic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;background:rgba(var(--acc-rgb),.12);color:var(--acc)}
+.onbic svg.lc{width:18px;height:18px}
+.onbr b{display:block;font-size:15px;font-weight:650;color:var(--text)}
+.onbr small{display:block;font-size:13px;color:var(--text-2);line-height:1.3;margin-top:1px}
+.onbq{display:flex;gap:9px;align-items:flex-start;text-align:left;max-width:330px;margin:14px auto 0;padding:11px 14px;border-radius:18px 18px 18px 6px;background:rgba(var(--acc-rgb),.1);border:1px solid rgba(var(--acc-rgb),.28);color:var(--text);font-size:14px;line-height:1.45}
+.onbq svg.lc{width:16px;height:16px;flex:none;margin-top:2px;color:var(--acc)}
 .onbd i{width:7px;height:7px;border-radius:4px;background:var(--s4);transition:width var(--t),background var(--t)}
 .onbd i.on{width:22px;background:var(--acc)}
 .onbb{display:flex;gap:10px}.onbb .btn{flex:1;min-height:50px}
@@ -2050,7 +2060,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '112';
+const APP_V = '113';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4585,7 +4595,15 @@ if (FINE) { const ch = document.querySelector('#textbar .chint'); if (ch) ch.tex
 
 /* --- знакомство: три экрана для нового человека --- */
 const ONB = [
-  { img: 'img/3d/mic.webp', t: 'Скажите — и записано', b: 'Зажмите большую кнопку и скажите как есть: «кофе 40, такси 60». Sota сама разложит траты по категориям, кошелькам и валютам.' },
+  { img: 'img/3d/mic.webp', t: 'Скажите в свободной форме', b: 'Зажмите кнопку и говорите как удобно, без шаблонов: траты, доходы, покупку из разных товаров или весь день разом. Sota поймёт и разложит всё по категориям, кошелькам и валютам.', q: 'Утром кофе 40, в обед такси 60, вечером продукты на 450… А, вчера ещё зарплата пришла — 12\u00a0тысяч' },
+  { t: 'Что можно записывать', b: 'Голосом, текстом или фото — всё, что происходит с деньгами семьи:', list: [
+    ['wallet', 'Траты и доходы', 'от чашки кофе до зарплаты'],
+    ['arrow-left-right', 'Обмен валюты', '«поменял 100 $ на 1\u00a0610 р.»'],
+    ['repeat', 'Переводы между кошельками', '«снял 2\u00a0000 с карты наличными»'],
+    ['hand-coins', 'Долги', 'кто кому дал и когда вернул'],
+    ['piggy-bank', 'Копилку', 'отложили или взяли на цель'],
+    ['gift', 'Подарок-сюрприз', 'второй половинке не видно до вручения'],
+    ['history', 'Прошлые дни', '«вчера», «в субботу», «15-го»'] ] },
   { img: 'img/3d/receipt.webp', t: 'Фото чека — по товарам', b: 'Сфотографируйте чек или выберите фото из галереи. Каждая позиция попадёт в свою категорию: хлеб — в продукты, шампунь — в уход.' },
   { img: 'img/3d/notebook.webp', t: 'Список трат — одним фото', b: 'Записали траты за день в блокноте или в заметках? Сфотографируйте список или вставьте скриншот — Sota разнесёт его на отдельные траты. Валюту запоминает: поправите один раз — дальше сама.' }
 ];
@@ -4597,14 +4615,16 @@ function showOnb(){
   const draw = () => {
     const s = ONB[k], last = k === ONB.length - 1;
     ov.innerHTML = `<div class="onbc"><button class="onbx" type="button">Пропустить</button>
-      <div class="onbi"><img src="${s.img}" alt=""></div><h2>${s.t}</h2><p>${s.b}</p>
+      <div class="onbm">${s.img ? `<div class="onbi"><img src="${s.img}" alt=""></div>` : ''}<div class="onbt"><h2>${s.t}</h2><p>${s.b}</p>${s.list ? `<div class="onbl">${s.list.map(r => `<div class="onbr"><span class="onbic">${ic(r[0])}</span><span><b>${r[1]}</b><small>${r[2]}</small></span></div>`).join('')}</div>` : ''}${s.q ? `<div class="onbq">${ic('mic')}<span>«${s.q}»</span></div>` : ''}</div></div>
       <div class="onbd" aria-hidden="true">${ONB.map((_, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join('')}</div>
       <div class="onbb">${k ? `<button class="btn ghost onbp" type="button">${ic('chevron-left')}Назад</button>` : ''}<button class="btn primary onbn" type="button">${last ? 'Начать' : 'Дальше'}</button></div></div>`;
     ov.querySelector('.onbx').onclick = done;
     ov.querySelector('.onbn').onclick = () => { if (last) done(); else { k++; draw(); } };
     const p = ov.querySelector('.onbp'); if (p) p.onclick = () => { k--; draw(); };
   };
-  draw(); document.body.appendChild(ov); document.body.classList.add('onb-on');
+  document.body.appendChild(ov); document.body.classList.add('onb-on');
+  try { ov.style.setProperty('--onbt', '0px'); let mx = 0; for (k = 0; k < ONB.length; k++) { draw(); mx = Math.max(mx, ov.querySelector('.onbm').offsetHeight); } ov.style.setProperty('--onbt', mx + 'px'); } catch(e){}
+  k = 0; draw();
 }
 function maybeOnb(){ if (cfg && !LS.get('onb1') && !/[?&](go|noonb)\b/.test(location.search) && homeReady()) showOnb(); }
 const _showMain0 = showMain;
