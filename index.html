@@ -1379,12 +1379,25 @@ html[data-theme=light] .wkd.up{color:#B45309;background:rgba(180,83,9,.1)}
 .wkcur span{font-size:12px;font-weight:600;color:var(--text-2);background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;display:inline-flex;align-items:center;gap:5px}
 .wkcur svg.lc{width:14px;height:14px}
 .wkl{margin-top:10px;border-top:1px solid var(--line)}
-.wkr{display:grid;grid-template-columns:1fr auto 62px;gap:10px;align-items:center;min-height:40px;border-bottom:1px solid var(--line);font-size:14px}
+.wkr{display:grid;grid-template-columns:1fr auto 74px;gap:10px;align-items:center;min-height:40px;border-bottom:1px solid var(--line);font-size:14px}
 .wkr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wkr b{font-weight:600;font-variant-numeric:tabular-nums}
 .wkr em{font-style:normal;font-size:12px;font-weight:700;text-align:right}
 .wkr em.up{color:#FF9A4D}.wkr em.dn{color:var(--pos)}.wkr em.new{color:var(--text-3);font-weight:600}
 html[data-theme=light] .wkr em.up{color:#B45309}
 .card.wk .link{margin-top:8px}
+.wklab{font-size:13px;color:var(--text-2);margin:8px 0 0}
+.wksum{margin-top:2px!important}
+.wkcmp{display:flex;align-items:flex-start;gap:7px;font-size:13px;font-weight:600;color:var(--text-2);margin:4px 0 2px;line-height:1.35}
+.wkcmp svg.lc{width:16px;height:16px;flex:none;margin-top:1px}
+.wkcmp i{font-style:normal;font-weight:500;color:var(--text-3)}
+.wkcmp.up{color:#FF9A4D}.wkcmp.dn{color:var(--pos)}
+html[data-theme=light] .wkcmp.up{color:#B45309}
+.wkfs{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--s2);border:1px solid var(--line)}
+.wkf{display:flex;justify-content:space-between;gap:12px;font-size:13px;min-height:26px;align-items:center}
+.wkf span{color:var(--text-2)}.wkf b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.wkn{font-size:11.5px;color:var(--text-3);margin-top:4px;line-height:1.35}
+.wkhd{display:flex;justify-content:space-between;align-items:center;min-height:32px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--text-3);font-weight:600}
+.wkf .nw{white-space:nowrap}.wkf b{flex:1 1 auto;min-width:0}
 .back{display:inline-flex;align-items:center;gap:2px;min-height:44px;color:var(--acc);font-weight:700;margin-left:-6px}
 .back svg.lc{width:20px;height:20px}
 .lrow .tx .bar{display:block;height:5px;border-radius:3px;background:var(--s3);margin-top:7px;overflow:hidden}
@@ -2037,7 +2050,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '111';
+const APP_V = '112';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4469,6 +4482,7 @@ function demoApi(b){
 document.querySelectorAll('#mic > svg:not(.ok-ic), #tab-0 b > svg').forEach(el => { const t = document.createElement('span'); t.innerHTML = ic('mic'); const n = t.firstChild; n.setAttribute('class', (el.getAttribute('class') || '') + ' lc'); el.replaceWith(n); });
 /* ================= Sota 2.1: живой текст, фото с компьютера, подсказки, знакомство, итог недели, лимиты, выгрузка, данные ================= */
 Object.assign(ICONS, {
+  'trending-down': '<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/> <polyline points="16 17 22 17 22 11"/>',
   'download': '<path d="M12 15V3"/> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/> <path d="m7 10 5 5 5-5"/>',
   'gauge': '<path d="m12 14 4-4"/> <path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
   'scroll-text': '<path d="M15 12h-5"/> <path d="M15 8h-5"/> <path d="M19 17V5a2 2 0 0 0-2-2H4"/> <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
@@ -4606,18 +4620,26 @@ async function loadWeek(force){
   weekBusy = false;
 }
 const pctD = (a, b) => b > 0 ? Math.round((a - b) / b * 100) : null;
-const dTxt = (d, a, b) => d > 300 ? '×' + Math.round(a / b) : (d > 0 ? '+' : '−') + Math.abs(d) + '%';
+const dTxt = (d, a, b) => { if (d > 300) { const n = Math.round(a / b); return 'в ' + n + ' ' + plural(n, 'раз', 'раза', 'раз'); } return d === 0 ? 'так же' : (d > 0 ? '+' : '−') + Math.abs(d) + '%'; };
+const wkCmp = (d, a, b) => { if (d > 300) { const n = Math.round(a / b); return 'В ' + n + ' ' + plural(n, 'раз', 'раза', 'раз') + ' больше, чем неделей раньше'; } if (d === 0) return 'Столько же, сколько неделей раньше'; return 'На ' + Math.abs(d) + '% ' + (d > 0 ? 'больше' : 'меньше') + ', чем неделей раньше'; };
 function weekHtml(){
   const w = weekData;
   let h = `<div class="card wk">`;
   if (!w) return h + `<div class="wkh">${ic('calendar-range')}<span><b>Итог недели</b><small>Считаю…</small></span></div></div>`;
   const d = pctD(w.total, w.prev), cats = (w.cats || []).filter(c => c.sum > 0), list = wkOpen ? cats : cats.slice(0, 4);
   h += `<button class="wkh" id="wkT" type="button" aria-expanded="${wkOpen}">${ic('calendar-range')}<span><b>Итог недели</b><small>${esc(w.from)}–${esc(w.to)} · ${w.n} ${plural(w.n, 'запись', 'записи', 'записей')}</small></span>${ic(wkOpen ? 'chevron-down' : 'chevron-right')}</button>`;
-  h += `<div class="wksum"><b class="num">${fmt(w.total)}</b><small>${esc(w.sym)}</small>${d === null ? '' : `<span class="wkd ${d > 0 ? 'up' : 'dn'}">${dTxt(d, w.total, w.prev)} к прошлой неделе</span>`}</div>`;
-  if ((w.curs || []).length > 1 || w.cash) h += `<div class="wkcur">${(w.curs || []).map(c => `<span>${esc(money(c.v, c.sym))}</span>`).join('')}${w.cash ? `<span class="cash">${ic('banknote')}наличными ${fmt(w.cash)}</span>` : ''}</div>`;
+  const curs = (w.curs || []).filter(c => c.v > 0);
+  h += `<div class="wklab">Потрачено за неделю${curs.length > 1 ? ', всё в ' + esc(w.sym) : ''}</div>`;
+  h += `<div class="wksum"><b class="num">${fmt(w.total)}</b><small>${esc(w.sym)}</small></div>`;
+  if (d !== null) h += `<div class="wkcmp ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${ic(d > 0 ? 'trending-up' : 'trending-down')}<span>${wkCmp(d, w.total, w.prev)} <i>(тогда ${esc(money(w.prev, w.sym)).replace(/ /g, '\u00a0')})</i></span></div>`;
+  else if (w.total > 0) h += `<div class="wkcmp">${ic('info')}<span>Неделей раньше трат не было — сравнивать пока не с чем</span></div>`;
+  const facts = [];
+  if (curs.length > 1) facts.push(`<div class="wkf"><span>Платили</span><b>${curs.map(c => `<span class="nw">${esc(money(c.v, c.sym))}</span>`).join(' + ')}</b></div>`);
+  if (w.cash) facts.push(`<div class="wkf"><span>Из них наличными</span><b>${esc(money(w.cash, w.sym))}</b></div>`);
+  if (facts.length) h += `<div class="wkfs">${facts.join('')}${curs.length > 1 ? `<div class="wkn">Другие валюты пересчитаны в ${esc(w.sym)} по курсу — поэтому общая сумма больше</div>` : ''}</div>`;
   if (!cats.length) h += `<div class="note" style="margin:8px 0 0">За неделю трат пока нет.</div>`;
-  else h += `<div class="wkl">${list.map(c => { const dd = pctD(c.sum, c.prev); return `<div class="wkr"><span>${esc(c.name)}</span><b class="num">${fmt(c.sum)}</b><em class="${dd === null ? 'new' : dd > 0 ? 'up' : 'dn'}">${dd === null ? 'новое' : dTxt(dd, c.sum, c.prev)}</em></div>`; }).join('')}</div>`;
-  if (!wkOpen && cats.length > 4) h += `<button class="link" id="wkMore" type="button">Все категории недели (${cats.length}) ${ic('chevron-right')}</button>`;
+  else h += `<div class="wkl"><div class="wkhd"><span>На что ушло</span><span>к прошлой неделе</span></div>${list.map(c => { const dd = pctD(c.sum, c.prev); return `<div class="wkr"><span>${esc(c.name)}</span><b class="num">${fmt(c.sum)}</b><em class="${dd === null ? 'new' : dd > 0 ? 'up' : dd < 0 ? 'dn' : 'new'}">${dd === null ? 'не было' : dTxt(dd, c.sum, c.prev)}</em></div>`; }).join('')}</div>`;
+  if (!wkOpen && cats.length > 4) h += `<button class="link" id="wkMore" type="button">Показать все ${cats.length} ${plural(cats.length, 'категорию', 'категории', 'категорий')} ${ic('chevron-right')}</button>`;
   return h + `</div>`;
 }
 function bindWeek(root){
