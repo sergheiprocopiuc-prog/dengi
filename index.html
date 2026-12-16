@@ -1538,6 +1538,38 @@ body.in-chat .chat>*{flex:none}
 body.in-chat .chat>.chl{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;margin:0 -6px;padding-left:6px;padding-right:6px;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 10px),transparent 100%)}
 body.in-chat .chc{position:relative;padding-top:6px}
+/* клавиатура открыта: прячем шапку приложения и «Ещё», персонаж — в одну строку, быстрые вопросы убираем */
+html.kb body.in-chat .hdr,html.kb body.in-chat .chat>.back,html.kb body.in-chat .chq{display:none}
+html.kb body.in-chat .chh{align-items:center;gap:10px;margin:0 0 4px;padding:2px 0 6px;border-bottom:1px solid var(--line)}
+html.kb body.in-chat .chh .pav{width:42px;height:42px;padding:2px;box-shadow:none}
+html.kb body.in-chat .chh .pav i{width:11px;height:11px;border-width:2px;right:0;bottom:0}
+html.kb body.in-chat .chh .ptx{padding-top:0;display:flex;align-items:center;gap:8px;min-width:0}
+html.kb body.in-chat .chh .ptx h1,html.kb body.in-chat .chh h1{font-size:19px;margin:0;white-space:nowrap}
+html.kb body.in-chat .chh .ptx p,html.kb body.in-chat .chh>div>p{display:none}
+html.kb body.in-chat .pmood{margin:0;flex-wrap:nowrap;overflow:hidden;min-width:0}
+html.kb body.in-chat .pmood span{font-size:10.5px;padding:2px 7px;white-space:nowrap}
+html.kb body.in-chat .chh>.pbtns{flex-direction:row;gap:6px}
+html.kb body.in-chat .chh .chclr{width:36px;height:36px;align-self:center}
+html.kb body.in-chat .chh>img{width:40px;height:40px;animation:none}
+html.kb body.in-chat .chc{padding-bottom:6px}
+/* голосовое советнику */
+.chat.adv .chsend{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;transition:transform .18s}
+.chat.adv .chrow{position:relative}
+.chrec{display:none;position:absolute;left:6px;right:56px;top:6px;bottom:6px;align-items:center;gap:9px;padding:0 10px;border-radius:20px;background:var(--s1);font-size:14px;color:var(--text-2);white-space:nowrap;overflow:hidden}
+.chrec i{width:10px;height:10px;border-radius:50%;background:#FF5A5F;flex:none;animation:recblink 1s ease-in-out infinite}
+.chrec .t{color:var(--text);font-weight:700;min-width:34px}
+.chrec .h{overflow:hidden;text-overflow:ellipsis}
+.chrec .x{margin-left:auto;font-size:12.5px;color:var(--text-3)}
+html.kb body.in-chat .pmood{-webkit-mask-image:linear-gradient(to right,#000 80%,transparent);mask-image:linear-gradient(to right,#000 80%,transparent)}
+@keyframes recblink{50%{opacity:.25}}
+.chc.recv .chrec{display:flex}
+.chc.recv textarea{visibility:hidden}
+.chc.recv .chsend{transform:scale(1.32);box-shadow:0 0 0 calc(6px + var(--lvl,0) * 16px) rgba(var(--acc-rgb),.22)}
+.chc.recv.willx .chsend{background:#FF5A5F;box-shadow:none}
+.chc.recv.willx .chrec .h{color:#FF5A5F}
+.chqh{flex-basis:100%;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-3);margin-top:2px}
+.chqh svg.lc{width:15px;height:15px;color:var(--acc)}
+.vmark svg.lc{width:15px;height:15px;vertical-align:-2px;margin-right:5px;opacity:.8}
 .chrow{display:flex;align-items:flex-end;gap:6px;padding:6px;border-radius:26px;background:var(--s1);border:1px solid var(--line-2);box-shadow:0 12px 30px -14px rgba(0,0,0,.6)}
 .chrow textarea{flex:1;min-width:0;min-height:40px;max-height:140px;resize:none;border:0;background:transparent;color:var(--text);font:16px/1.4 var(--font);padding:9px 8px;outline:none}
 .chbtn,.chsend{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
@@ -2188,7 +2220,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '118';
+const APP_V = '119';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4522,7 +4554,7 @@ function demoApi(b){
     else if (b.action === 'supList') r({ ok: true, msgs: (window.__demoSup = window.__demoSup || [{ id: 1, t: Date.now() - 864e5, from: 'user', text: 'Подскажите, где выгрузка в Excel?', ftype: '', fname: '', hasFile: false }, { id: 2, t: Date.now() - 80e6, from: 'support', text: 'Здравствуйте! «Ещё» → «Настройки» → «Выгрузить в Excel». Спасибо, что пишете 🙌', ftype: '', fname: '', hasFile: false }]) });
     else if (b.action === 'supSend') { const L = window.__demoSup || []; const id = L.reduce((m, x) => Math.max(m, x.id), 0) + 1; L.push({ id, t: Date.now(), from: 'user', text: b.text || '', ftype: b.file ? b.file.mime : '', fname: b.file ? b.file.name : '', hasFile: !!b.file }); window.__demoSup = L; r({ ok: true, msgs: L.slice(), sent: id, delivered: true }); }
     else if (b.action === 'supFile') r({ ok: false, error: 'В демо файлы не хранятся' });
-    else if (b.action === 'adv') { const q = String((b.msgs || []).slice(-1)[0].content || '').toLowerCase(); setTimeout(() => r({ ok: true, text: /отклад|копи/.test(q)
+    else if (b.action === 'adv') { const heard = b.audio ? 'Где я трачу больше всего?' : ''; const q = (heard || String((b.msgs || []).slice(-1)[0].content || '')).toLowerCase(); setTimeout(() => r({ ok: true, heard: heard, text: /отклад|копи/.test(q)
         ? 'Начни с простого правила: откладывай 10% в день, когда приходят деньги, а не то, что останется в конце месяца. При твоих доходах это около 1 500 р. ПМР.\n\nЗаведи копилку «Подушка» с целью и сроком, Sota сама посчитает, сколько добавлять. Первые деньги можно найти в кафе: там в ноябре 1 240 р. ПМР, на треть больше октября.'
         : /больше всего|трачу/.test(q) ? 'Больше всего уходит на продукты: 2 100 р. ПМР, это 34% всех трат. Дальше кафе, 1 240, и такси, 610.\n\nКафе и такси выросли сильнее всего, на 38% и 25% к октябрю. Если вернуть их к октябрьскому уровню, останется около 470 р. ПМР в месяц.'
         : 'Ноябрь получился хорошим: пришло 14 700 р. ПМР, ушло 6 240, плюс 8 460. И траты на 12% ниже октября.\n\nСлабое место одно — кафе: 1 240 р. ПМР, на 38% больше, чем месяцем раньше. Копилка «Отпуск» уже заполнена на 37%.\n\nХочешь, поставим лимит на кафе 1 000 р. ПМР? Sota предупредит, когда подойдёшь к нему.' }), 1500); }
@@ -4948,7 +4980,7 @@ function chatShell(kind){
     ${kind === 'adv' ? `<div class="chh pers" id="chPersBox">${persHead()}</div>` : `<div class="chh"><img src="img/3d/${c.img}.webp" alt=""><div><h1>${c.t}</h1><p>${c.sub}</p></div></div>`}
     <div class="chl" id="chList" aria-live="polite"></div>
     <div class="chq" id="chQuick"></div>
-    <div class="chc"><div class="chatt" id="chAtt"></div><div class="chrow">${kind === 'sup' ? `<button class="chbtn" id="chFile" type="button" aria-label="Приложить фото или видео">${ic('image-plus')}</button><input type="file" id="chInp" accept="image/*,video/*" multiple hidden>` : ''}<textarea id="chText" rows="1" placeholder="${kind === 'adv' ? persPh() : c.ph}" enterkeyhint="send"></textarea><button class="chsend" id="chSend" type="button" aria-label="Отправить">${ic('send-horizontal')}</button></div></div></div>`;
+    <div class="chc"><div class="chatt" id="chAtt"></div><div class="chrow">${kind === 'sup' ? `<button class="chbtn" id="chFile" type="button" aria-label="Приложить фото или видео">${ic('image-plus')}</button><input type="file" id="chInp" accept="image/*,video/*" multiple hidden>` : ''}${kind === 'adv' ? `<div class="chrec" aria-live="polite"><i></i><span class="t num" id="chRecT">0:00</span><span class="h" id="chRecH">Отпустите — отправить</span><span class="x">‹ отмена</span></div>` : ''}<textarea id="chText" rows="1" placeholder="${kind === 'adv' ? persPh() : c.ph}" enterkeyhint="send"></textarea><button class="chsend" id="chSend" type="button" aria-label="Отправить">${ic('send-horizontal')}</button></div></div></div>`;
 }
 function chScroll(smooth){ requestAnimationFrame(() => { const l = $('chList'); if (!l) return; try { l.scrollTo({ top: l.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); } catch(e){ l.scrollTop = 1e7; } }); }
 // в чате страница стоит на месте: шапка, персонаж и поле ввода закреплены, прокручивается только лента сообщений.
@@ -4956,9 +4988,13 @@ function chScroll(smooth){ requestAnimationFrame(() => { const l = $('chList'); 
 function chatFit(){
   const on = document.body.classList.contains('in-chat');
   document.documentElement.classList.toggle('chat-lock', on);
-  if (!on) return;
+  if (!on) { document.documentElement.classList.remove('kb'); return; }
   const ch = document.querySelector('#sheet .chat'); if (!ch) return;
   const vv = window.visualViewport, H = vv ? vv.height : innerHeight;
+  // клавиатура открыта: видимая часть заметно ниже обычной и фокус в поле ввода — тогда верх чата сжимаем
+  const ori = innerWidth > innerHeight ? 'l' : 'p'; chatFit.max = chatFit.max || {}; chatFit.max[ori] = Math.max(chatFit.max[ori] || 0, H);
+  const ae = document.activeElement, typing = !!ae && /^(TEXTAREA|INPUT)$/.test(ae.tagName);
+  document.documentElement.classList.toggle('kb', typing && H < chatFit.max[ori] - 140);
   if (window.scrollY) window.scrollTo(0, 0);
   let top = 0, e = ch; while (e) { top += e.offsetTop; e = e.offsetParent; }
   const r = document.documentElement.style;
@@ -4968,6 +5004,7 @@ function chatFit(){
   const onVV = () => { const l = $('chList'), stick = l && l.scrollHeight - l.scrollTop - l.clientHeight < 80; chatFit(); if (stick) chScroll(false); };
   if (window.visualViewport) { visualViewport.addEventListener('resize', onVV); visualViewport.addEventListener('scroll', () => { if (document.body.classList.contains('in-chat') && window.scrollY) window.scrollTo(0, 0); }); }
   addEventListener('resize', onVV);
+  document.addEventListener('focusin', () => setTimeout(onVV, 60)); document.addEventListener('focusout', () => setTimeout(onVV, 120));
 })();
 function chGrow(ta){ ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; }
 function bindChat(sh, kind){
@@ -4975,7 +5012,8 @@ function bindChat(sh, kind){
   sh.querySelector('#chBack').onclick = () => openPanel('m');
   ta.addEventListener('input', () => chGrow(ta));
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && FINE) { e.preventDefault(); send.click(); } });
-  send.onclick = () => kind === 'sup' ? supSendNow() : advSend(ta.value);
+  send.onclick = () => { if (advLong) { advLong = false; return; } kind === 'sup' ? supSendNow() : advSend(ta.value); };
+  if (kind === 'adv') bindAdvVoice(send);
   if (kind === 'sup') {
     const inp = sh.querySelector('#chInp');
     sh.querySelector('#chFile').onclick = () => inp.click();
@@ -4990,7 +5028,7 @@ function bindChat(sh, kind){
 }
 function chQuick(kind, on){
   const q = $('chQuick'); if (!q) return;
-  q.innerHTML = on ? CH[kind].quick.map(t => `<button type="button">${esc(t)}</button>`).join('') : '';
+  q.innerHTML = on ? CH[kind].quick.map(t => `<button type="button">${esc(t)}</button>`).join('') + (kind === 'adv' ? `<span class="chqh">${ic('mic')}Зажмите кнопку отправки — и скажите голосом</span>` : '') : '';
   q.querySelectorAll('button').forEach(b => b.onclick = () => {
     if (kind === 'adv') return advSend(b.textContent);
     const ta = $('chText'); ta.value = b.textContent.replace(/…$/, ' ') + (/…$/.test(b.textContent) ? '' : ': '); chGrow(ta); ta.focus();
@@ -5189,7 +5227,7 @@ function advDraw(smooth){
   let h = `<div class="brow">${av()}${bub(false, esc(P.hi), '', 'hello')}</div>`;
   advMsgs.forEach(m => {
     if (m.role === 'sys') { h += `<div class="chdiv">${esc(m.content)}</div>`; return; }
-    h += m.role === 'user' ? bub(true, esc(m.content).replace(/\n/g, '<br>'), chTime(m.t), m.err ? 'err' : '') : `<div class="brow">${av(m.p)}${bub(false, m.err ? mdLite(m.content) : advParas(m.content), chTime(m.t) + (m.p ? ' · ' + esc(persOf(m.p).n) : ''), m.err ? 'err' : '')}</div>`;
+    h += m.role === 'user' ? bub(true, (m.voice ? `<span class="vmark">${ic('mic')}</span>` : '') + (m.pend ? 'Голосовое · ' + recDur(m.voice) + ' — разбираю…' : esc(m.content).replace(/\n/g, '<br>')), chTime(m.t), m.err ? 'err' : m.pend ? 'pend' : '') : `<div class="brow">${av(m.p)}${bub(false, m.err ? mdLite(m.content) : advParas(m.content), chTime(m.t) + (m.p ? ' · ' + esc(persOf(m.p).n) : ''), m.err ? 'err' : '')}</div>`;
   });
   if (advBusy) h += `<div class="brow">${av()}<div class="bub them typing"><div class="bb"><i></i><i></i><i></i></div><div class="bt">${esc(P.n)} печатает…</div></div></div>`;
   box.innerHTML = h;
@@ -5197,12 +5235,89 @@ function advDraw(smooth){
   const s = $('chSend'); if (s) s.disabled = advBusy;
   if (smooth !== undefined) chScroll(smooth);
 }
+/* --- голосовое советнику: зажать кнопку отправки, говорить, отпустить. Сдвиг влево — отмена --- */
+let advRec = null, advHold = false, advLong = false;
+const recDur = s => Math.floor((s || 0) / 60) + ':' + String(Math.round(s || 0) % 60).padStart(2, '0');
+function advRecUI(on){
+  const c = document.querySelector('.chat.adv .chc'); if (!c) return;
+  c.classList.toggle('recv', on); c.classList.remove('willx');
+  const t = $('chRecT'), hh = $('chRecH'); if (t) t.textContent = '0:00'; if (hh) hh.textContent = 'Отпустите — отправить';
+}
+async function advRecStart(){
+  if (advRec || advBusy) return;
+  let stream;
+  try { stream = await getMic(); } catch(e){ toast('Нет доступа к микрофону — разрешите его в настройках'); return; }
+  if (!advHold) { toast('Микрофон готов — зажмите кнопку и говорите'); return; }      // отпустили, пока спрашивали разрешение
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') await ctx.resume();
+    const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1), chunks = [];
+    const r = { ctx, src, proc, chunks, rate: ctx.sampleRate, t0: Date.now(), peak: 0, lvl: 0 };
+    proc.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d));
+      let q = 0; for (let i = 0; i < d.length; i += 4) q += d[i] * d[i]; const lv = Math.sqrt(q / (d.length / 4)); r.peak = Math.max(r.peak, lv); r.lvl = Math.min(1, lv * 9); };
+    src.connect(proc); proc.connect(ctx.destination);
+    advRec = r; advRecUI(true); if (navigator.vibrate) navigator.vibrate(15);
+    const row = document.querySelector('.chat.adv .chrow');
+    const lv = () => { if (advRec !== r) { if (row) row.style.setProperty('--lvl', 0); return; } if (row) row.style.setProperty('--lvl', r.lvl.toFixed(3)); requestAnimationFrame(lv); };
+    requestAnimationFrame(lv);
+    r.tick = setInterval(() => { const sec = (Date.now() - r.t0) / 1000, t = $('chRecT'); if (t) t.textContent = recDur(Math.floor(sec)); if (sec >= 60) advRecStop(true); }, 200);
+  } catch(e){ advRec = null; advRecUI(false); toast('Не получилось включить запись'); }
+}
+function advRecStop(send){
+  const r = advRec; if (!r) return; advRec = null;
+  clearInterval(r.tick); try { r.proc.disconnect(); r.src.disconnect(); } catch(e){} try { r.ctx.close(); } catch(e){}
+  advRecUI(false);
+  const dur = (Date.now() - r.t0) / 1000;
+  if (!send) return toast('Голосовое отменено');
+  if (dur < 0.8) return toast('Слишком коротко — держите кнопку и говорите');
+  if (r.peak < 0.006) return toast('Тишина — ничего не отправил');
+  advSendVoice(encodeWav(r.chunks, r.rate, 16000), Math.round(dur));
+}
+function bindAdvVoice(btn){
+  let timer = null, sx = 0;
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  btn.addEventListener('pointerdown', e => {
+    if (advBusy || advRec) return;
+    advHold = true; sx = e.clientX;
+    try { btn.setPointerCapture(e.pointerId); } catch(_){}
+    timer = setTimeout(() => { timer = null; advLong = true; advRecStart(); }, 330);
+  });
+  btn.addEventListener('pointermove', e => {
+    if (!advRec) return;
+    const dx = sx - e.clientX, c = document.querySelector('.chat.adv .chc');
+    if (c) { c.classList.toggle('willx', dx > 40); const hh = $('chRecH'); if (hh) hh.textContent = dx > 40 ? 'Отпустите — отменить' : 'Отпустите — отправить'; }
+    if (dx > 90) { advHold = false; advRecStop(false); }
+  });
+  const end = cancel => {
+    advHold = false;
+    if (timer) { clearTimeout(timer); timer = null; return; }                       // короткое нажатие — обычная отправка текста
+    if (advRec) { const c = document.querySelector('.chat.adv .chc'); advRecStop(!cancel && !(c && c.classList.contains('willx'))); }
+  };
+  btn.addEventListener('pointerup', () => end(false));
+  btn.addEventListener('pointercancel', () => end(true));
+}
+async function advSendVoice(wav, dur){
+  if (advBusy) return;
+  const vm = { role: 'user', content: '', voice: dur, pend: 1, t: Date.now() };
+  advMsgs.push(vm); advBusy = true; LS.set('advChat', advMsgs); advDraw(true);
+  const pid = advP.id;
+  try {
+    const hist = advMsgs.filter(m => !m.err && !m.pend && m.content && (m.role === 'user' || m.role === 'assistant')).slice(-14).map(m => ({ role: m.role, content: m.content }));
+    const j = await api({ action: 'adv', msgs: hist, audio: { mime: 'audio/wav', data: wav }, persona: pid, scales: persVals(pid), len: advP.len }, 150000);
+    delete vm.pend;
+    if (j && j.heard) vm.content = j.heard; else { vm.content = 'Голосовое · ' + recDur(dur); vm.err = 1; }
+    advMsgs.push(j && j.ok ? { role: 'assistant', content: j.text, t: Date.now(), p: pid } : { role: 'assistant', content: (j && j.error) || 'Не получилось ответить.', t: Date.now(), err: 1, p: pid });
+  } catch(e){ delete vm.pend; vm.content = 'Голосовое · ' + recDur(dur); vm.err = 1;
+    advMsgs.push({ role: 'assistant', content: navigator.onLine === false ? 'Нет интернета — отправьте ещё раз, когда появится связь.' : 'Не получилось связаться с советником. Попробуйте ещё раз.', t: Date.now(), err: 1, p: pid }); }
+  advBusy = false; advMsgs = advMsgs.slice(-60); LS.set('advChat', advMsgs);
+  if (panel === 'adv') advDraw(true);
+}
 async function advSend(text){
   text = String(text || '').trim(); if (!text || advBusy) return;
   const ta = $('chText'); if (ta) { ta.value = ''; chGrow(ta); }
   advMsgs.push({ role: 'user', content: text, t: Date.now() }); advBusy = true; LS.set('advChat', advMsgs); advDraw(true);
   try {
-    const hist = advMsgs.filter(m => !m.err && (m.role === 'user' || m.role === 'assistant')).slice(-14).map(m => ({ role: m.role, content: m.content }));
+    const hist = advMsgs.filter(m => !m.err && !m.pend && m.content && (m.role === 'user' || m.role === 'assistant')).slice(-14).map(m => ({ role: m.role, content: m.content }));
     const pid = advP.id, j = await api({ action: 'adv', msgs: hist, persona: pid, scales: persVals(pid), len: advP.len }, 120000);
     advMsgs.push(j && j.ok ? { role: 'assistant', content: j.text, t: Date.now(), p: pid } : { role: 'assistant', content: (j && j.error) || 'Не получилось ответить.', t: Date.now(), err: 1, p: pid });
   } catch(e){ advMsgs.push({ role: 'assistant', content: navigator.onLine === false ? 'Нет интернета — спросите ещё раз, когда появится связь.' : 'Не получилось связаться с советником. Попробуйте ещё раз.', t: Date.now(), err: 1 }); }
