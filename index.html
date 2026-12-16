@@ -2304,7 +2304,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '131';
+const APP_V = '132';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2420,6 +2420,7 @@ function openPanel(p){
   sh.classList.toggle('hidden', !p);
   if (prev !== p) { sh.innerHTML = ''; sh.style.animation = 'none'; void sh.offsetWidth; sh.style.animation = ''; window.scrollTo(0, 0); }
   renderPanel(); chatFit();
+  if (p === 'adv' && prev !== 'adv') setTimeout(() => { try { advHelloMaybe(); } catch(e){} }, 700);
   if (p === 'w' || p === 'h' || p === 's' || p === 'p') refresh();
   if (p === 'h') loadMonthLog(histMonth || curMonth());
   $('whoBtn').classList.toggle('on', p === 'set');
@@ -4710,6 +4711,7 @@ const DEMO_RECS = [{ m: '2026-11', title: 'Ноябрь 2026', verdict: 'Хор�
   plan: { t: 'План на декабрь', items: [{ h: 'Лимит на кафе — 1 000', b: 'Sota предупредит, когда подойдёте к нему.' }, { h: 'В копилку — 10% с каждого дохода', b: 'Так «Отпуск» наберётся к лету.' }, { h: 'Закрыть долг Ире', b: 'Осталось 1 300 р. ПМР — это две недели без кафе.' }] },
   goals: [{ t: 'Отпуск летом', s: 'в копилке 740 из 2 000 $' }, { t: 'Без новых долгов', s: 'проверим по итогам декабря' }] }];
 function demoApi(b){
+  if (b.action === 'advHello' && DEMO) { const t = window.__demoHello || ''; window.__demoHello = ''; return new Promise(r => setTimeout(() => r({ ok: true, text: t, persona: b.persona }), 700)); }
   if (b.action === 'adv' && window.__demoAdvAns) { const a = window.__demoAdvAns; window.__demoAdvAns = 0; return new Promise(r => setTimeout(() => r(Object.assign({ ok: true, persona: b.persona, len: b.len }, a)), 300)); }
   if (b.action === 'add' && window.__demoProblem) { const pr = window.__demoProblem; window.__demoProblem = 0; return new Promise(r => setTimeout(() => r({ ok: true, items: [], reply: '⚠️ Ничего не записал. Не понял, что здесь записать — напишите сумму и на что.', problem: pr }), 300)); }
   // для проверки: связь с советником обрывается (как при сворачивании), а ответ остаётся на «сервере»
@@ -5499,7 +5501,27 @@ function persSheet(){
 }
 
 /* --- финсоветник --- */
-let advMsgs = LS.get('advChat', []), advBusy = false;
+let advMsgs = LS.get('advChat', []), advBusy = false, advHelloT = false;
+/* --- советник сам пишет первым, если открыли чат после перерыва: из своего дневника о человеке или свежих данных.
+       Не чаще раза в 10 часов на персонажа; начал печатать человек — приветствие отменяется --- */
+async function advHelloMaybe(){
+  if (advBusy || advHelloT || advPend || panel !== 'adv') return;
+  const last = advMsgs.filter(m => m.role !== 'sys').slice(-1)[0];
+  if (last && Date.now() - (last.t || 0) < 3 * 3600000) return;
+  const pid = advP.id, hk = LS.get('advHelloAt', {}) || {};
+  if (Date.now() - (hk[pid] || 0) < 10 * 3600000) return;
+  hk[pid] = Date.now(); LS.set('advHelloAt', hk);
+  const n0 = advMsgs.length; advHelloT = true; advDraw(true);
+  let j = null;
+  try { j = await api({ action: 'advHello', persona: pid, scales: persVals(pid), len: 'short', about: LS.get('advAbout', ''), msgs: advHist() }, 60000); } catch(e){}
+  const was = advHelloT; advHelloT = false;
+  if (was && j && j.ok && j.text && advMsgs.length === n0 && !advBusy && advP.id === pid) {
+    advMsgs.push({ role: 'assistant', content: j.text, p: pid, t: Date.now() }); advMsgs = advMsgs.slice(-60); LS.set('advChat', advMsgs);
+    if (panel !== 'adv' || document.hidden) LS.set('advUnread', (LS.get('advUnread', 0) || 0) + 1);
+    if (navigator.vibrate) navigator.vibrate(10);
+  }
+  if (panel === 'adv') advDraw(true);
+}
 /* --- комментарии советника к тратам: сервер по правилам решает, есть ли повод (минус, договорённость, крупная трата, рост категории) --- */
 async function advNoteFor(items, key){
   if (!advNotesOn() || DEMO && !window.__demoNotes) return;
@@ -5572,7 +5594,7 @@ function advDraw(smooth){
     if (m.role === 'sys') { h += m.rec ? `<div class="chrec ${m.rec === 2 ? 'warn' : ''}">${esc(m.content)}</div>` : `<div class="chdiv">${esc(m.content)}</div>`; return; }
     h += m.role === 'user' ? bub(true, (m.voice ? `<span class="vmark">${ic('mic')}</span>` : '') + (m.pend ? 'Голосовое · ' + recDur(m.voice) + ' — разбираю…' : esc(m.content).replace(/\n/g, '<br>')), chTime(m.t), m.err ? 'err' : m.pend ? 'pend' : '') : (m.note ? `<div class="chnote">${ic('message-circle')}к записи «${esc(m.note)}»</div>` : '') + `<div class="brow">${av(m.p)}${bub(false, m.err ? mdLite(m.content) : advParas(m.content), chTime(m.t) + (m.p ? ' · ' + esc(persOf(m.p).n) : ''), m.err ? 'err' : '')}</div>`;
   });
-  if (advBusy) h += `<div class="brow">${av()}<div class="bub them typing"><div class="bb"><i></i><i></i><i></i></div><div class="bt">${esc(P.n)} печатает…</div></div></div>`;
+  if (advBusy || advHelloT) h += `<div class="brow">${av()}<div class="bub them typing"><div class="bb"><i></i><i></i><i></i></div><div class="bt">${esc(P.n)} печатает…</div></div></div>`;
   box.innerHTML = h;
   chQuick('adv', !advMsgs.length && !advBusy);
   chatFit(); try { const hh = document.querySelector('#chPersBox'); if (hh && chatFit.ro && !hh.__ro) { chatFit.ro.observe(hh); hh.__ro = 1; } } catch(e){}
@@ -5670,6 +5692,10 @@ function advBeacon(){
 async function advAsk(body, ms){
   const rid = advPend.rid;
   advPend.sent = Date.now(); LS.set('advPend', advPend);
+  // сервер после ответа ещё дописывает дневник персонажа — ответ забираем из кэша сразу, как он готов, не дожидаясь конца
+  if (!DEMO) (async () => { await advNap(6000);
+    while (advPend && advPend.rid === rid && !advPolling) { let g = null; try { g = await api({ action: 'advGet', rid, fg: 1 }, 15000); } catch(e){} if (g && g.done) { advFinish(rid, g.r); return; } await advNap(2000); }
+  })();
   try {
     const j = await api(Object.assign({ rid }, body), ms);
     if (j && j.pending) return advResume();           // этот вопрос сервер уже обдумывает — ждём готовый ответ
@@ -5750,7 +5776,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', advBeacon);
 async function advSendVoice(wav, dur){
   if (advBusy) return;
-  const rid = advRid(), pid = advP.id;
+  const rid = advRid(), pid = advP.id; advHelloT = false;
   advMsgs.push({ role: 'user', content: '', voice: dur, pend: 1, t: Date.now(), rid }); advBusy = true; LS.set('advChat', advMsgs);
   advBody = { action: 'adv', msgs: advHist(), audio: { mime: 'audio/wav', data: wav }, persona: pid, scales: persVals(pid), len: lenKey(), about: LS.get('advAbout', '') };
   advPendSet({ rid, pid, t0: Date.now(), voice: dur || 1 });
@@ -5760,7 +5786,7 @@ async function advSendVoice(wav, dur){
 async function advSend(text){
   text = String(text || '').trim(); if (!text || advBusy) return;
   const ta = $('chText'); if (ta) { ta.value = ''; chGrow(ta); }
-  const rid = advRid(), pid = advP.id;
+  const rid = advRid(), pid = advP.id; advHelloT = false;
   advMsgs.push({ role: 'user', content: text, t: Date.now(), rid }); advBusy = true; LS.set('advChat', advMsgs);
   advBody = { action: 'adv', msgs: advHist(), persona: pid, scales: persVals(pid), len: lenKey(), about: LS.get('advAbout', '') };
   advPendSet({ rid, pid, t0: Date.now(), body: advBody });   // текст вопроса храним — если приложение перезапустится, отправим повторно
