@@ -2177,7 +2177,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '115';
+const APP_V = '116';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4977,7 +4977,7 @@ function chatShell(kind){
     ${kind === 'adv' ? `<div class="chh pers" id="chPersBox">${persHead()}</div>` : `<div class="chh"><img src="img/3d/${c.img}.webp" alt=""><div><h1>${c.t}</h1><p>${c.sub}</p></div></div>`}
     <div class="chl" id="chList" aria-live="polite"></div>
     <div class="chq" id="chQuick"></div>
-    <div class="chc"><div class="chatt" id="chAtt"></div><div class="chrow">${kind === 'sup' ? `<button class="chbtn" id="chFile" type="button" aria-label="Приложить фото или видео">${ic('image-plus')}</button><input type="file" id="chInp" accept="image/*,video/*" multiple hidden>` : ''}<textarea id="chText" rows="1" placeholder="${c.ph}" enterkeyhint="send"></textarea><button class="chsend" id="chSend" type="button" aria-label="Отправить">${ic('send-horizontal')}</button></div></div></div>`;
+    <div class="chc"><div class="chatt" id="chAtt"></div><div class="chrow">${kind === 'sup' ? `<button class="chbtn" id="chFile" type="button" aria-label="Приложить фото или видео">${ic('image-plus')}</button><input type="file" id="chInp" accept="image/*,video/*" multiple hidden>` : ''}<textarea id="chText" rows="1" placeholder="${kind === 'adv' ? persPh() : c.ph}" enterkeyhint="send"></textarea><button class="chsend" id="chSend" type="button" aria-label="Отправить">${ic('send-horizontal')}</button></div></div></div>`;
 }
 function chScroll(smooth){ requestAnimationFrame(() => { try { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); } catch(e){ window.scrollTo(0, 1e7); } }); }
 function chGrow(ta){ ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; }
@@ -5136,7 +5136,8 @@ function bindPersHead(){
   b.querySelector('#chPers').onclick = persSheet; b.querySelector('#chSet').onclick = persSheet;
   b.querySelector('#chClr').onclick = () => { if (advBusy) return; advMsgs = []; LS.set('advChat', advMsgs); advDraw(); toast('Начали заново'); };
 }
-function persRefresh(){ const b = $('chPersBox'); if (b) { b.innerHTML = persHead(); bindPersHead(); } if (panel === 'adv') advDraw(); }
+function persPh(){ return persOf(advP.id).o === 'ты' ? 'Спроси про свои деньги' : 'Спросите про свои деньги'; }
+function persRefresh(){ const b = $('chPersBox'); if (b) { b.innerHTML = persHead(); bindPersHead(); } const ta = $('chText'); if (ta && panel === 'adv') ta.placeholder = persPh(); if (panel === 'adv') advDraw(); }
 function persSheet(){
   const md = showModal('Характер советника', '<div id="pBody"></div>');
   const body = md.querySelector('#pBody');
