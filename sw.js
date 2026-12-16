@@ -1,6 +1,6 @@
 // Кэш оболочки приложения — чтобы открывалось мгновенно, даже без сети
-const CACHE = 'dengi-v113';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png','./logo.png','./fonts/manrope-cyrillic-wght-normal.woff2','./fonts/manrope-latin-wght-normal.woff2','./fonts/wix-madefor-text-cyrillic-wght-normal.woff2','./fonts/wix-madefor-text-latin-wght-normal.woff2','./fonts/wix-madefor-display-cyrillic-wght-normal.woff2','./fonts/wix-madefor-display-latin-wght-normal.woff2','./img/orb.webp','./img/orb.mp4','./fonts/playfair-display-cyrillic-500-italic.woff2','./img/3d/wallet.webp','./img/3d/pie.webp','./img/3d/calendar.webp','./img/3d/piggy.webp','./img/3d/swap.webp','./img/3d/globe.webp','./img/3d/bulb.webp','./img/3d/shield.webp','./img/3d/gear.webp','./img/3d/rings.webp','./img/3d/mic.webp','./img/3d/receipt.webp','./img/3d/notebook.webp','./img/mark.webp','./img/appicon.webp','./favicon.png','./img/hive.mp4','./img/hive.jpg','./img/tex.jpg'];
+const CACHE = 'dengi-v114';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png','./logo.png','./fonts/manrope-cyrillic-wght-normal.woff2','./fonts/manrope-latin-wght-normal.woff2','./fonts/wix-madefor-text-cyrillic-wght-normal.woff2','./fonts/wix-madefor-text-latin-wght-normal.woff2','./fonts/wix-madefor-display-cyrillic-wght-normal.woff2','./fonts/wix-madefor-display-latin-wght-normal.woff2','./img/orb.webp','./img/orb.mp4','./fonts/playfair-display-cyrillic-500-italic.woff2','./img/3d/wallet.webp','./img/3d/pie.webp','./img/3d/calendar.webp','./img/3d/piggy.webp','./img/3d/swap.webp','./img/3d/globe.webp','./img/3d/bulb.webp','./img/3d/shield.webp','./img/3d/gear.webp','./img/3d/rings.webp','./img/3d/mic.webp','./img/3d/receipt.webp','./img/3d/notebook.webp','./img/3d/support.webp','./img/3d/advisor.webp','./img/mark.webp','./img/appicon.webp','./favicon.png','./img/hive.mp4','./img/hive.jpg','./img/tex.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -11,6 +11,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (/\/img\/onb\/.+\.mp4$/.test(new URL(req.url).pathname)) return;   // ролики знакомства — напрямую из сети (Safari просит их кусками)
   const isPage = req.mode === 'navigate' || /\/(index\.html)?(\?.*)?$/.test(new URL(req.url).pathname + new URL(req.url).search);
   if (isPage) {
     // страница — сначала из сети (свежая версия сразу), без сети — из кэша

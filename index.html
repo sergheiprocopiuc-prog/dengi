@@ -1363,6 +1363,13 @@ html[data-theme=light] .onb{background:rgba(230,233,226,.7)}
 .onbc p{color:var(--text-2);font-size:15px;line-height:1.5;margin:0 auto;max-width:330px;min-height:92px}
 .onbd{display:flex;justify-content:center;gap:6px;margin:16px 0 16px}
 .onbm{min-height:var(--onbt,0px);display:flex;flex-direction:column;justify-content:center}
+.onbv{position:relative;height:min(40vh,372px);aspect-ratio:390/640;margin:0 auto 14px;border-radius:24px;overflow:hidden;background:#050807 center/cover;border:1px solid var(--line-2);box-shadow:0 26px 50px -26px rgba(0,0,0,.85),0 0 0 6px rgba(var(--acc-rgb),.07);animation:onbvIn .45s var(--ease) both}
+.onbv video{display:block;width:100%;height:100%;object-fit:cover}
+@keyframes onbvIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.onbi.two{position:relative;height:178px}
+.onbi.two img{position:absolute;width:142px;height:142px;top:14px;object-fit:contain;filter:drop-shadow(0 18px 30px rgba(var(--acc-rgb),.22))}
+.onbi.two img:first-child{left:calc(50% - 138px);transform:rotate(-8deg);animation:vfloat 5s ease-in-out infinite}
+.onbi.two img:last-child{left:calc(50% - 6px);top:24px;transform:rotate(7deg);animation:vfloat 5s 1.2s ease-in-out infinite}
 .onbt p{min-height:0!important}
 .onbl{display:flex;flex-direction:column;text-align:left;margin:12px auto 0;max-width:340px}
 .onbr{display:flex;align-items:center;gap:12px;min-height:46px}
@@ -1423,6 +1430,69 @@ html[data-theme=light] .wkcmp.up{color:#B45309}
 .dinfo p{margin:0 0 12px;font-size:15px;line-height:1.5;color:var(--text-2)}.dinfo p b{color:var(--text)}.dinfo p:last-child{margin-bottom:0}
 .row.busy{opacity:.6;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.onbi img,.micwrap.callout .mic{animation:none}}
+
+/* ===== Sota 2.2: чаты поддержки и финсоветника ===== */
+body.in-chat #seg,body.in-chat .fab{display:none!important}
+.seg button.dotb{position:relative}
+.seg button.dotb::after{content:"";position:absolute;top:8px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:#FF5A5F;box-shadow:0 0 0 2px var(--bg)}
+.mgrid .mt .mbadge{position:relative;align-self:flex-start;margin:0 0 8px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.01em;background:var(--c);color:#04150D}
+.mgrid .mt .mbadge.hidden{display:none}
+.mgrid .mt.wide small{max-width:220px}
+.chat{display:flex;flex-direction:column;min-height:calc(100dvh - var(--st) - 70px)}
+.chh{display:flex;align-items:center;gap:14px;margin:0 0 10px}
+.chh>img{width:84px;height:84px;object-fit:contain;flex:none;filter:drop-shadow(0 14px 26px rgba(var(--acc-rgb),.28));animation:vfloat 5s ease-in-out infinite}
+.chh>div{flex:1;min-width:0}
+.chh h1{font:750 27px/1.1 var(--font-d);letter-spacing:-.03em;margin:0 0 5px}
+.chh p{margin:0;font-size:13.5px;line-height:1.42;color:var(--text-2)}
+.chclr{align-self:flex-start;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--text-2);background:var(--s2);border:1px solid var(--line)}
+.chclr svg.lc{width:18px;height:18px}
+.chl{flex:1;display:flex;flex-direction:column;gap:10px;padding:8px 0 10px}
+.bub{display:flex;flex-direction:column;max-width:86%;animation:bubIn .28s var(--ease) both}
+@keyframes bubIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bub.me{align-self:flex-end;align-items:flex-end}
+.bub.them{align-self:flex-start;align-items:flex-start}
+.bb{padding:10px 14px;border-radius:20px;font-size:15px;line-height:1.46;overflow-wrap:anywhere}
+.bub.me .bb{background:linear-gradient(140deg,var(--acc-2),var(--acc));color:#04150D;border-bottom-right-radius:6px}
+html[data-theme=light] .bub.me .bb{color:#fff}
+.bub.them .bb{background:var(--s2);border:1px solid var(--line);color:var(--text);border-bottom-left-radius:6px}
+.bub.pend{opacity:.75}
+.bub.err .bb{outline:2px solid var(--neg)}
+.bt{font-size:11px;color:var(--text-3);margin:4px 8px 0}
+.bub.err .bt{color:var(--neg);font-weight:600}
+.bb b{font-weight:700}
+.bb .li{display:block;position:relative;padding-left:16px;margin:4px 0}
+.bb .li::before{content:"";position:absolute;left:4px;top:.62em;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.6}
+.bb .li.n::before{content:none}.bb .li.n i{position:absolute;left:0;font-style:normal;font-weight:700;opacity:.7}
+.bb img,.bb video{display:block;width:calc(100% + 20px);max-width:280px;max-height:320px;object-fit:cover;border-radius:15px;margin:-6px -10px 8px;background:#000}
+.bb .fbtn{display:inline-flex;align-items:center;gap:7px;min-height:36px;font-weight:650;color:inherit;opacity:.9}
+.bb .fbtn svg.lc{width:18px;height:18px}
+.typing .bb{display:flex;gap:5px;align-items:center;padding:15px 17px}
+.typing .bb i{width:7px;height:7px;border-radius:50%;background:var(--text-2);animation:tdot 1.2s infinite ease-in-out}
+.typing .bb i:nth-child(2){animation-delay:.15s}.typing .bb i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.chnote{align-self:flex-end;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-3);margin:-2px 4px 0}
+.chnote svg.lc{width:14px;height:14px;color:var(--acc)}
+.chq{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.chq:empty{display:none}
+.chq button{min-height:40px;padding:0 15px;border-radius:999px;background:var(--s2);border:1px solid rgba(var(--acc-rgb),.35);font-size:14px;font-weight:600;color:var(--text)}
+.chq button:active{transform:scale(.97)}
+.chc{position:sticky;bottom:0;z-index:5;padding:10px 0 calc(var(--sb) + 10px);background:linear-gradient(to top,var(--bg) 72%,transparent)}
+.chrow{display:flex;align-items:flex-end;gap:6px;padding:6px;border-radius:26px;background:var(--s1);border:1px solid var(--line-2);box-shadow:0 12px 30px -14px rgba(0,0,0,.6)}
+.chrow textarea{flex:1;min-width:0;min-height:40px;max-height:140px;resize:none;border:0;background:transparent;color:var(--text);font:16px/1.4 var(--font);padding:9px 8px;outline:none}
+.chbtn,.chsend{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.chbtn{color:var(--text-2);background:var(--s2)}
+.chsend{background:linear-gradient(140deg,var(--acc-2),var(--acc));color:#04150D}
+html[data-theme=light] .chsend{color:#fff}
+.chsend:disabled{opacity:.45}
+.chbtn svg.lc,.chsend svg.lc{width:20px;height:20px}
+.chatt{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.chatt:empty{display:none}
+.chatt .at{position:relative;width:66px;height:66px;border-radius:14px;overflow:hidden;background:var(--s2);border:1px solid var(--line)}
+.chatt .at img,.chatt .at video{width:100%;height:100%;object-fit:cover}
+.chatt .at button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center}
+.chatt .at button svg.lc{width:14px;height:14px}
+.chatt .at .vd{position:absolute;left:5px;bottom:4px;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
+@media (prefers-reduced-motion:reduce){.chh>img,.bub{animation:none}}
 </style>
 </head>
 <body>
@@ -2060,7 +2130,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '113';
+const APP_V = '114';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2161,7 +2231,7 @@ $('quote').onclick = () => renderQuote(true);
 /* ---------- навигация ---------- */
 let panel = '';
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => openPanel(b.dataset.p));
-const TAB_OF = p => p === 'r' ? 'w' : ['c', 'a', 'p', 'set', 'm', 'cur', 'lang', 'lim'].indexOf(p) >= 0 ? 'm' : p;
+const TAB_OF = p => p === 'r' ? 'w' : ['c', 'a', 'p', 'set', 'm', 'cur', 'lang', 'lim', 'sup', 'adv'].indexOf(p) >= 0 ? 'm' : p;
 function moveInd(tab){
 
 }
@@ -2171,6 +2241,7 @@ function openPanel(p){
   document.querySelectorAll('.seg button').forEach(b => { const on = b.dataset.p === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
   moveInd(tab);
   document.body.classList.toggle('in-sec', !!p);
+  document.body.classList.toggle('in-chat', p === 'sup' || p === 'adv');
   const sh = $('sheet');
   sh.classList.toggle('hidden', !p);
   if (prev !== p) { sh.innerHTML = ''; sh.style.animation = 'none'; void sh.offsetWidth; sh.style.animation = ''; window.scrollTo(0, 0); }
@@ -2196,6 +2267,7 @@ function renderPanel(){
   if (panel === 'a') { sh.innerHTML = recsHtml(); bindRecs(sh); }
   if (panel === 'c') { if (!sh.querySelector('.cv')) { sh.innerHTML = converterHtml(); bindConverter(); } else updateConverterRates(); }
   if (panel === 'lim') { sh.innerHTML = limHtml(); bindLim(sh); }
+  if (panel === 'sup' || panel === 'adv') { if (!sh.querySelector('.chat.' + panel)) { sh.innerHTML = chatShell(panel); bindChat(sh, panel); } }
 }
 
 /* ---------- форматирование ---------- */
@@ -3582,7 +3654,9 @@ function moreHtml(){
   h += `<button class="morefam" id="mFam"><span class="pairbig">${m.map((n, i) => avHtml(n, 'a' + (i + 1))).join('')}</span><span class="tx"><span class="t1">${m.map(esc).join(' и ')}</span><span class="t2">Семья · ключ ${famKey()}</span></span><span class="chev">${ic('chevron-right')}</span></button>`;
   const rows = [['p', 'piggy-bank', 'Копилка', 'Цели и накопления'], ['c', 'arrow-left-right', 'Конвертер', 'Курсы и пересчёт валют'], ['cur', 'coins', 'Валюты', 'Добавить валюту, выбрать основную'], ['a', 'lightbulb', 'Советы', 'Где можно сэкономить'], ['r', 'scale', 'Сверка', 'Сверить кошельки с реальностью'], ['set', 'settings', 'Настройки', 'Отображение, голос, связь, версия']];
   const MC = { p: '#FF8A3D', c: '#22D3EE', cur: '#4C8DFF', a: '#FFC24B', r: '#2EE59D', set: '#94A3B8' };
-  h += `<div class="mgrid">${rows.map((r, i) => `<button class="mt" data-go="${r[0]}" style="--c:${MC[r[0]]}">${ill3d(SEC_ILL[r[0]])}<b>${r[2]}</b><small>${r[3]}</small></button>`).join('')}</div>`;
+  const wide = (k, t, sub, c, badge) => `<button class="mt wide" data-go="${k}" style="--c:${c}">${ill3d(SEC_ILL[k])}<span class="mbadge${badge ? '' : ' hidden'}">${badge}</span><b>${t}</b><small>${sub}</small></button>`;
+  const un = supUnread();
+  h += `<div class="mgrid">${wide('adv', 'Финансовый советник', 'Обсудите траты и доходы — подскажет, где сильные и слабые места', '#34D399', LS.get('advSeen') ? '' : 'Новое')}${rows.map((r, i) => `<button class="mt" data-go="${r[0]}" style="--c:${MC[r[0]]}">${ill3d(SEC_ILL[r[0]])}<b>${r[2]}</b><small>${r[3]}</small></button>`).join('')}${wide('sup', 'Поддержка', 'Нашли ошибку или есть идея? Напишите — можно со скриншотом или видео', '#60A5FA', un ? un + ' ' + plural(un, 'ответ', 'ответа', 'ответов') : '')}</div>`;
   return h;
 }
 function bindMore(sh){
@@ -4364,6 +4438,7 @@ function demoApi(b){
     }
     if (b.action === 'add') {
       if (b.kind === 'text' && /кварт/i.test(b.text)) { st.pending = [{ pid: 'demo' + Date.now(), line: '🔴 −3 500 р. ПМР · Квартира и коммуналка · квартира (03.11)', dupLine: '🔴 −3 500 р. ПМР · Квартира и коммуналка · квартира (03.11, записал(а) Сергей)' }]; return r({ ok: true, items: [], state: st }); }
+      if (b.kind !== 'photo' && window.__demoLines) { const its = window.__demoLines.map(l => ({ id: Math.floor(Math.random() * 900 + 100), line: l })); its.slice().reverse().forEach(it => st.recent.unshift({ id: it.id, line: it.line, who: cfg.who, rec: cfg.who, date: 'сейчас' })); return r({ ok: true, items: its, state: st }); }
       const l = b.kind === 'text' ? '🔴 −' + (b.text.match(/\d+/) || ['0'])[0] + ' р. ПМР · Базовые продукты · ' + b.text.replace(/\d+/g, '').trim() : b.kind === 'photo' ? '🔴 −612 р. ПМР · Базовые продукты · Шериф: мясо, овощи' : '🔴 −1 000 р. ПМР · Базовые продукты · магазин';
       const id = Math.floor(Math.random() * 900 + 100); st.recent.unshift({ id, line: l, who: cfg.who, rec: cfg.who, date: 'сейчас' });
       st.log.unshift({ t: 'сейчас', k: new Date().toISOString().slice(0, 10), who: cfg.who, a: '✅ записал(а)', id: '#' + id, d: l, src: 'приложение · ' + b.kind });
@@ -4426,6 +4501,13 @@ function demoApi(b){
     else if (b.action === 'week') { const dd = n => { const d = new Date(Date.now() - n * 864e5); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); };
       r({ ok: true, sym: 'р. ПМР', from: dd(7), to: dd(0), n: 23, cash: 4120, total: 6890, prev: 5410, curs: [{ cur: 'PRB', sym: 'р. ПМР', v: 5320 }, { cur: 'MDL', sym: 'лей', v: 540 }, { cur: 'USD', sym: '$', v: 12 }],
         cats: [{ name: 'Квартира и коммуналка', sum: 3500, prev: 0 }, { name: 'Базовые продукты', sum: 1240, prev: 1100 }, { name: 'Кафе и рестораны', sum: 820, prev: 1180 }, { name: 'Детские товары', sum: 420, prev: 380 }, { name: 'Авто и топливо', sum: 350, prev: 420 }, { name: 'Аптека', sum: 230, prev: 0 }, { name: 'Прочее', sum: 330, prev: 2330 }] }); }
+    else if (b.action === 'supList') r({ ok: true, msgs: (window.__demoSup = window.__demoSup || [{ id: 1, t: Date.now() - 864e5, from: 'user', text: 'Подскажите, где выгрузка в Excel?', ftype: '', fname: '', hasFile: false }, { id: 2, t: Date.now() - 80e6, from: 'support', text: 'Здравствуйте! «Ещё» → «Настройки» → «Выгрузить в Excel». Спасибо, что пишете 🙌', ftype: '', fname: '', hasFile: false }]) });
+    else if (b.action === 'supSend') { const L = window.__demoSup || []; const id = L.reduce((m, x) => Math.max(m, x.id), 0) + 1; L.push({ id, t: Date.now(), from: 'user', text: b.text || '', ftype: b.file ? b.file.mime : '', fname: b.file ? b.file.name : '', hasFile: !!b.file }); window.__demoSup = L; r({ ok: true, msgs: L.slice(), sent: id, delivered: true }); }
+    else if (b.action === 'supFile') r({ ok: false, error: 'В демо файлы не хранятся' });
+    else if (b.action === 'adv') { const q = String((b.msgs || []).slice(-1)[0].content || '').toLowerCase(); setTimeout(() => r({ ok: true, text: /отклад|копи/.test(q)
+        ? 'Начните с простого правила: **откладывайте 10% в день зарплаты**, а не то, что останется в конце месяца.\n- При ваших доходах это около **1 500 р. ПМР** в месяц.\n- Заведите копилку с целью и сроком — Sota посчитает, сколько добавлять.\n- Самый быстрый резерв — кафе: в ноябре там **1 240 р. ПМР**, на треть больше октября.\nСледующий шаг: создайте копилку «Подушка» на 15 000 р. ПМР.'
+        : /больше всего|трачу/.test(q) ? 'Больше всего уходит на **продукты** — 2 100 р. ПМР (34% трат). Дальше **кафе** — 1 240 р. ПМР и **такси** — 610 р. ПМР.\nКафе и такси выросли сильнее всего: +38% и +25% к октябрю. Если вернуть их к уровню октября, сэкономите около **470 р. ПМР** в месяц.'
+        : '**Ноябрь в цифрах:** пришло 14 700 р. ПМР, потрачено 6 240 р. ПМР — вы в плюсе на **8 460 р. ПМР**. Это хороший результат.\n- Сильная сторона: доходы стабильны, а траты на 12% ниже октябрьских.\n- Слабое место: **кафе** выросли на 38% — 1 240 р. ПМР.\n- Копилка «Отпуск» заполнена на 37%, до цели 1 260 $.\nСледующий шаг: поставьте лимит на кафе 1 000 р. ПМР в месяц — Sota предупредит, если подойдёте к нему.' }), 1500); }
     else if (b.action === 'export') r({ ok: true, head: ['Дата', 'Тип', 'Сумма', 'Валюта', 'Категория', 'Описание', 'Кто', 'Кошелёк', 'Сумма 2', 'Валюта 2', 'Кошелёк 2', 'Позиции чека'], rows: [[new Date().toISOString().slice(0, 10) + ' 09:12', 'расход', 350, 'PRB', 'Базовые продукты', 'Шериф', 'Юлия', 'Наличные ПМР', '', '', '', 'хлеб 20; молоко 32,5'], [new Date().toISOString().slice(0, 10) + ' 10:40', 'расход', 60, 'PRB', 'Такси', 'такси', 'Сергей', 'Наличные ПМР', '', '', '', '']] });
     else r({ ok: true, state: st });
   }, b.action === 'add' ? 1400 : 150));
@@ -4595,7 +4677,7 @@ if (FINE) { const ch = document.querySelector('#textbar .chint'); if (ch) ch.tex
 
 /* --- знакомство: три экрана для нового человека --- */
 const ONB = [
-  { img: 'img/3d/mic.webp', t: 'Скажите в свободной форме', b: 'Зажмите кнопку и говорите как удобно, без шаблонов: траты, доходы, покупку из разных товаров или весь день разом. Sota поймёт и разложит всё по категориям, кошелькам и валютам.', q: 'Утром кофе 40, в обед такси 60, вечером продукты на 450… А, вчера ещё зарплата пришла — 12\u00a0тысяч' },
+  { vid: 'voice', t: 'Скажите в свободной форме', b: 'Зажмите кнопку и говорите как удобно: траты, доходы, покупку из разных товаров или весь день разом. Sota поймёт и разложит всё по категориям, кошелькам и валютам.' },
   { t: 'Что можно записывать', b: 'Голосом, текстом или фото — всё, что происходит с деньгами семьи:', list: [
     ['wallet', 'Траты и доходы', 'от чашки кофе до зарплаты'],
     ['arrow-left-right', 'Обмен валюты', '«поменял 100 $ на 1\u00a0610 р.»'],
@@ -4604,18 +4686,23 @@ const ONB = [
     ['piggy-bank', 'Копилку', 'отложили или взяли на цель'],
     ['gift', 'Подарок-сюрприз', 'второй половинке не видно до вручения'],
     ['history', 'Прошлые дни', '«вчера», «в субботу», «15-го»'] ] },
-  { img: 'img/3d/receipt.webp', t: 'Фото чека — по товарам', b: 'Сфотографируйте чек или выберите фото из галереи. Каждая позиция попадёт в свою категорию: хлеб — в продукты, шампунь — в уход.' },
-  { img: 'img/3d/notebook.webp', t: 'Список трат — одним фото', b: 'Записали траты за день в блокноте или в заметках? Сфотографируйте список или вставьте скриншот — Sota разнесёт его на отдельные траты. Валюту запоминает: поправите один раз — дальше сама.' }
+  { imgs: ['img/3d/receipt.webp', 'img/3d/notebook.webp'], t: 'Фото чека или списка трат', b: 'Чек — каждая позиция уйдёт в свою категорию: хлеб в продукты, шампунь в уход. Список из блокнота или скриншот заметок — Sota разнесёт его на отдельные траты. Можно выбрать фото из галереи.' },
+  { vid: 'conv', t: 'Конвертер и живые курсы', b: 'Около 70 валют мира, курсы обновляются каждую минуту. Введите сумму в одной валюте — остальные пересчитаются сразу. Нужные валюты добавьте в «Ещё → Валюты».' },
+  { vid: 'stats', t: 'Аналитика и советы', b: 'В «Аналитике» — итог недели и месяца: на что ушли деньги и что изменилось к прошлому периоду. В «Советах» Sota подскажет, где можно сэкономить.' },
+  { vid: 'rec', t: 'Сверка раз в неделю', b: 'Пересчитайте наличные и карты и введите, сколько есть на самом деле. Sota покажет расхождение и дни, когда что-то могли не записать. По воскресеньям бот сам напомнит.' },
+  { vid: 'fam', t: 'Общий бюджет — вдвоём', b: 'Второй человек подключается по семейному ключу из настроек. Записи обоих сразу видны каждому, а подарок-сюрприз останется тайной до вручения.' },
+  { vid: 'adv', t: 'Финсоветник и поддержка', b: 'В «Ещё» — финсоветник: разберёт ваш месяц и покажет сильные и слабые места. А если что-то не так — напишите в поддержку, можно со скриншотом или видео.' }
 ];
 function showOnb(){
   if (document.querySelector('.onb')) return;
   let k = 0;
   const ov = document.createElement('div'); ov.className = 'onb'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Как пользоваться Sota');
   const done = () => { LS.set('onb1', 1); ov.classList.add('out'); document.body.classList.remove('onb-on'); setTimeout(() => ov.remove(), 320); };
-  const draw = () => {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const draw = measure => {
     const s = ONB[k], last = k === ONB.length - 1;
     ov.innerHTML = `<div class="onbc"><button class="onbx" type="button">Пропустить</button>
-      <div class="onbm">${s.img ? `<div class="onbi"><img src="${s.img}" alt=""></div>` : ''}<div class="onbt"><h2>${s.t}</h2><p>${s.b}</p>${s.list ? `<div class="onbl">${s.list.map(r => `<div class="onbr"><span class="onbic">${ic(r[0])}</span><span><b>${r[1]}</b><small>${r[2]}</small></span></div>`).join('')}</div>` : ''}${s.q ? `<div class="onbq">${ic('mic')}<span>«${s.q}»</span></div>` : ''}</div></div>
+      <div class="onbm">${s.vid ? `<div class="onbv"><video muted playsinline loop ${RM ? 'controls' : 'autoplay'} preload="${measure ? 'none' : 'auto'}" poster="img/onb/${s.vid}.webp"${measure ? '' : ` src="img/onb/${s.vid}.mp4"`} aria-label="Как это выглядит в приложении"></video></div>` : s.imgs ? `<div class="onbi two">${s.imgs.map(x => `<img src="${x}" alt="">`).join('')}</div>` : s.img ? `<div class="onbi"><img src="${s.img}" alt=""></div>` : ''}<div class="onbt"><h2>${s.t}</h2><p>${s.b}</p>${s.list ? `<div class="onbl">${s.list.map(r => `<div class="onbr"><span class="onbic">${ic(r[0])}</span><span><b>${r[1]}</b><small>${r[2]}</small></span></div>`).join('')}</div>` : ''}${s.q ? `<div class="onbq">${ic('mic')}<span>«${s.q}»</span></div>` : ''}</div></div>
       <div class="onbd" aria-hidden="true">${ONB.map((_, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join('')}</div>
       <div class="onbb">${k ? `<button class="btn ghost onbp" type="button">${ic('chevron-left')}Назад</button>` : ''}<button class="btn primary onbn" type="button">${last ? 'Начать' : 'Дальше'}</button></div></div>`;
     ov.querySelector('.onbx').onclick = done;
@@ -4623,7 +4710,7 @@ function showOnb(){
     const p = ov.querySelector('.onbp'); if (p) p.onclick = () => { k--; draw(); };
   };
   document.body.appendChild(ov); document.body.classList.add('onb-on');
-  try { ov.style.setProperty('--onbt', '0px'); let mx = 0; for (k = 0; k < ONB.length; k++) { draw(); mx = Math.max(mx, ov.querySelector('.onbm').offsetHeight); } ov.style.setProperty('--onbt', mx + 'px'); } catch(e){}
+  try { ov.style.setProperty('--onbt', '0px'); let mx = 0; for (k = 0; k < ONB.length; k++) { draw(true); mx = Math.max(mx, ov.querySelector('.onbm').offsetHeight); } ov.style.setProperty('--onbt', mx + 'px'); } catch(e){}
   k = 0; draw();
 }
 function maybeOnb(){ if (cfg && !LS.get('onb1') && !/[?&](go|noonb)\b/.test(location.search) && homeReady()) showOnb(); }
@@ -4815,6 +4902,189 @@ function bindSettings2(sh){
     } else if (go === 'voice') { micwrap.classList.add('callout'); hint.textContent = 'Зажмите кнопку и говорите'; setTimeout(() => { micwrap.classList.remove('callout'); if (!rec) hint.textContent = HINT; }, 5000); }
   }, 500);
 })();
+
+
+/* ================= чаты: поддержка и финсоветник ================= */
+Object.assign(SEC_ILL, { sup: 'support', adv: 'advisor' });
+const chTime = t => { const d = new Date(t), n = new Date(), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return d.toDateString() === n.toDateString() ? hm : String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + ' ' + hm; };
+const mdLite = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+  .replace(/^\s*[-•*]\s+(.*)$/gm, '<span class="li">$1</span>').replace(/^\s*(\d+)[.)]\s+(.*)$/gm, '<span class="li n"><i>$1.</i>$2</span>')
+  .replace(/<\/span>\n/g, '</span>').replace(/\n/g, '<br>');
+const bub = (mine, inner, time, cls) => `<div class="bub ${mine ? 'me' : 'them'} ${cls || ''}"><div class="bb">${inner}</div>${time ? `<div class="bt">${time}</div>` : ''}</div>`;
+const fsize = n => n > 1048576 ? (Math.round(n / 104857.6) / 10).toString().replace('.', ',') + ' МБ' : Math.max(1, Math.round(n / 1024)) + ' КБ';
+
+const CH = {
+  sup: { t: 'Поддержка', img: 'support', ph: 'Сообщение в поддержку',
+    sub: 'Нашли ошибку или есть идея? Напишите — можно приложить скриншот или видео экрана. Отвечаем в течение дня.',
+    hello: 'Здравствуйте! Это поддержка Sota. Расскажите, что случилось или что хотелось бы улучшить. Скриншот или запись экрана очень помогают разобраться быстрее.',
+    quick: ['Нашёл ошибку', 'Есть идея', 'Не понимаю, как…', 'Неправильно записалось'] },
+  adv: { t: 'Финсоветник', img: 'advisor', ph: 'Спросите про свои деньги',
+    sub: 'Видит ваши записи в Sota: траты, доходы, копилку. Подскажет, где сильные и слабые места. Говорит только о деньгах.',
+    hello: 'Здравствуйте! Я финсоветник Sota. Вижу ваши траты, доходы и копилку — можем разобрать месяц, найти, где утекают деньги, или придумать, как начать откладывать.',
+    quick: ['Разбери мой месяц', 'Где я трачу больше всего?', 'Как начать откладывать?', 'Сравни с прошлым месяцем'] }
+};
+function chatShell(kind){
+  const c = CH[kind];
+  return `<div class="chat ${kind}"><button class="back" id="chBack">${ic('chevron-left')}Ещё</button>
+    <div class="chh"><img src="img/3d/${c.img}.webp" alt=""><div><h1>${c.t}</h1><p>${c.sub}</p></div>${kind === 'adv' ? `<button class="chclr" id="chClr" aria-label="Начать заново">${ic('rotate-cw')}</button>` : ''}</div>
+    <div class="chl" id="chList" aria-live="polite"></div>
+    <div class="chq" id="chQuick"></div>
+    <div class="chc"><div class="chatt" id="chAtt"></div><div class="chrow">${kind === 'sup' ? `<button class="chbtn" id="chFile" type="button" aria-label="Приложить фото или видео">${ic('image-plus')}</button><input type="file" id="chInp" accept="image/*,video/*" multiple hidden>` : ''}<textarea id="chText" rows="1" placeholder="${c.ph}" enterkeyhint="send"></textarea><button class="chsend" id="chSend" type="button" aria-label="Отправить">${ic('send-horizontal')}</button></div></div></div>`;
+}
+function chScroll(smooth){ requestAnimationFrame(() => { try { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); } catch(e){ window.scrollTo(0, 1e7); } }); }
+function chGrow(ta){ ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; }
+function bindChat(sh, kind){
+  const ta = sh.querySelector('#chText'), send = sh.querySelector('#chSend');
+  sh.querySelector('#chBack').onclick = () => openPanel('m');
+  ta.addEventListener('input', () => chGrow(ta));
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && FINE) { e.preventDefault(); send.click(); } });
+  send.onclick = () => kind === 'sup' ? supSendNow() : advSend(ta.value);
+  if (kind === 'sup') {
+    const inp = sh.querySelector('#chInp');
+    sh.querySelector('#chFile').onclick = () => inp.click();
+    inp.onchange = () => { supAddFiles(Array.from(inp.files || [])); inp.value = ''; };
+    supDraw(); supLoad(); clearInterval(supTimer); supTimer = setInterval(() => { if (panel === 'sup' && !document.hidden) supLoad(); else if (panel !== 'sup') clearInterval(supTimer); }, 15000);
+  } else {
+    LS.set('advSeen', 1);
+    sh.querySelector('#chClr').onclick = () => { if (advBusy) return; advMsgs = []; LS.set('advChat', advMsgs); advDraw(); toast('Начали заново'); };
+    advDraw();
+  }
+  chScroll(false);
+}
+function chQuick(kind, on){
+  const q = $('chQuick'); if (!q) return;
+  q.innerHTML = on ? CH[kind].quick.map(t => `<button type="button">${esc(t)}</button>`).join('') : '';
+  q.querySelectorAll('button').forEach(b => b.onclick = () => {
+    if (kind === 'adv') return advSend(b.textContent);
+    const ta = $('chText'); ta.value = b.textContent.replace(/…$/, ' ') + (/…$/.test(b.textContent) ? '' : ': '); chGrow(ta); ta.focus();
+  });
+}
+
+/* --- поддержка --- */
+let supMsgs = LS.get('supMsgs', []), supPend = [], supFiles = [], supTimer = 0, supLocal = {}, supBusy = false;
+async function supLoad(){
+  if (!cfg || supBusy) return; supBusy = true;
+  try { const j = await api({ action: 'supList' }, 30000); if (j && j.ok) { const was = JSON.stringify(supMsgs); supMsgs = j.msgs || []; LS.set('supMsgs', supMsgs); if (panel === 'sup' && JSON.stringify(supMsgs) !== was) supDraw(true); supBadge(); } } catch(e){}
+  supBusy = false;
+}
+const supUnread = () => { const seen = LS.get('supSeen', 0); return supMsgs.filter(m => m.from === 'support' && m.id > seen).length; };
+function supBadge(){
+  const n = panel === 'sup' ? 0 : supUnread(), mb = document.querySelector('.seg button[data-p="m"]');
+  if (mb) mb.classList.toggle('dotb', n > 0);
+  const t = document.querySelector('.mt[data-go="sup"] .mbadge'); if (t) { t.textContent = n ? n + ' ' + plural(n, 'ответ', 'ответа', 'ответов') : ''; t.classList.toggle('hidden', !n); }
+}
+function supAttHtml(m, local){
+  const isImg = /^image\//.test(m.ftype || (local && local.mime) || ''), isVid = /^video\//.test(m.ftype || (local && local.mime) || '');
+  if (local && local.url) return isVid ? `<video src="${local.url}" controls playsinline preload="metadata"></video>` : `<img src="${local.url}" alt="">`;
+  if (!m.hasFile) return '';
+  return `<button class="fbtn" type="button" data-sf="${m.id}">${ic(isImg ? 'image-plus' : isVid ? 'clapperboard' : 'file')}${isImg ? 'Показать фото' : isVid ? 'Открыть видео' : esc(m.fname || 'Файл')}</button>`;
+}
+function supDraw(smooth){
+  const box = $('chList'); if (!box) return;
+  let h = bub(false, esc(CH.sup.hello), '', 'hello');
+  supMsgs.forEach(m => { const mine = m.from !== 'support', loc = supLocal[m.id]; h += bub(mine, supAttHtml(m, loc) + (m.text ? mdLite(m.text) : ''), chTime(m.t) + (mine ? '' : ' · поддержка')); });
+  supPend.forEach(p => { h += bub(true, (p.f ? supAttHtml({ ftype: p.f.mime, hasFile: true }, p.f) : '') + (p.text ? mdLite(p.text) : ''), p.st === 'err' ? esc(p.err) + ' · нажмите, чтобы повторить' : (p.f ? 'отправляю ' + fsize(p.f.size) + '…' : 'отправляю…'), p.st === 'err' ? 'err' : 'pend'); });
+  if (supMsgs.length && supMsgs[supMsgs.length - 1].from !== 'support' && !supPend.length) h += `<div class="chnote">${ic('check')}Получили. Ответ придёт сюда${state && state.tg !== false ? ' и в Telegram' : ''}</div>`;
+  box.innerHTML = h;
+  box.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => supOpenFile(b));
+  box.querySelectorAll('.bub.err').forEach((el, i) => el.onclick = () => { const p = supPend.filter(x => x.st === 'err')[i]; if (p) supRetry(p); });
+  chQuick('sup', !supMsgs.length && !supPend.length);
+  supMarkSeen(); supBadge();
+  if (smooth !== undefined) chScroll(smooth);
+}
+function supMarkSeen(){ if (panel !== 'sup') return; const last = supMsgs.reduce((mx, x) => x.from === 'support' ? Math.max(mx, x.id) : mx, 0); if (last > LS.get('supSeen', 0)) LS.set('supSeen', last); }
+async function supOpenFile(btn){
+  const id = Number(btn.dataset.sf); btn.disabled = true; btn.lastChild.textContent = 'Загружаю…';
+  try {
+    const j = await api({ action: 'supFile', id }, 60000);
+    if (!j || !j.ok) throw new Error((j && j.error) || 'Не получилось загрузить');
+    const bin = atob(j.data), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    supLocal[id] = { url: URL.createObjectURL(new Blob([u8], { type: j.mime })), mime: j.mime }; supDraw();
+  } catch(e){ btn.disabled = false; btn.lastChild.textContent = 'Не загрузилось — ещё раз'; toast(e.message || 'Не загрузилось'); }
+}
+function readB64(blob){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); }); }
+async function shrinkImg(file){
+  try {
+    const bm = await createImageBitmap(file), k = Math.min(1, 1800 / Math.max(bm.width, bm.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+    c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .86)); if (b && b.size < file.size) return new File([b], (file.name || 'photo').replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+  } catch(e){}
+  return file;
+}
+async function supAddFiles(list){
+  for (let f of list) {
+    if (!/^(image|video)\//.test(f.type)) { toast('Можно приложить фото или видео'); continue; }
+    if (supFiles.length >= 4) { toast('Не больше 4 файлов за раз'); break; }
+    if (/^image\//.test(f.type)) f = await shrinkImg(f);
+    if (f.size > 30 * 1048576) { toast('Видео больше 30 МБ — обрежьте или пришлите короче'); continue; }
+    supFiles.push({ name: f.name || (/^video/.test(f.type) ? 'video.mp4' : 'photo.jpg'), mime: f.type, size: f.size, blob: f, url: URL.createObjectURL(f) });
+  }
+  supDrawAtt();
+}
+function supDrawAtt(){
+  const a = $('chAtt'); if (!a) return;
+  a.innerHTML = supFiles.map((f, i) => `<div class="at">${/^video/.test(f.mime) ? `<video src="${f.url}" muted playsinline preload="metadata"></video><span class="vd">${fsize(f.size)}</span>` : `<img src="${f.url}" alt="">`}<button type="button" data-rm="${i}" aria-label="Убрать">${ic('x')}</button></div>`).join('');
+  a.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { supFiles.splice(Number(b.dataset.rm), 1); supDrawAtt(); });
+}
+async function supPost(p){
+  p.st = 'send'; supDraw(true);
+  try {
+    const body = { action: 'supSend', text: p.text, ctx: 'Sota ' + APP_V + ' · ' + ((navigator.userAgent.match(/iPhone|iPad|Android|Macintosh|Windows/) || ['?'])[0]) + (navigator.standalone ? ' · с экрана Домой' : '') };
+    if (p.f) body.file = { name: p.f.name, mime: p.f.mime, data: p.f.data || (p.f.data = await readB64(p.f.blob)) };
+    const j = await api(body, 240000);
+    if (j && j.ok) { if (p.f && j.sent) supLocal[j.sent] = { url: p.f.url, mime: p.f.mime }; supMsgs = j.msgs || supMsgs; LS.set('supMsgs', supMsgs); supPend = supPend.filter(x => x !== p); }
+    else { p.st = 'err'; p.err = (j && j.error) || 'Не отправилось'; }
+  } catch(e){ p.st = 'err'; p.err = navigator.onLine === false ? 'Нет интернета' : 'Не отправилось'; }
+  supDraw(true);
+}
+function supRetry(p){ if (p.st !== 'send') supPost(p); }
+async function supSendNow(){
+  const ta = $('chText'), text = ta.value.trim(), files = supFiles.slice();
+  if (!text && !files.length) { ta.focus(); return; }
+  ta.value = ''; chGrow(ta); supFiles = []; supDrawAtt();
+  const jobs = files.length ? files.map((f, i) => ({ text: i === 0 ? text : '', f })) : [{ text, f: null }];
+  jobs.forEach(j => supPend.push({ text: j.text, f: j.f, st: 'wait', t: Date.now() }));
+  supDraw(true);
+  for (const p of supPend.filter(x => x.st === 'wait')) await supPost(p);
+}
+// вставка и перетаскивание файлов, пока открыт чат поддержки
+document.addEventListener('paste', e => {
+  if (panel !== 'sup') return;
+  const cd = e.clipboardData, fs = cd ? Array.from(cd.files || []).filter(f => /^(image|video)\//.test(f.type)) : [];
+  if (!fs.length) return; e.preventDefault(); e.stopImmediatePropagation(); supAddFiles(fs);
+}, true);
+['dragenter', 'dragover'].forEach(ev => addEventListener(ev, e => { if (panel === 'sup' && e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') >= 0) { e.preventDefault(); e.stopImmediatePropagation(); } }, true));
+addEventListener('drop', e => { if (panel !== 'sup' || !e.dataTransfer) return; e.preventDefault(); e.stopImmediatePropagation(); supAddFiles(Array.from(e.dataTransfer.files || [])); }, true);
+
+/* --- финсоветник --- */
+let advMsgs = LS.get('advChat', []), advBusy = false;
+function advDraw(smooth){
+  const box = $('chList'); if (!box) return;
+  let h = bub(false, esc(CH.adv.hello), '', 'hello');
+  advMsgs.forEach(m => { h += bub(m.role === 'user', m.role === 'user' ? esc(m.content).replace(/\n/g, '<br>') : mdLite(m.content), chTime(m.t), m.err ? 'err' : ''); });
+  if (advBusy) h += `<div class="bub them typing"><div class="bb"><i></i><i></i><i></i></div><div class="bt">смотрю ваши записи…</div></div>`;
+  box.innerHTML = h;
+  chQuick('adv', !advMsgs.length && !advBusy);
+  const s = $('chSend'); if (s) s.disabled = advBusy;
+  if (smooth !== undefined) chScroll(smooth);
+}
+async function advSend(text){
+  text = String(text || '').trim(); if (!text || advBusy) return;
+  const ta = $('chText'); if (ta) { ta.value = ''; chGrow(ta); }
+  advMsgs.push({ role: 'user', content: text, t: Date.now() }); advBusy = true; LS.set('advChat', advMsgs); advDraw(true);
+  try {
+    const hist = advMsgs.filter(m => !m.err).slice(-14).map(m => ({ role: m.role, content: m.content }));
+    const j = await api({ action: 'adv', msgs: hist }, 120000);
+    advMsgs.push(j && j.ok ? { role: 'assistant', content: j.text, t: Date.now() } : { role: 'assistant', content: (j && j.error) || 'Не получилось ответить.', t: Date.now(), err: 1 });
+  } catch(e){ advMsgs.push({ role: 'assistant', content: navigator.onLine === false ? 'Нет интернета — спросите ещё раз, когда появится связь.' : 'Не получилось связаться с советником. Попробуйте ещё раз.', t: Date.now(), err: 1 }); }
+  advBusy = false; advMsgs = advMsgs.slice(-60); LS.set('advChat', advMsgs);
+  if (panel === 'adv') advDraw(true);
+}
+// ответы поддержки подтягиваем фоном, если человек уже писал в поддержку
+setTimeout(() => { if (supMsgs.length) supLoad(); }, 5000);
+setInterval(() => { if (!document.hidden && supMsgs.length && panel !== 'sup') supLoad(); }, 180000);
 
 /* ================= старт ================= */
 (async () => {
