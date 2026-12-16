@@ -2220,7 +2220,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '119';
+const APP_V = '120';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4554,7 +4554,7 @@ function demoApi(b){
     else if (b.action === 'supList') r({ ok: true, msgs: (window.__demoSup = window.__demoSup || [{ id: 1, t: Date.now() - 864e5, from: 'user', text: 'Подскажите, где выгрузка в Excel?', ftype: '', fname: '', hasFile: false }, { id: 2, t: Date.now() - 80e6, from: 'support', text: 'Здравствуйте! «Ещё» → «Настройки» → «Выгрузить в Excel». Спасибо, что пишете 🙌', ftype: '', fname: '', hasFile: false }]) });
     else if (b.action === 'supSend') { const L = window.__demoSup || []; const id = L.reduce((m, x) => Math.max(m, x.id), 0) + 1; L.push({ id, t: Date.now(), from: 'user', text: b.text || '', ftype: b.file ? b.file.mime : '', fname: b.file ? b.file.name : '', hasFile: !!b.file }); window.__demoSup = L; r({ ok: true, msgs: L.slice(), sent: id, delivered: true }); }
     else if (b.action === 'supFile') r({ ok: false, error: 'В демо файлы не хранятся' });
-    else if (b.action === 'adv') { const heard = b.audio ? 'Где я трачу больше всего?' : ''; const q = (heard || String((b.msgs || []).slice(-1)[0].content || '')).toLowerCase(); setTimeout(() => r({ ok: true, heard: heard, text: /отклад|копи/.test(q)
+    else if (b.action === 'adv') { const heard = b.audio ? 'Где я трачу больше всего?' : ''; const q = (heard || String((b.msgs || []).slice(-1)[0].content || '')).toLowerCase(); setTimeout(() => r({ ok: true, heard: heard, len: /подробн|развернут|распиши/.test(q) ? 'long' : /покороче|кратко/.test(q) ? 'short' : b.len, text: /отклад|копи/.test(q)
         ? 'Начни с простого правила: откладывай 10% в день, когда приходят деньги, а не то, что останется в конце месяца. При твоих доходах это около 1 500 р. ПМР.\n\nЗаведи копилку «Подушка» с целью и сроком, Sota сама посчитает, сколько добавлять. Первые деньги можно найти в кафе: там в ноябре 1 240 р. ПМР, на треть больше октября.'
         : /больше всего|трачу/.test(q) ? 'Больше всего уходит на продукты: 2 100 р. ПМР, это 34% всех трат. Дальше кафе, 1 240, и такси, 610.\n\nКафе и такси выросли сильнее всего, на 38% и 25% к октябрю. Если вернуть их к октябрьскому уровню, останется около 470 р. ПМР в месяц.'
         : 'Ноябрь получился хорошим: пришло 14 700 р. ПМР, ушло 6 240, плюс 8 460. И траты на 12% ниже октября.\n\nСлабое место одно — кафе: 1 240 р. ПМР, на 38% больше, чем месяцем раньше. Копилка «Отпуск» уже заполнена на 37%.\n\nХочешь, поставим лимит на кафе 1 000 р. ПМР? Sota предупредит, когда подойдёшь к нему.' }), 1500); }
@@ -5296,6 +5296,13 @@ function bindAdvVoice(btn){
   btn.addEventListener('pointerup', () => end(false));
   btn.addEventListener('pointercancel', () => end(true));
 }
+// советник сам переключил длину ответов по просьбе в сообщении — запоминаем и отмечаем в ленте
+function advLenSync(len){
+  if (!len || !LEN_N[len] || len === advP.len) return;
+  advP.len = len; persSave();
+  advMsgs.push({ role: 'sys', content: persOf(advP.id).n + ' переходит на ' + ({ short: 'короткие', mid: 'средние', long: 'развёрнутые' })[len] + ' ответы', t: Date.now() });
+  const b = $('chPersBox'); if (b) { b.innerHTML = persHead(); bindPersHead(); }
+}
 async function advSendVoice(wav, dur){
   if (advBusy) return;
   const vm = { role: 'user', content: '', voice: dur, pend: 1, t: Date.now() };
@@ -5306,6 +5313,7 @@ async function advSendVoice(wav, dur){
     const j = await api({ action: 'adv', msgs: hist, audio: { mime: 'audio/wav', data: wav }, persona: pid, scales: persVals(pid), len: advP.len }, 150000);
     delete vm.pend;
     if (j && j.heard) vm.content = j.heard; else { vm.content = 'Голосовое · ' + recDur(dur); vm.err = 1; }
+    if (j && j.ok) advLenSync(j.len);
     advMsgs.push(j && j.ok ? { role: 'assistant', content: j.text, t: Date.now(), p: pid } : { role: 'assistant', content: (j && j.error) || 'Не получилось ответить.', t: Date.now(), err: 1, p: pid });
   } catch(e){ delete vm.pend; vm.content = 'Голосовое · ' + recDur(dur); vm.err = 1;
     advMsgs.push({ role: 'assistant', content: navigator.onLine === false ? 'Нет интернета — отправьте ещё раз, когда появится связь.' : 'Не получилось связаться с советником. Попробуйте ещё раз.', t: Date.now(), err: 1, p: pid }); }
@@ -5319,6 +5327,7 @@ async function advSend(text){
   try {
     const hist = advMsgs.filter(m => !m.err && !m.pend && m.content && (m.role === 'user' || m.role === 'assistant')).slice(-14).map(m => ({ role: m.role, content: m.content }));
     const pid = advP.id, j = await api({ action: 'adv', msgs: hist, persona: pid, scales: persVals(pid), len: advP.len }, 120000);
+    if (j && j.ok) advLenSync(j.len);
     advMsgs.push(j && j.ok ? { role: 'assistant', content: j.text, t: Date.now(), p: pid } : { role: 'assistant', content: (j && j.error) || 'Не получилось ответить.', t: Date.now(), err: 1, p: pid });
   } catch(e){ advMsgs.push({ role: 'assistant', content: navigator.onLine === false ? 'Нет интернета — спросите ещё раз, когда появится связь.' : 'Не получилось связаться с советником. Попробуйте ещё раз.', t: Date.now(), err: 1 }); }
   advBusy = false; advMsgs = advMsgs.slice(-60); LS.set('advChat', advMsgs);
