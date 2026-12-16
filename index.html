@@ -1446,6 +1446,7 @@ html[data-theme=light] .wkcmp.up{color:#B45309}
 .chh>.pbtns{display:flex;flex-direction:column;gap:8px;flex:none}
 .brow{display:flex;align-items:flex-end;gap:8px;max-width:92%;align-self:flex-start}
 .brow .bub{max-width:100%}
+.bb p{margin:0}.bb p+p{margin-top:9px}
 .bav{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;margin-bottom:20px;box-shadow:0 0 0 1.5px rgba(var(--acc-rgb),.4)}
 .brow .bub.typing+*{display:none}
 .chdiv{align-self:center;font-size:12px;font-weight:600;color:var(--text-3);background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;margin:2px 0}
@@ -1552,10 +1553,7 @@ html[data-theme=light] .chsend{color:#fff}
   <h1>Sota</h1>
   <p>Вставьте код подключения из Telegram-бота (команда <b>/app</b>) и выберите, кто вы.</p>
   <textarea id="code" placeholder="Код подключения" aria-label="Код подключения"></textarea>
-  <div class="who2" id="whoChips">
-    <button class="chip" data-n="Сергей">Сергей</button>
-    <button class="chip" data-n="Юлия">Юлия</button>
-  </div>
+  <div class="who2" id="whoChips"></div>
   <input id="whoName" class="field" placeholder="Или впишите имя" maxlength="30" aria-label="Ваше имя">
   <button class="btn primary block" id="saveCfg">Подключиться</button>
   <button class="btn ghost block hidden" id="setupBack" type="button">Отмена — вернуться в приложение</button>
@@ -2135,7 +2133,7 @@ function decodeCode(code){
 }
 const hm = location.hash.match(/c=([\w\-=]+)/);
 if (hm) { $('code').value = hm[1]; history.replaceState(null, '', location.pathname + location.search); }
-if (DEMO && !cfg) cfg = { u: 'demo', k: 'demo', who: 'Сергей' };
+if (DEMO && !cfg) cfg = { u: 'demo', k: 'demo', who: 'Андрей' };
 
 function showSetup(){
   $('main').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.add('in-setup');
@@ -2177,7 +2175,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '116';
+const APP_V = '117';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -3554,11 +3552,12 @@ function setLang(k){
 
 /* ================= семья: фото и связь ================= */
 let avatars = LS.get('avatars', {});
-const FAMILY = ['Сергей', 'Юлия'];
+const FAMILY_DEMO = ['Андрей', 'Марина'];
+const family = () => (state && Array.isArray(state.family) && state.family.length) ? state.family : DEMO ? FAMILY_DEMO : [];
 function members(){
   const me = (cfg && cfg.who) || 'Я';
   const out = [me];
-  Object.keys(avatars).concat(FAMILY).forEach(n => { if (out.indexOf(n) < 0 && out.length < 2) out.push(n); });
+  Object.keys(avatars).concat(family()).forEach(n => { if (out.indexOf(n) < 0 && out.length < 2) out.push(n); });
   return out;
 }
 const avHtml = (n, cls) => avatars[n] ? `<span class="av ${cls || ''}" data-nt><img src="${avatars[n]}" alt=""></span>` : `<span class="av ${cls || ''} ini" data-nt>${esc((n || '?').slice(0, 1).toUpperCase())}</span>`;
@@ -4081,67 +4080,15 @@ function renderEdit(){
 }
 /* ================= советы: итоги месяца и рекомендации ================= */
 // Каждый месяц добавляется сверху. Суммы — в рублях ПМР (рубли РФ пересчитаны по курсу обменов месяца).
-const RECS = [
-  {
-    m: '2026-11', title: 'Ноябрь 2026',
-    verdict: 'Первый месяц с нормальным заработком — но потратили больше, чем заработали',
-    tone: 'neg',
-    lead: 'Работа принесла 39 230 р. ПМР — это заметный шаг вперёд. Но траты семьи (34 600) оказались выше всего, что пришло за месяц: с работы осталось 25 440, плюс пособие и помощь родных 2 800. Не хватило около 6 300 — их закрыли займами и деньгами, которые были на начало месяца. Долгов за месяц стало больше примерно на 5 300.',
-    kpis: [
-      { l: 'Заработали', v: '39 230', s: '218 800 ₽', t: 'pos' },
-      { l: 'Ушло на работу', v: '−13 790', s: '35% · вкл. налоги ИП' },
-      { l: 'Осталось с работы', v: '25 440', t: 'pos' },
-      { l: 'Пособие и родные', v: '2 800', s: 'пособие 1 294 · родные 1 505' },
-      { l: 'Траты семьи', v: '−34 600', t: 'neg' },
-      { l: 'Итог месяца', v: '−6 340', s: 'закрыли займами и остатками', t: 'neg' }
-    ],
-    blocks: [
-      { t: 'Что получилось', ic: 'circle-check', tone: 'pos', items: [
-        'Заработок вырос: LOVTO стабильно, плюс новые клиенты — Дима (с 1 ноября), Снабторг, Фируза.',
-        'Начали вести учёт по-настоящему: ноябрь сверен до копейки, долг Юле понятен — 4 000.',
-        'Обязательные траты держатся в разумных рамках: квартира с коммуналкой ≈ 5 000 в месяц.'
-      ] },
-      { t: 'Куда ушли деньги', ic: 'chart-pie', items: [
-        'Еда — 8 300: из них кафе и доставка 5 100 (62%), продукты 2 600, сладкое 600.',
-        'Квартира и коммуналка — 5 000.',
-        'Красота и уход — 3 800 (из них татуировка 2 000).',
-        'Ребёнок — 2 600 (смесь, детские товары) + аптека 1 800.',
-        'В еду входят и продукты, на которых Юля готовила Марине: Марина вернула за них 600 — это не доход, а возврат за продукты.',
-        'Хозтовары 2 200, пылесос и техника 1 400.',
-        'Банковские комиссии — 620 (≈ 3 500 ₽): обслуживание счёта ИП и переводы.',
-        'Алкоголь, сигареты, вейп — около 1 000.',
-        '3 600 — «Прочее» 1 ноября: деньги до начала учёта, на что ушли — неизвестно.'
-      ] },
-      { t: 'Что тревожит', ic: 'triangle-alert', tone: 'neg', items: [
-        'Новые займы шли на текущую жизнь: взяли ≈ 39 000, вернули ≈ 33 600. Так старые долги не уменьшаются, а перекладываются.',
-        'Кафе и доставка — самая большая гибкая трата. Это не рестораны ради отдыха, а «не успели приготовить».',
-        'Комиссии банков ≈ 620 в месяц — это деньги, которые просто сгорают.'
-      ] }
-    ],
-    plan: { t: 'План на декабрь', items: [
-      { h: 'Главное правило: ни одного нового займа', b: 'Цель месяца — «Кредиты и долги» в Аналитике не в плюсе. Если денег не хватает до поступления — сначала режем гибкие траты, а не берём с кредитки.' },
-      { h: 'Лимит на траты семьи — 25 000', b: 'С работы остаётся ≈ 25 400, пособие и помощь родных ≈ 2 800. Минус 3 000 на старые долги — на жизнь остаётся ≈ 25 000. Это на 9 600 меньше ноября, примерно 6 250 в неделю. Главный резерв — еда и кафе.' },
-      { h: 'Еда: заготовки вместо доставки', b: 'Лимит на кафе и доставку — 2 500 (вдвое меньше). Раз в неделю — план меню и одна закупка по списку. В морозилку — «на случай лени»: котлеты, пельмени, вареники, соус для пасты. Тогда бургер — это праздник, а не замена ужину.' },
-      { h: 'Старые долги — фиксированной суммой', b: 'Не смотрим на общую сумму долгов каждый день. Просто каждый месяц сразу после поступления от LOVTO отправляем на старые долги одну и ту же сумму — например 3 000 р. ПМР. Начинаем с долга под самый большой процент. Юле — по графику, о котором договоритесь.' },
-      { h: 'Татуировка Юле — через копилку', b: 'Остался сеанс за 2 450. Заведите копилку «Тату» и откладывайте по ≈ 600 в неделю — к концу месяца сеанс оплачен без займа. Остальные сеансы — так же, по одному в месяц.' },
-      { h: 'Меньше комиссий', b: 'Реже, но крупнее переводы с карты РФ в ПМР: одна-две конвертации в месяц вместо пяти. Проверьте тариф счёта ИП — 690 ₽ в месяц плюс 19 ₽ за каждую операцию.' },
-      { h: 'Работа: следить за маржой', b: 'На работу ушла треть заработка: фрилансеры 50 000 ₽, ИИ-сервисы ≈ 220 $, налоги ИП 5 110 ₽. Раз в месяц проверяйте подписки — оставлять только те, что окупаются заказами.' },
-      { h: 'Записывать сразу', b: 'Доходы и траты — в день, когда они случились, даже голосом в двух словах. Тогда в декабре не будет «Прочего» без описания и долгих сверок.' }
-    ] },
-    goals: [
-      { t: 'Не брать новых долгов', s: 'проверяем по итогам декабря' },
-      { t: 'Закрывать старые долги', s: 'фиксированная сумма каждый месяц' },
-      { t: 'Тату Юле', s: '1 сеанс 2 450 · всего 3–5 сеансов' },
-      { t: 'Машина', s: 'начнём копить, когда месяц пройдёт без новых займов' }
-    ]
-  }
-];
+// Итоги и советы по месяцам приходят с сервера вместе со сводкой (state.recs): личные цифры семьи в коде сайта не храним
 
 let recMonth = null;
 const nb = t => esc(t).replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0').replace(/ (—|₽|\$)/g, '\u00a0$1');
 function recsHtml(){
-  const r = RECS.find(x => x.m === recMonth) || RECS[0];
+  const RECS = (state && Array.isArray(state.recs)) ? state.recs : [];
   let h = secHead('Советы');
+  if (!RECS.length) return h + `<div class="tip" style="margin-top:4px">${ic('calendar')}<span>В начале каждого месяца здесь появятся итоги и советы за прошлый месяц.</span></div>`;
+  const r = RECS.find(x => x.m === recMonth) || RECS[0];
   if (RECS.length > 1) h += `<div class="chips" style="margin-bottom:12px">${RECS.map(x => `<button class="chip ${x === r ? 'on' : ''}" data-rm="${x.m}">${esc(x.title)}</button>`).join('')}</div>`;
   h += `<div class="card rcard"><div class="lb">${ic('lightbulb')}Итоги · ${nb(r.title)}</div>
     <div class="rverd ${r.tone || ''}">${nb(r.verdict)}</div><p class="rlead">${nb(r.lead)}</p>
@@ -4454,20 +4401,29 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&
 let tt; function toast(m){ let t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); } t.textContent = m; t.classList.remove('hidden'); clearTimeout(tt); tt = setTimeout(() => t.classList.add('hidden'), 3400); }
 
 /* ================= демо-режим для превью ================= */
+// вымышленные итоги месяца для демо и роликов знакомства
+const DEMO_RECS = [{ m: '2026-11', title: 'Ноябрь 2026', verdict: 'Хороший месяц: траты ниже доходов, копилка растёт', tone: 'pos',
+  lead: 'Пришло 14 700 р. ПМР, на жизнь ушло 6 240. В плюсе 8 460 — часть уже лежит в копилке «Отпуск».',
+  kpis: [{ l: 'Пришло', v: '14 700', t: 'pos' }, { l: 'Потратили', v: '−6 240', t: 'neg' }, { l: 'Итог месяца', v: '+8 460', t: 'pos' }],
+  blocks: [{ t: 'Что получилось', ic: 'circle-check', tone: 'pos', items: ['Траты на 12% ниже октября.', 'Копилка «Отпуск» заполнена на 37%.', 'Долг Ире почти закрыт: осталось 1 300.'] },
+    { t: 'Куда ушли деньги', ic: 'chart-pie', items: ['Квартира и коммуналка — 3 500.', 'Продукты — 940, кафе — 820.', 'Детские товары — 420.'] },
+    { t: 'Что тревожит', ic: 'triangle-alert', tone: 'neg', items: ['Кафе выросли на 38% к октябрю.', 'Вкусняшки и баловство — плюс 64%.'] }],
+  plan: { t: 'План на декабрь', items: [{ h: 'Лимит на кафе — 1 000', b: 'Sota предупредит, когда подойдёте к нему.' }, { h: 'В копилку — 10% с каждого дохода', b: 'Так «Отпуск» наберётся к лету.' }, { h: 'Закрыть долг Ире', b: 'Осталось 1 300 р. ПМР — это две недели без кафе.' }] },
+  goals: [{ t: 'Отпуск летом', s: 'в копилке 740 из 2 000 $' }, { t: 'Без новых долгов', s: 'проверим по итогам декабря' }] }];
 function demoApi(b){
-  const st = state || { month: { name: 'ноябре', spent: 6240, earned: 14700, today: 350, sym: 'р. ПМР' },
+  const st = state || { recs: DEMO_RECS, month: { name: 'ноябре', spent: 6240, earned: 14700, today: 350, sym: 'р. ПМР' },
     rates: { USD: 1, EUR: .8961, RUB: 80.6182, MDL: 18.0264, PRB: 16.1 }, ratesAt: '04.11.2026',
     wallets: [{ name: 'Наличные ПМР', cur: 'PRB', bal: 8420, sym: 'р. ПМР' }, { name: 'Карта Клевер', cur: 'PRB', bal: 2150, sym: 'р. ПМР' }, { name: 'Наличные USD', cur: 'USD', bal: 350, sym: '$' }, { name: 'Карта РФ', cur: 'RUB', bal: 12400, sym: '₽' }, { name: 'Наличные MDL', cur: 'MDL', bal: 900, sym: 'лей' }, { name: 'Наличные EUR', cur: 'EUR', bal: 0, sym: '€' }],
     totals: [{ cur: 'PRB', sym: 'р. ПМР', v: 17520 }, { cur: 'USD', sym: '$', v: 1088 }, { cur: 'EUR', sym: '€', v: 975 }, { cur: 'RUB', sym: '₽', v: 87730 }, { cur: 'MDL', sym: 'лей', v: 19615 }],
-    log: [{ t: '04.11 14:18', k: curMonth() + '-04', who: 'Сергей', a: '✅ записал(а)', id: '#17', d: '🔴 −18 800 ₽ · Долги и кредиты · Кредит · дата 04.11', src: 'приложение · текст' }, { t: '04.11 14:17', k: curMonth() + '-04', who: 'Сергей', a: '✅ записал(а)', id: '#16', d: '🟢 +18 800 ₽ · Работа / клиенты · Доход от работы · дата 04.11', src: 'приложение · текст' }, { t: '04.11 07:40', k: curMonth() + '-04', who: 'Сергей', a: '✅ записал(а)', id: '#15', d: '🔴 −450 р. ПМР · Подарки друг другу · цветы · дата 04.11 · «подарок Юле цветы 450» · 🎁 подарок для Юлия (скрыт от получателя)', src: 'приложение · голос' }, { t: '04.11 03:10', k: curMonth() + '-04', who: 'Юлия', a: '🎁 секретная покупка', id: '', d: 'Подробности скрыты — это сюрприз 🤫', src: '', secret: true },
-      { t: '04.11 01:20', k: curMonth() + '-04', who: 'Юлия', a: '✅ записал(а)', id: '#14', d: '🔴 −100 р. ПМР · Базовые продукты · Шериф · состав: Хлеб 12 (Базовые продукты), Семечки 18 (Вкусняшки и баловство), Энергетик 25 (Вкусняшки и баловство), Туалетная бумага 45 (Бытовая химия и хозтовары)', src: 'приложение · фото' },
-      { t: '04.11 01:22', k: curMonth() + '-04', who: 'Сергей', a: '📌 правило', id: '', d: 'энергетик → Вкусняшки и баловство · перенесено записей: 1', src: '' },
-      { t: '03.11 18:40', k: curMonth() + '-03', who: 'Юлия', a: '✅ записал(а)', id: '#12', d: '🔴 −350 р. ПМР · Базовые продукты · хлеб и молоко · «хлеб и молоко 350»', src: 'приложение · голос' }, { t: '03.11 12:01', k: curMonth() + '-03', who: 'Сергей', a: '❌ отменил(а)', id: '#10', d: '🔴 −90 р. ПМР · Кафе и рестораны · кофе', src: '' }, { t: '03.11 10:05', k: curMonth() + '-03', who: 'Сергей', a: '✅ записал(а)', id: '#11', d: '🔴 −3 500 р. ПМР · Квартира и коммуналка · квартира · дата 03.11 · «за квартиру три пятьсот»', src: 'бот · голос' }, { t: '02.11 09:30', k: curMonth() + '-02', who: 'Сергей', a: '✅ записал(а)', id: '#9', d: '🟢 +25 000 р. ПМР · Работа / клиенты · аванс · дата 02.11', src: 'приложение · текст' }, { t: '02.11 15:12', k: curMonth() + '-02', who: 'Юлия', a: '✅ записал(а)', id: '#8', d: '🔁 $100 → 1 610 р. ПМР · дата 02.11', src: 'приложение · голос' }],
-    recent: [{ id: 15, line: '🔴 −450 р. ПМР · Подарки друг другу · цветы', who: 'Сергей', rec: 'Сергей', date: '04.11 07:40', gift: 'Юлия' }, { id: 12, line: '🔴 −350 р. ПМР · Базовые продукты · хлеб и молоко', who: 'Юлия', rec: 'Юлия', date: '03.11 18:40' }], pending: [],
-    myGifts: [15], inbox: [], piggy: { done: null, active: { id: 1, name: 'На отпуск', goal: 2000, cur: 'USD', sym: '$', deadline: '2027-06-01', who: 'Сергей', created: '01.10.2026', saved: 740, pct: 37, perMonth: 180, monthsLeft: 7,
+    log: [{ t: '04.11 14:18', k: curMonth() + '-04', who: 'Андрей', a: '✅ записал(а)', id: '#17', d: '🔴 −18 800 ₽ · Долги и кредиты · Кредит · дата 04.11', src: 'приложение · текст' }, { t: '04.11 14:17', k: curMonth() + '-04', who: 'Андрей', a: '✅ записал(а)', id: '#16', d: '🟢 +18 800 ₽ · Работа / клиенты · Доход от работы · дата 04.11', src: 'приложение · текст' }, { t: '04.11 07:40', k: curMonth() + '-04', who: 'Андрей', a: '✅ записал(а)', id: '#15', d: '🔴 −450 р. ПМР · Подарки друг другу · цветы · дата 04.11 · «подарок Юле цветы 450» · 🎁 подарок для Марина (скрыт от получателя)', src: 'приложение · голос' }, { t: '04.11 03:10', k: curMonth() + '-04', who: 'Марина', a: '🎁 секретная покупка', id: '', d: 'Подробности скрыты — это сюрприз 🤫', src: '', secret: true },
+      { t: '04.11 01:20', k: curMonth() + '-04', who: 'Марина', a: '✅ записал(а)', id: '#14', d: '🔴 −100 р. ПМР · Базовые продукты · Шериф · состав: Хлеб 12 (Базовые продукты), Семечки 18 (Вкусняшки и баловство), Энергетик 25 (Вкусняшки и баловство), Туалетная бумага 45 (Бытовая химия и хозтовары)', src: 'приложение · фото' },
+      { t: '04.11 01:22', k: curMonth() + '-04', who: 'Андрей', a: '📌 правило', id: '', d: 'энергетик → Вкусняшки и баловство · перенесено записей: 1', src: '' },
+      { t: '03.11 18:40', k: curMonth() + '-03', who: 'Марина', a: '✅ записал(а)', id: '#12', d: '🔴 −350 р. ПМР · Базовые продукты · хлеб и молоко · «хлеб и молоко 350»', src: 'приложение · голос' }, { t: '03.11 12:01', k: curMonth() + '-03', who: 'Андрей', a: '❌ отменил(а)', id: '#10', d: '🔴 −90 р. ПМР · Кафе и рестораны · кофе', src: '' }, { t: '03.11 10:05', k: curMonth() + '-03', who: 'Андрей', a: '✅ записал(а)', id: '#11', d: '🔴 −3 500 р. ПМР · Квартира и коммуналка · квартира · дата 03.11 · «за квартиру три пятьсот»', src: 'бот · голос' }, { t: '02.11 09:30', k: curMonth() + '-02', who: 'Андрей', a: '✅ записал(а)', id: '#9', d: '🟢 +25 000 р. ПМР · Работа / клиенты · аванс · дата 02.11', src: 'приложение · текст' }, { t: '02.11 15:12', k: curMonth() + '-02', who: 'Марина', a: '✅ записал(а)', id: '#8', d: '🔁 $100 → 1 610 р. ПМР · дата 02.11', src: 'приложение · голос' }],
+    recent: [{ id: 15, line: '🔴 −450 р. ПМР · Подарки друг другу · цветы', who: 'Андрей', rec: 'Андрей', date: '04.11 07:40', gift: 'Марина' }, { id: 12, line: '🔴 −350 р. ПМР · Базовые продукты · хлеб и молоко', who: 'Марина', rec: 'Марина', date: '03.11 18:40' }], pending: [],
+    myGifts: [15], inbox: [], piggy: { done: null, active: { id: 1, name: 'На отпуск', goal: 2000, cur: 'USD', sym: '$', deadline: '2027-06-01', who: 'Андрей', created: '01.10.2026', saved: 740, pct: 37, perMonth: 180, monthsLeft: 7,
       holdings: [{ cur: 'USD', sym: '$', v: 450 }, { cur: 'PRB', sym: 'р. ПМР', v: 4670 }], usdTotal: 740,
-      months: [{ m: '2026-11', put: 210, took: 0, by: [{ who: 'Юлия', v: 120 }, { who: 'Сергей', v: 90 }] }, { m: '2026-10', put: 580, took: 50, by: [{ who: 'Сергей', v: 400 }, { who: 'Юлия', v: 180 }] }],
-      recent: [{ id: 30, type: 'в_копилку', who: 'Юлия', amount: 1500, cur: 'PRB', sym: 'р. ПМР', wallet: 'Наличные ПМР', date: '03.11 19:20' }, { id: 29, type: 'в_копилку', who: 'Сергей', amount: 90, cur: 'USD', sym: '$', wallet: 'Наличные USD', date: '01.11 10:05' }, { id: 25, type: 'из_копилки', who: 'Сергей', amount: 50, cur: 'USD', sym: '$', wallet: 'Наличные USD', date: '20.10 14:12' }] } }, lastRec: { date: '02.11', who: 'Юлия', days: 2 },
+      months: [{ m: '2026-11', put: 210, took: 0, by: [{ who: 'Марина', v: 120 }, { who: 'Андрей', v: 90 }] }, { m: '2026-10', put: 580, took: 50, by: [{ who: 'Андрей', v: 400 }, { who: 'Марина', v: 180 }] }],
+      recent: [{ id: 30, type: 'в_копилку', who: 'Марина', amount: 1500, cur: 'PRB', sym: 'р. ПМР', wallet: 'Наличные ПМР', date: '03.11 19:20' }, { id: 29, type: 'в_копилку', who: 'Андрей', amount: 90, cur: 'USD', sym: '$', wallet: 'Наличные USD', date: '01.11 10:05' }, { id: 25, type: 'из_копилки', who: 'Андрей', amount: 50, cur: 'USD', sym: '$', wallet: 'Наличные USD', date: '20.10 14:12' }] } }, lastRec: { date: '02.11', who: 'Марина', days: 2 },
     stats: [{ m: curMonth(), cmp: { label: 'к 1–4 октября', total: 12 }, title: 'Ноябрь', spent: 6240, earned: 14700, gross: 25000, work: 10300, workIncome: 21000, myNet: 10700, loans: [{ cur: 'RUB', sym: '₽', took: 30000, paid: 10000, net: 20000, lent: 0, back: 0 }, { cur: 'PRB', sym: 'р. ПМР', took: 0, paid: 0, lent: 400, back: 300, net: 0, lentNet: 100 }], workCats: [{ name: 'Работа и бизнес', sum: 10300, items: [['зарплата сотруднику', 10000], ['подписка ии', 300]] }], income: [{ name: 'Работа / клиенты', sum: 21000, items: [['оплата от клиента', 15000], ['проект сайта', 6000]] }, { name: 'Подарки и помощь', sum: 3000, items: [['мама', 2000], ['папа', 1000]] }, { name: 'Прочий доход', sum: 1000, items: [['пополнение кошелька', 1000]] }], sections: [
       { name: 'Дом и быт', icon: '🏠', color: '#dcaa6a', sum: 3780, d: -3, cats: [{ name: 'Квартира и коммуналка', sum: 3500, items: [['квартира', 3500]] }, { name: 'Бытовая химия и хозтовары', sum: 280, items: [['туалетная бумага', 145], ['мыло', 60], ['губки', 75]] }] },
       { name: 'Еда', icon: '🍽', color: '#e3141f', sum: 1840, d: 18, cats: [{ name: 'Базовые продукты', sum: 940, d: 5, items: [['хлеб', 120], ['молоко', 160], ['мясо', 420], ['овощи', 240]] }, { name: 'Алкоголь', sum: 120, items: [['пиво', 120]] }, { name: 'Вкусняшки и баловство', sum: 330, d: 64, items: [['энергетик', 150], ['семечки', 90], ['шоколад', 90]] }, { name: 'Кафе и рестораны', sum: 450, items: [['кафе', 450]] }] },
@@ -4476,7 +4432,7 @@ function demoApi(b){
       { name: 'Здоровье', icon: '💊', color: '#46d08c', sum: 120, cats: [{ name: 'Аптека', sum: 120, items: [['витамины', 120]] }] },
       { name: 'Прочее', icon: '•', color: '#888', sum: 106, cats: [{ name: 'Прочее', sum: 106, items: [['сигареты', 76], ['пакет', 30]] }] }] }],
     cats: [['Базовые продукты','Еда'],['Кафе и рестораны','Еда'],['Вкусняшки и баловство','Еда'],['Алкоголь','Еда'],['Бытовая химия и хозтовары','Дом и быт'],['Квартира и коммуналка','Дом и быт'],['Связь и интернет','Дом и быт'],['Ремонт и мебель','Дом и быт'],['Детские товары','Ребёнок'],['Аптека','Здоровье'],['Врачи и анализы','Здоровье'],['Спорт','Здоровье'],['Авто и топливо','Транспорт'],['Такси и транспорт','Транспорт'],['Одежда и обувь','Одежда и обувь'],['Красота и уход','Красота и уход'],['Кино, концерты, отдых','Развлечения'],['Подписки','Развлечения'],['Хобби','Развлечения'],['Подарки','Подарки'],['Подарки друг другу','Подарки'],['Документы и госуслуги','Документы и услуги'],['Банк и комиссии','Документы и услуги'],['Долги и кредиты','Долги и кредиты'],['Налоги','Работа'],['Работа и бизнес','Работа'],['Техника и крупные покупки','Крупные покупки'],['Питомцы','Питомцы'],['Курение','Курение'],['Прочее','Прочее'],['Неучтённые траты','Прочее']].map(c => ({ n: c[0], k: 'расход', s: c[1] })).concat(['Работа / клиенты','Подарки и помощь','Прочий доход','Излишек по сверке'].map(n => ({ n, k: 'доход', s: 'Доходы' }))),
-    debts: [{ line: '🔴 Мы должны Настя 1 300 р. ПМР', who: 'Настя', cur: 'PRB', sym: 'р. ПМР', net: -1300, wallet: 'Наличные ПМР', hist: [{ id: 9, t: 'долг_взяли', a: 2000, d: '07.11', w: 'Юлия' }, { id: 10, t: 'возврат_отдали', a: 700, d: '08.11', w: 'Сергей' }] }, { line: '🟢 Саша должен нам 500 р. ПМР', who: 'Саша', cur: 'PRB', sym: 'р. ПМР', net: 500, wallet: 'Наличные ПМР', hist: [{ id: 6, t: 'долг_дали', a: 500, d: '02.11', w: 'Сергей' }] }] };
+    debts: [{ line: '🔴 Мы должны Ира 1 300 р. ПМР', who: 'Ира', cur: 'PRB', sym: 'р. ПМР', net: -1300, wallet: 'Наличные ПМР', hist: [{ id: 9, t: 'долг_взяли', a: 2000, d: '07.11', w: 'Марина' }, { id: 10, t: 'возврат_отдали', a: 700, d: '08.11', w: 'Андрей' }] }, { line: '🟢 Олег должен нам 500 р. ПМР', who: 'Олег', cur: 'PRB', sym: 'р. ПМР', net: 500, wallet: 'Наличные ПМР', hist: [{ id: 6, t: 'долг_дали', a: 500, d: '02.11', w: 'Андрей' }] }] };
   return new Promise(r => setTimeout(() => {
     if (b.action === 'add' && b.kind === 'voice' && /[?&]slowai\b/.test(location.search) && !st.inbox.some(x => x.cid === b.cid)) {
       st.inbox.push({ cid: b.cid, who: cfg.who, kind: 'voice', status: 'ждёт', tries: 1, at: new Date().toTimeString().slice(0, 5), next: 60 });
@@ -4484,7 +4440,7 @@ function demoApi(b){
       return r({ ok: true, accepted: true, queued: true, items: [], state: st });
     }
     if (b.action === 'add') {
-      if (b.kind === 'text' && /кварт/i.test(b.text)) { st.pending = [{ pid: 'demo' + Date.now(), line: '🔴 −3 500 р. ПМР · Квартира и коммуналка · квартира (03.11)', dupLine: '🔴 −3 500 р. ПМР · Квартира и коммуналка · квартира (03.11, записал(а) Сергей)' }]; return r({ ok: true, items: [], state: st }); }
+      if (b.kind === 'text' && /кварт/i.test(b.text)) { st.pending = [{ pid: 'demo' + Date.now(), line: '🔴 −3 500 р. ПМР · Квартира и коммуналка · квартира (03.11)', dupLine: '🔴 −3 500 р. ПМР · Квартира и коммуналка · квартира (03.11, записал(а) Андрей)' }]; return r({ ok: true, items: [], state: st }); }
       if (b.kind !== 'photo' && window.__demoLines) { const its = window.__demoLines.map(l => ({ id: Math.floor(Math.random() * 900 + 100), line: l })); its.slice().reverse().forEach(it => st.recent.unshift({ id: it.id, line: it.line, who: cfg.who, rec: cfg.who, date: 'сейчас' })); return r({ ok: true, items: its, state: st }); }
       const l = b.kind === 'text' ? '🔴 −' + (b.text.match(/\d+/) || ['0'])[0] + ' р. ПМР · Базовые продукты · ' + b.text.replace(/\d+/g, '').trim() : b.kind === 'photo' ? '🔴 −612 р. ПМР · Базовые продукты · Шериф: мясо, овощи' : '🔴 −1 000 р. ПМР · Базовые продукты · магазин';
       const id = Math.floor(Math.random() * 900 + 100); st.recent.unshift({ id, line: l, who: cfg.who, rec: cfg.who, date: 'сейчас' });
@@ -4501,7 +4457,7 @@ function demoApi(b){
       const parts = d.split(' · '), fx = /^🔁/.test(d), inc = /^🟢/.test(d), debt = /Долг|Кредит/.test(parts[1] || '') && false;
       const type = fx ? 'обмен' : inc ? 'доход' : 'расход', dm = d.match(/дата (\d\d)\.(\d\d)/), dt = dm ? new Date().getFullYear() + '-' + dm[2] + '-' + dm[1] : new Date().toISOString().slice(0, 10);
       return r({ ok: true, op: { id: b.id, type, amount: Number((m[1] || '0').replace(/\s/g, '').replace(',', '.')), cur, wallet: st.wallets.find(w => w.cur === cur).name, category: fx ? '' : parts[1], desc: fx ? '' : (parts[2] || '').replace(/^дата.*/, ''), counterparty: '', who: le.who, date: dt, time: '12:00', amount2: fx ? 1610 : 0, cur2: fx ? 'PRB' : '', wallet2: fx ? 'Наличные ПМР' : '', hasItems: /состав:/.test(d) },
-        wallets: st.wallets.map(w => ({ name: w.name, cur: w.cur })), people: ['Сергей', 'Юлия'], curs: [] });
+        wallets: st.wallets.map(w => ({ name: w.name, cur: w.cur })), people: ['Андрей', 'Марина'], curs: [] });
     }
     else if (b.action === 'edit') {
       const le0 = st.log.find(x => /^✅/.test(x.a) && x.id === '#' + b.id);
@@ -4538,12 +4494,12 @@ function demoApi(b){
     else if (b.action === 'fxAdd') { r({ ok: true, state: st }); }
     else if (b.action === 'piggyDelete') { st.piggy.active = null; r({ ok: true, state: st }); }
     else if (b.action === 'piggyCreate') { st.piggy.active = { id: 2, name: b.name || 'Наша копилка', goal: Number(b.goal), cur: b.cur, sym: { PRB: 'р. ПМР', USD: '$', EUR: '€', RUB: '₽', MDL: 'лей' }[b.cur], deadline: b.deadline, who: cfg.who, created: 'сегодня', saved: 0, pct: 0, perMonth: 0, monthsLeft: 0, holdings: [], usdTotal: 0, months: [], recent: [] }; r({ ok: true, state: st }); }
-    else if (b.action === 'reveal') { st.log.unshift({ t: '04.11 07:45', k: curMonth() + '-04', who: 'Сергей', a: '🎁 раскрыл(а) подарок', id: '#' + b.id, d: '🔴 −450 р. ПМР · Подарки друг другу · цветы — подарок для Юлия', src: '' }); st.myGifts = []; st.recent.forEach(x => { if (x.id === b.id) x.gift = ''; }); r({ ok: true, state: st }); }
+    else if (b.action === 'reveal') { st.log.unshift({ t: '04.11 07:45', k: curMonth() + '-04', who: 'Андрей', a: '🎁 раскрыл(а) подарок', id: '#' + b.id, d: '🔴 −450 р. ПМР · Подарки друг другу · цветы — подарок для Марина', src: '' }); st.myGifts = []; st.recent.forEach(x => { if (x.id === b.id) x.gift = ''; }); r({ ok: true, state: st }); }
     else if (b.action === 'undo') { st.recent.forEach(x => { if (x.id === b.id) x.x = true; }); r({ ok: true, state: st }); }
     else if (b.action === 'reconcile') r({ ok: true, sid: 'demo', mismatches: 1, since: '02.11', emptyDays: ['03.11'], res: b.facts.map((f, i) => ({ wallet: f.wallet, sym: 'р. ПМР', diff: i ? 0 : -340 })), state: st });
     else if (b.action === 'settle') r({ ok: true, items: [{ id: 99, line: '🔴 −340 р. ПМР · Неучтённые траты' }], state: st });
     else if (b.action === 'log') r({ ok: true, log: st.log.filter(e => (e.k || '').slice(0, 7) === b.month) });
-    else if (b.action === 'search') { const q = String(b.q || '').toLowerCase(), d = new Date().toISOString().slice(0, 10), hits = [{ id: 13, date: d, d, who: 'Юлия', type: 'расход', cur: 'PRB', sym: 'р. ПМР', name: 'Хлеб', cat: 'Базовые продукты', amount: 12, main: 12, store: 'Шериф' }, { id: 12, date: d, d, who: 'Юлия', type: 'расход', cur: 'PRB', sym: 'р. ПМР', name: 'хлеб и молоко', cat: 'Базовые продукты', amount: 350, main: 350 }].filter(h => h.name.toLowerCase().indexOf(q) >= 0); r({ ok: true, q, sym: 'р. ПМР', total: hits.reduce((a, h) => a + h.main, 0), totalInc: 0, count: hits.length, cExp: hits.length, cInc: 0, months: [[d.slice(0, 7), hits.reduce((a, h) => a + h.main, 0)], ['2026-10', 140]], hits, more: 0 }); }
+    else if (b.action === 'search') { const q = String(b.q || '').toLowerCase(), d = new Date().toISOString().slice(0, 10), hits = [{ id: 13, date: d, d, who: 'Марина', type: 'расход', cur: 'PRB', sym: 'р. ПМР', name: 'Хлеб', cat: 'Базовые продукты', amount: 12, main: 12, store: 'Шериф' }, { id: 12, date: d, d, who: 'Марина', type: 'расход', cur: 'PRB', sym: 'р. ПМР', name: 'хлеб и молоко', cat: 'Базовые продукты', amount: 350, main: 350 }].filter(h => h.name.toLowerCase().indexOf(q) >= 0); r({ ok: true, q, sym: 'р. ПМР', total: hits.reduce((a, h) => a + h.main, 0), totalInc: 0, count: hits.length, cExp: hits.length, cInc: 0, months: [[d.slice(0, 7), hits.reduce((a, h) => a + h.main, 0)], ['2026-10', 140]], hits, more: 0 }); }
     else if (b.action === 'usdrub') { const pts = []; let v = 92; for (let i = 365; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); if (d.getDay() === 0 || d.getDay() === 1) continue; v += Math.sin(i / 23) * .35 + (Math.random() - .52) * .6; pts.push([d.toISOString().slice(0, 10), Math.round(v * 100) / 100]); } r({ ok: true, src: 'ЦБ РФ (демо)', at: 'демо-данные', pts }); }
     else if (b.action === 'week') { const dd = n => { const d = new Date(Date.now() - n * 864e5); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); };
       r({ ok: true, sym: 'р. ПМР', from: dd(7), to: dd(0), n: 23, cash: 4120, total: 6890, prev: 5410, curs: [{ cur: 'PRB', sym: 'р. ПМР', v: 5320 }, { cur: 'MDL', sym: 'лей', v: 540 }, { cur: 'USD', sym: '$', v: 12 }],
@@ -4552,10 +4508,10 @@ function demoApi(b){
     else if (b.action === 'supSend') { const L = window.__demoSup || []; const id = L.reduce((m, x) => Math.max(m, x.id), 0) + 1; L.push({ id, t: Date.now(), from: 'user', text: b.text || '', ftype: b.file ? b.file.mime : '', fname: b.file ? b.file.name : '', hasFile: !!b.file }); window.__demoSup = L; r({ ok: true, msgs: L.slice(), sent: id, delivered: true }); }
     else if (b.action === 'supFile') r({ ok: false, error: 'В демо файлы не хранятся' });
     else if (b.action === 'adv') { const q = String((b.msgs || []).slice(-1)[0].content || '').toLowerCase(); setTimeout(() => r({ ok: true, text: /отклад|копи/.test(q)
-        ? 'Начните с простого правила: **откладывайте 10% в день зарплаты**, а не то, что останется в конце месяца.\n- При ваших доходах это около **1 500 р. ПМР** в месяц.\n- Заведите копилку с целью и сроком — Sota посчитает, сколько добавлять.\n- Самый быстрый резерв — кафе: в ноябре там **1 240 р. ПМР**, на треть больше октября.\nСледующий шаг: создайте копилку «Подушка» на 15 000 р. ПМР.'
-        : /больше всего|трачу/.test(q) ? 'Больше всего уходит на **продукты** — 2 100 р. ПМР (34% трат). Дальше **кафе** — 1 240 р. ПМР и **такси** — 610 р. ПМР.\nКафе и такси выросли сильнее всего: +38% и +25% к октябрю. Если вернуть их к уровню октября, сэкономите около **470 р. ПМР** в месяц.'
-        : '**Ноябрь в цифрах:** пришло 14 700 р. ПМР, потрачено 6 240 р. ПМР — вы в плюсе на **8 460 р. ПМР**. Это хороший результат.\n- Сильная сторона: доходы стабильны, а траты на 12% ниже октябрьских.\n- Слабое место: **кафе** выросли на 38% — 1 240 р. ПМР.\n- Копилка «Отпуск» заполнена на 37%, до цели 1 260 $.\nСледующий шаг: поставьте лимит на кафе 1 000 р. ПМР в месяц — Sota предупредит, если подойдёте к нему.' }), 1500); }
-    else if (b.action === 'export') r({ ok: true, head: ['Дата', 'Тип', 'Сумма', 'Валюта', 'Категория', 'Описание', 'Кто', 'Кошелёк', 'Сумма 2', 'Валюта 2', 'Кошелёк 2', 'Позиции чека'], rows: [[new Date().toISOString().slice(0, 10) + ' 09:12', 'расход', 350, 'PRB', 'Базовые продукты', 'Шериф', 'Юлия', 'Наличные ПМР', '', '', '', 'хлеб 20; молоко 32,5'], [new Date().toISOString().slice(0, 10) + ' 10:40', 'расход', 60, 'PRB', 'Такси', 'такси', 'Сергей', 'Наличные ПМР', '', '', '', '']] });
+        ? 'Начни с простого правила: откладывай 10% в день, когда приходят деньги, а не то, что останется в конце месяца. При твоих доходах это около 1 500 р. ПМР.\n\nЗаведи копилку «Подушка» с целью и сроком, Sota сама посчитает, сколько добавлять. Первые деньги можно найти в кафе: там в ноябре 1 240 р. ПМР, на треть больше октября.'
+        : /больше всего|трачу/.test(q) ? 'Больше всего уходит на продукты: 2 100 р. ПМР, это 34% всех трат. Дальше кафе, 1 240, и такси, 610.\n\nКафе и такси выросли сильнее всего, на 38% и 25% к октябрю. Если вернуть их к октябрьскому уровню, останется около 470 р. ПМР в месяц.'
+        : 'Ноябрь получился хорошим: пришло 14 700 р. ПМР, ушло 6 240, плюс 8 460. И траты на 12% ниже октября.\n\nСлабое место одно — кафе: 1 240 р. ПМР, на 38% больше, чем месяцем раньше. Копилка «Отпуск» уже заполнена на 37%.\n\nХочешь, поставим лимит на кафе 1 000 р. ПМР? Sota предупредит, когда подойдёшь к нему.' }), 1500); }
+    else if (b.action === 'export') r({ ok: true, head: ['Дата', 'Тип', 'Сумма', 'Валюта', 'Категория', 'Описание', 'Кто', 'Кошелёк', 'Сумма 2', 'Валюта 2', 'Кошелёк 2', 'Позиции чека'], rows: [[new Date().toISOString().slice(0, 10) + ' 09:12', 'расход', 350, 'PRB', 'Базовые продукты', 'Шериф', 'Марина', 'Наличные ПМР', '', '', '', 'хлеб 20; молоко 32,5'], [new Date().toISOString().slice(0, 10) + ' 10:40', 'расход', 60, 'PRB', 'Такси', 'такси', 'Андрей', 'Наличные ПМР', '', '', '', '']] });
     else r({ ok: true, state: st });
   }, b.action === 'add' ? 1400 : 150));
 }
@@ -4676,7 +4632,7 @@ function liveStop(){
 
 /* --- подсказки под кнопкой записи --- */
 const HINTS = ['Скажите: «кофе 40, такси 60» — это две траты', 'Фото чека — разберу по товарам', 'Фото списка из блокнота — разнесу по тратам',
-  '«Юля купила продукты 350»', '«Поменял 100 долларов на рубли»', 'Можно выбрать фото из галереи — кнопка у поля ввода']
+  '«Жена купила продукты 350»', '«Поменял 100 долларов на рубли»', 'Можно выбрать фото из галереи — кнопка у поля ввода']
   .concat(FINE ? ['Скриншот можно вставить сюда: Ctrl+V'] : []);
 let hintK = Math.floor(Math.random() * HINTS.length), hintT = 0;
 function hintTick(now){
@@ -4749,7 +4705,7 @@ function showOnb(){
   const draw = measure => {
     const s = ONB[k], last = k === ONB.length - 1;
     ov.innerHTML = `<div class="onbc"><button class="onbx" type="button">Пропустить</button>
-      <div class="onbm">${s.vid ? `<div class="onbv"><video muted playsinline loop ${RM ? 'controls' : 'autoplay'} preload="${measure ? 'none' : 'auto'}" poster="img/onb/${s.vid}.webp"${measure ? '' : ` src="img/onb/${s.vid}.mp4"`} aria-label="Как это выглядит в приложении"></video></div>` : s.imgs ? `<div class="onbi two">${s.imgs.map(x => `<img src="${x}" alt="">`).join('')}</div>` : s.img ? `<div class="onbi"><img src="${s.img}" alt=""></div>` : ''}<div class="onbt"><h2>${s.t}</h2><p>${s.b}</p>${s.list ? `<div class="onbl">${s.list.map(r => `<div class="onbr"><span class="onbic">${ic(r[0])}</span><span><b>${r[1]}</b><small>${r[2]}</small></span></div>`).join('')}</div>` : ''}${s.q ? `<div class="onbq">${ic('mic')}<span>«${s.q}»</span></div>` : ''}</div></div>
+      <div class="onbm">${s.vid ? `<div class="onbv"><video muted playsinline loop ${RM ? 'controls' : 'autoplay'} preload="${measure ? 'none' : 'auto'}" poster="img/onb/${s.vid}.webp?v=2"${measure ? '' : ` src="img/onb/${s.vid}.mp4?v=2"`} aria-label="Как это выглядит в приложении"></video></div>` : s.imgs ? `<div class="onbi two">${s.imgs.map(x => `<img src="${x}" alt="">`).join('')}</div>` : s.img ? `<div class="onbi"><img src="${s.img}" alt=""></div>` : ''}<div class="onbt"><h2>${s.t}</h2><p>${s.b}</p>${s.list ? `<div class="onbl">${s.list.map(r => `<div class="onbr"><span class="onbic">${ic(r[0])}</span><span><b>${r[1]}</b><small>${r[2]}</small></span></div>`).join('')}</div>` : ''}${s.q ? `<div class="onbq">${ic('mic')}<span>«${s.q}»</span></div>` : ''}</div></div>
       <div class="onbd" aria-hidden="true">${ONB.map((_, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join('')}</div>
       <div class="onbb">${k ? `<button class="btn ghost onbp" type="button">${ic('chevron-left')}Назад</button>` : ''}<button class="btn primary onbn" type="button">${last ? 'Начать' : 'Дальше'}</button></div></div>`;
     ov.querySelector('.onbx').onclick = done;
@@ -5173,13 +5129,34 @@ function persSheet(){
 
 /* --- финсоветник --- */
 let advMsgs = LS.get('advChat', []), advBusy = false;
+// ответ советника абзацами: по пустым строкам, а сплошной длинный текст делим сами по две-три фразы
+const PARA_ABBR = /(?:^|[\s(])(?:р|руб|коп|т|г|гг|д|ул|млн|млрд|тыс|см|др|пр|им|ср|напр|т\.е|т\.к|т\.д|т\.п)\.$/i;
+function advParas(s){
+  s = String(s || '').trim();
+  let ps = s.split(/\n[ \t]*\n+/);
+  if (ps.length === 1 && s.indexOf('\n') < 0 && s.length > 200) {
+    const sn = [];
+    (s.match(/[^.!?…]+(?:[.!?…]+[»")]*|$)\s*/g) || [s]).forEach(x => {
+      const t = x.trim(); if (!t) return;
+      const prev = sn[sn.length - 1];
+      if (prev && (PARA_ABBR.test(prev) || /^[a-zа-яё0-9,;:—–-]/.test(t))) sn[sn.length - 1] = prev + ' ' + t; else sn.push(t);
+    });
+    ps = []; let cur = '', n = 0;
+    sn.forEach(x => { if (cur && ((n >= 2 && cur.length >= 100) || cur.length + x.length > 230)) { ps.push(cur); cur = ''; n = 0; } cur += (cur ? ' ' : '') + x; n++; });
+    if (cur) ps.push(cur);
+  }
+  // суммы не рвём на строки: «5 013», «р. ПМР», «120 $»
+  const nb = t => t.replace(/(\d)[ \u202F](?=\d{3}(?!\d))/g, '$1\u00A0').replace(/(\d)[ \u202F](?=\d{3}(?!\d))/g, '$1\u00A0')
+    .replace(/(\d) (?=р\.|руб|₽|\$|€|лей|%)/g, '$1\u00A0').replace(/р\. ПМР/g, 'р.\u00A0ПМР');
+  return ps.map(p => nb(p.trim())).filter(Boolean).map(p => '<p>' + mdLite(p) + '</p>').join('');
+}
 function advDraw(smooth){
   const box = $('chList'); if (!box) return;
   const P = persOf(advP.id), av = id => `<img class="bav" src="img/pers/${persOf(id || advP.id).id}.webp" alt="">`;
   let h = `<div class="brow">${av()}${bub(false, esc(P.hi), '', 'hello')}</div>`;
   advMsgs.forEach(m => {
     if (m.role === 'sys') { h += `<div class="chdiv">${esc(m.content)}</div>`; return; }
-    h += m.role === 'user' ? bub(true, esc(m.content).replace(/\n/g, '<br>'), chTime(m.t), m.err ? 'err' : '') : `<div class="brow">${av(m.p)}${bub(false, mdLite(m.content), chTime(m.t) + (m.p ? ' · ' + esc(persOf(m.p).n) : ''), m.err ? 'err' : '')}</div>`;
+    h += m.role === 'user' ? bub(true, esc(m.content).replace(/\n/g, '<br>'), chTime(m.t), m.err ? 'err' : '') : `<div class="brow">${av(m.p)}${bub(false, m.err ? mdLite(m.content) : advParas(m.content), chTime(m.t) + (m.p ? ' · ' + esc(persOf(m.p).n) : ''), m.err ? 'err' : '')}</div>`;
   });
   if (advBusy) h += `<div class="brow">${av()}<div class="bub them typing"><div class="bb"><i></i><i></i><i></i></div><div class="bt">${esc(P.n)} печатает…</div></div></div>`;
   box.innerHTML = h;
