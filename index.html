@@ -1540,6 +1540,11 @@ body.in-chat .chat{position:relative}
 body.in-chat .chat>.chl{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;margin:0 -6px;padding-left:6px;padding-right:6px}
 body.in-chat .chat>.chl::before{content:"";position:sticky;top:-8px;display:block;height:14px;margin:-8px -6px -16px;flex:none;z-index:2;pointer-events:none;background:linear-gradient(var(--bg),transparent)}
 body.in-chat .chc{position:relative;padding-top:6px}
+.fnote{display:flex;align-items:flex-start;gap:9px;width:100%;margin-top:9px;padding:9px 11px;border-radius:14px;text-align:left;background:rgba(var(--acc-rgb),.08);border:1px solid rgba(var(--acc-rgb),.22);color:var(--text);font-size:13.5px;line-height:1.38;animation:bubIn .35s var(--ease) both}
+.fnote img{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 1.5px rgba(var(--acc-rgb),.5)}
+.fnote b{color:var(--acc);font-weight:750;margin-right:5px}
+.chnote{align-self:flex-start;display:flex;align-items:center;gap:5px;margin:4px 0 -4px 38px;font-size:11.5px;color:var(--text-3)}
+.chnote svg.lc{width:13px;height:13px}
 /* клавиатура открыта: прячем шапку приложения и «Ещё», персонаж — в одну строку, быстрые вопросы убираем */
 html.kb body.in-chat .hdr,html.kb body.in-chat .chat>.back,html.kb body.in-chat .chq{display:none}
 html.kb body.in-chat .chh{align-items:center;gap:10px;margin:0 0 4px;padding:2px 0 6px;border-bottom:1px solid var(--line)}
@@ -2222,7 +2227,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '122';
+const APP_V = '123';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -3246,6 +3251,14 @@ function bindSwipe(box){
 }
 
 /* ================= лента на главном ================= */
+// комментарии советника к записям (см. advNoteFor в блоке советника)
+const advNotesOn = () => LS.get('advNotes', true) !== false;
+let advNoteMap = LS.get('advNoteMap', {}), advNoted = LS.get('advNoted', []);
+function advNoteHtml(n){
+  let id = n.p || 'dusha', name = 'Советник';
+  try { const P = persOf(n.p || advP.id); id = P.id; name = P.n; } catch(e){}
+  return `<button type="button" class="fnote"><img src="img/pers/${id}.webp" alt=""><span><b>${esc(name)}</b>${esc(n.text)}</span></button>`;
+}
 let answered = new Set(), undoing = new Set();
 function renderFeed(){
   const box = $('feed'), now = Date.now();
@@ -3263,6 +3276,7 @@ function renderFeed(){
     if (qCids.has(x.cid) || dropping.has(x.cid)) return;
     if (x.status === 'готово') {
       if (x.who !== cfg.who || myCids.has(x.cid) || !x.result) return;
+      advNoteFor(x.result.items, x.cid);
       (x.result.items || []).forEach(i => h += recentHtml(byId[i.id] || { id: i.id, line: i.line, who: x.who, date: x.at }));
       if (!(x.result.items || []).length && x.result.reply && !(x.result.pending || []).length) h += recentHtml({ reply: String(x.result.reply).replace(/<[^>]+>/g, ''), time: x.at });
       return;
@@ -3273,6 +3287,7 @@ function renderFeed(){
   box.innerHTML = h; document.body.classList.toggle("feedon", !!h.trim());
   bindSwipe(box);
   box.querySelectorAll('[data-ibdel]').forEach(b => b.onclick = () => dropInbox(b.dataset.ibdel));
+  box.querySelectorAll('.fnote').forEach(b => b.onclick = e => { e.stopPropagation(); openPanel('adv'); });
   box.querySelectorAll('.undo').forEach(b => b.onclick = () => askUndo(Number(b.dataset.id), b.dataset.line));
   box.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEdit(Number(b.dataset.edit), b.dataset.line, b.dataset.who));
   bindReveal(box);
@@ -3297,6 +3312,7 @@ function recentHtml0(it){
     <div class="tt" style="display:flex;justify-content:space-between;gap:10px"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${x ? 'text-decoration:line-through' : ''}">${esc(p.desc || p.cat || 'Записано')}</span><span class="amt ${pig ? 'gold' : p.sign < 0 ? 'neg' : p.sign > 0 ? 'pos' : ''}" style="white-space:nowrap">${p.sign < 0 ? '−' : p.sign > 0 ? '+' : ''}${esc(p.amount)}</span></div>
     <div class="m">${p.desc ? esc(p.cat) + ' · ' : ''}${esc(it.who || '')}${it.rec && it.rec !== it.who ? ' (записал(а) ' + esc(it.rec) + ')' : ''} · ${esc(it.date || '')}${it.fix ? ' · исправлено' : ''}${x ? ' · отменено' : ''}</div>
     ${it.gift ? `<span class="tag" style="margin-top:6px">${ic('eye-off')}скрыто от: ${esc(it.gift)}</span>` : ''}
+    ${it.id && advNoteMap[it.id] && !x ? advNoteHtml(advNoteMap[it.id]) : ''}
     ${x ? '' : `<div class="btns"><button class="btn ghost undo" data-id="${it.id}" data-line="${esc(it.line)}">${ic('undo-2')}Отменить</button>${it.id ? `<button class="btn ghost" data-edit="${it.id}" data-line="${esc(it.line)}" data-who="${esc(it.who || '')}">${ic('pen-line')}Изменить</button>` : ''}${canReveal(it.id) ? revealBtn(it.id) : ''}</div>`}</div></div>`;
 }
 /* ---------- раскрыть подарок: только даритель, с подтверждением ---------- */
@@ -3417,6 +3433,8 @@ function settingsHtml(){
     <button class="row" id="stCur"><span class="tile">${ic('coins')}</span><span class="tx"><span class="t1">Валюты</span><span class="t2">Основная: ${esc(curName(balCur))} · включено ${curOn.length}</span></span><span class="chev">${ic('chevron-right')}</span></button></div>`;
   h += `<div class="h2"><h2>Голос</h2></div><div class="list"><div class="row"><span class="tile">${ic('mic')}</span><span class="tx"><span class="t1">Микрофон ${esc(mp)}</span><span class="t2" style="white-space:normal">Зажмите кнопку и говорите — отпустите, чтобы отправить. Короткое нажатие — запись до второго нажатия. Увести палец в сторону — отмена.</span></span></div></div>`;
   h += liveRowHtml();
+  { const on = advNotesOn(), P = persOf(advP.id);
+    h += `<div class="h2"><h2>Финансовый советник</h2></div><div class="list"><button class="row" id="stAdvN" role="switch" aria-checked="${on}"><span class="tile">${ic('message-circle')}</span><span class="tx"><span class="t1">Комментарии к тратам</span><span class="t2" style="white-space:normal">${esc(P.n)} коротко скажет, если трата уводит кошелёк в минус, нарушает вашу договорённость, крупная или категория заметно растёт</span></span><span class="sw ${on ? 'on' : ''}" aria-hidden="true"><i></i></span></button></div>`; }
   h += `<div class="h2"><h2>Связь</h2></div><div class="list">
     <div class="row"><span class="tile">${ic(off ? 'wifi-off' : 'wifi')}</span><span class="tx"><span class="t1">${off ? 'Нет интернета' : 'На связи'}</span><span class="t2">${n ? 'Ждут отправки: ' + n : 'Все записи отправлены'}</span></span></div>
     <div class="row"><span class="tile">${ic('arrow-left-right')}</span><span class="tx"><span class="t1">Курсы валют</span><span class="t2">${fxAt() ? 'Онлайн, обновлены в ' + fxAt() + ' · каждую минуту' : state && state.ratesAt ? 'Обновлены ' + esc(state.ratesAt) : 'Дата обновления неизвестна'} · рубль ПМР — из таблицы</span></span></div>
@@ -3432,6 +3450,7 @@ function bindSettings(sh){
   sh.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { LS.set('theme', b.dataset.th); applyTheme(); renderPanel(); });
   sh.querySelector('#stHide').onclick = () => { hideBal = !hideBal; LS.set('hideBal', hideBal); renderAll(); renderPanel(); };
   sh.querySelector('#stCur').onclick = () => openPanel('cur');
+  sh.querySelector('#stAdvN').onclick = () => { LS.set('advNotes', !advNotesOn()); renderPanel(); toast(advNotesOn() ? 'Советник будет комментировать траты' : 'Комментарии к тратам выключены'); };
   sh.querySelector('#stRefresh').onclick = async () => { const b = sh.querySelector('#stRefresh'); if (b.classList.contains('busy')) return; b.classList.add('busy'); const r = await hardRefresh(true); if (r === false) b.classList.remove('busy'); };
 }
 
@@ -3752,7 +3771,7 @@ function moreHtml(){
   const advFace = () => { const P = persOf(advP.id); return `<span class="advfc" aria-hidden="true"><span class="pav"><img src="img/pers/${P.id}.webp" alt=""><i></i></span><em>${esc(P.n)}</em></span>`; };
   const wide = (k, t, sub, c, badge) => `<button class="mt wide${k === 'adv' ? ' advt' : ''}" data-go="${k}" style="--c:${c}">${k === 'adv' ? advFace() : ill3d(SEC_ILL[k])}<span class="mbadge${badge ? '' : ' hidden'}">${badge}</span><b>${t}</b><small>${sub}</small></button>`;
   const un = supUnread();
-  h += `<div class="mgrid">${wide('adv', 'Финансовый советник', 'Обсудите траты и доходы — подскажет, где сильные и слабые места', '#34D399', LS.get('advSeen') ? '' : 'Новое')}${rows.map((r, i) => `<button class="mt" data-go="${r[0]}" style="--c:${MC[r[0]]}">${ill3d(SEC_ILL[r[0]])}<b>${r[2]}</b><small>${r[3]}</small></button>`).join('')}${wide('sup', 'Поддержка', 'Нашли ошибку или есть идея? Напишите — можно со скриншотом или видео', '#60A5FA', un ? un + ' ' + plural(un, 'ответ', 'ответа', 'ответов') : '')}</div>`;
+  h += `<div class="mgrid">${wide('adv', 'Финансовый советник', 'Обсудите траты и доходы — подскажет, где сильные и слабые места', '#34D399', !LS.get('advSeen') ? 'Новое' : (LS.get('advUnread', 0) || 0) ? LS.get('advUnread', 0) + ' ' + plural(LS.get('advUnread', 0), 'новое сообщение', 'новых сообщения', 'новых сообщений') : '')}${rows.map((r, i) => `<button class="mt" data-go="${r[0]}" style="--c:${MC[r[0]]}">${ill3d(SEC_ILL[r[0]])}<b>${r[2]}</b><small>${r[3]}</small></button>`).join('')}${wide('sup', 'Поддержка', 'Нашли ошибку или есть идея? Напишите — можно со скриншотом или видео', '#60A5FA', un ? un + ' ' + plural(un, 'ответ', 'ответа', 'ответов') : '')}</div>`;
   return h;
 }
 function bindMore(sh){
@@ -4217,6 +4236,7 @@ async function flush(force){
       queue = queue.filter(x => x.cid !== q.cid); await unpersist(q.cid);
       const time = new Date(q.ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       (j.items || []).slice().reverse().forEach(it => feed.unshift({ id: it.id, line: it.line, who: cfg.who, date: time, ts: Date.now(), cid: q.cid }));
+      advNoteFor(j.items, q.cid);
       if (j.reply) feed.unshift({ reply: j.reply.replace(/<[^>]+>/g, ''), time, ts: Date.now(), cid: q.cid });
       feed = feed.slice(0, 10); LS.set('feed', feed);
       if (j.state) setState(j.state);
@@ -4590,6 +4610,8 @@ function demoApi(b){
     else if (b.action === 'supList') r({ ok: true, msgs: (window.__demoSup = window.__demoSup || [{ id: 1, t: Date.now() - 864e5, from: 'user', text: 'Подскажите, где выгрузка в Excel?', ftype: '', fname: '', hasFile: false }, { id: 2, t: Date.now() - 80e6, from: 'support', text: 'Здравствуйте! «Ещё» → «Настройки» → «Выгрузить в Excel». Спасибо, что пишете 🙌', ftype: '', fname: '', hasFile: false }]) });
     else if (b.action === 'supSend') { const L = window.__demoSup || []; const id = L.reduce((m, x) => Math.max(m, x.id), 0) + 1; L.push({ id, t: Date.now(), from: 'user', text: b.text || '', ftype: b.file ? b.file.mime : '', fname: b.file ? b.file.name : '', hasFile: !!b.file }); window.__demoSup = L; r({ ok: true, msgs: L.slice(), sent: id, delivered: true }); }
     else if (b.action === 'supFile') r({ ok: false, error: 'В демо файлы не хранятся' });
+    else if (b.action === 'advReset') r({ ok: true });
+    else if (b.action === 'advNote') { setTimeout(() => r({ ok: true, note: { id: (b.ids || [])[0], line: '−40 р. ПМР · Кафе и рестораны · кофе', text: 'Опять кафе? Мы же договорились держаться в пределах тысячи до конца месяца.', p: b.persona, kind: 'deal' } }), 900); }
     else if (b.action === 'adv') { const heard = b.audio ? 'Где я трачу больше всего?' : ''; const q = (heard || String((b.msgs || []).slice(-1)[0].content || '')).toLowerCase(); setTimeout(() => r({ ok: true, heard: heard, len: /подробн|развернут|распиши/.test(q) ? 'long' : /покороче|кратко/.test(q) ? 'short' : b.len, text: /отклад|копи/.test(q)
         ? 'Начни с простого правила: откладывай 10% в день, когда приходят деньги, а не то, что останется в конце месяца. При твоих доходах это около 1 500 р. ПМР.\n\nЗаведи копилку «Подушка» с целью и сроком, Sota сама посчитает, сколько добавлять. Первые деньги можно найти в кафе: там в ноябре 1 240 р. ПМР, на треть больше октября.'
         : /больше всего|трачу/.test(q) ? 'Больше всего уходит на продукты: 2 100 р. ПМР, это 34% всех трат. Дальше кафе, 1 240, и такси, 610.\n\nКафе и такси выросли сильнее всего, на 38% и 25% к октябрю. Если вернуть их к октябрьскому уровню, останется около 470 р. ПМР в месяц.'
@@ -5065,7 +5087,7 @@ function bindChat(sh, kind){
     inp.onchange = () => { supAddFiles(Array.from(inp.files || [])); inp.value = ''; };
     supDraw(); supLoad(); clearInterval(supTimer); supTimer = setInterval(() => { if (panel === 'sup' && !document.hidden) supLoad(); else if (panel !== 'sup') clearInterval(supTimer); }, 15000);
   } else {
-    LS.set('advSeen', 1);
+    LS.set('advSeen', 1); LS.set('advUnread', 0);
     bindPersHead();
     advDraw();
   }
@@ -5206,7 +5228,7 @@ function persHead(){
 function bindPersHead(){
   const b = $('chPersBox'); if (!b) return;
   b.querySelector('#chPers').onclick = persSheet; b.querySelector('#chSet').onclick = persSheet;
-  b.querySelector('#chClr').onclick = () => { if (advBusy) return; advMsgs = []; LS.set('advChat', advMsgs); advDraw(); toast('Начали заново'); };
+  b.querySelector('#chClr').onclick = () => { if (advBusy) return; advMsgs = []; LS.set('advChat', advMsgs); advDraw(); toast('Начали заново'); try { api({ action: 'advReset' }, 30000).catch(() => {}); } catch(e){} };
 }
 function persPh(){ return persOf(advP.id).o === 'ты' ? 'Спроси про свои деньги' : 'Спросите про свои деньги'; }
 function persRefresh(){ const b = $('chPersBox'); if (b) { b.innerHTML = persHead(); bindPersHead(); } const ta = $('chText'); if (ta && panel === 'adv') ta.placeholder = persPh(); if (panel === 'adv') advDraw(); }
@@ -5245,6 +5267,29 @@ function persSheet(){
 
 /* --- финсоветник --- */
 let advMsgs = LS.get('advChat', []), advBusy = false;
+/* --- комментарии советника к тратам: сервер по правилам решает, есть ли повод (минус, договорённость, крупная трата, рост категории) --- */
+async function advNoteFor(items, key){
+  if (!advNotesOn() || DEMO && !window.__demoNotes) return;
+  const ids = (items || []).map(i => i.id).filter(Boolean); if (!ids.length) return;
+  const k = String(key || ids.join(',')); if (advNoted.indexOf(k) >= 0) return;
+  advNoted.push(k); advNoted = advNoted.slice(-60); LS.set('advNoted', advNoted);
+  try {
+    // вместе с тратой — переписка с последнего «Начать заново»: советник помнит, о чём договаривались
+    const pid = advP.id, msgs = advMsgs.filter(m => !m.err && !m.pend && m.content && (m.role === 'user' || m.role === 'assistant')).slice(-12).map(advHistOf);
+    const j = await api({ action: 'advNote', ids, msgs, persona: pid, scales: persVals(pid) }, 90000);
+    const n = j && j.note; if (!n || !n.text) return;
+    advNoteMap[n.id] = { p: n.p || pid, text: n.text, t: Date.now() };
+    const keys = Object.keys(advNoteMap); if (keys.length > 30) keys.sort((a, b) => advNoteMap[a].t - advNoteMap[b].t).slice(0, keys.length - 30).forEach(x => delete advNoteMap[x]);
+    LS.set('advNoteMap', advNoteMap);
+    advMsgs.push({ role: 'assistant', content: n.text, p: n.p || pid, t: Date.now(), note: stripEm(n.line || '') });
+    advMsgs = advMsgs.slice(-60); LS.set('advChat', advMsgs);
+    if (panel === 'adv') advDraw(true); else LS.set('advUnread', (LS.get('advUnread', 0) || 0) + 1);
+    renderFeed(); if (panel === 'm') renderPanel();
+    if (navigator.vibrate) navigator.vibrate(10);
+  } catch(e){}
+}
+// в историю для советника комментарий уходит с пометкой, к какой записи он был
+const advHistOf = m => ({ role: m.role, content: m.note ? '(мой комментарий к записи «' + m.note + '») ' + m.content : m.content });
 // ответ советника абзацами: по пустым строкам, а сплошной длинный текст делим сами по две-три фразы
 const PARA_ABBR = /(?:^|[\s(])(?:р|руб|коп|т|г|гг|д|ул|млн|млрд|тыс|см|др|пр|им|ср|напр|т\.е|т\.к|т\.д|т\.п)\.$/i;
 function advParas(s){
@@ -5272,7 +5317,7 @@ function advDraw(smooth){
   let h = `<div class="brow">${av()}${bub(false, esc(P.hi), '', 'hello')}</div>`;
   advMsgs.forEach(m => {
     if (m.role === 'sys') { h += `<div class="chdiv">${esc(m.content)}</div>`; return; }
-    h += m.role === 'user' ? bub(true, (m.voice ? `<span class="vmark">${ic('mic')}</span>` : '') + (m.pend ? 'Голосовое · ' + recDur(m.voice) + ' — разбираю…' : esc(m.content).replace(/\n/g, '<br>')), chTime(m.t), m.err ? 'err' : m.pend ? 'pend' : '') : `<div class="brow">${av(m.p)}${bub(false, m.err ? mdLite(m.content) : advParas(m.content), chTime(m.t) + (m.p ? ' · ' + esc(persOf(m.p).n) : ''), m.err ? 'err' : '')}</div>`;
+    h += m.role === 'user' ? bub(true, (m.voice ? `<span class="vmark">${ic('mic')}</span>` : '') + (m.pend ? 'Голосовое · ' + recDur(m.voice) + ' — разбираю…' : esc(m.content).replace(/\n/g, '<br>')), chTime(m.t), m.err ? 'err' : m.pend ? 'pend' : '') : (m.note ? `<div class="chnote">${ic('message-circle')}к записи «${esc(m.note)}»</div>` : '') + `<div class="brow">${av(m.p)}${bub(false, m.err ? mdLite(m.content) : advParas(m.content), chTime(m.t) + (m.p ? ' · ' + esc(persOf(m.p).n) : ''), m.err ? 'err' : '')}</div>`;
   });
   if (advBusy) h += `<div class="brow">${av()}<div class="bub them typing"><div class="bb"><i></i><i></i><i></i></div><div class="bt">${esc(P.n)} печатает…</div></div></div>`;
   box.innerHTML = h;
@@ -5355,7 +5400,7 @@ async function advSendVoice(wav, dur){
   advMsgs.push(vm); advBusy = true; LS.set('advChat', advMsgs); advDraw(true);
   const pid = advP.id;
   try {
-    const hist = advMsgs.filter(m => !m.err && !m.pend && m.content && (m.role === 'user' || m.role === 'assistant')).slice(-14).map(m => ({ role: m.role, content: m.content }));
+    const hist = advMsgs.filter(m => !m.err && !m.pend && m.content && (m.role === 'user' || m.role === 'assistant')).slice(-14).map(advHistOf);
     const j = await api({ action: 'adv', msgs: hist, audio: { mime: 'audio/wav', data: wav }, persona: pid, scales: persVals(pid), len: advP.len }, 150000);
     delete vm.pend;
     if (j && j.heard) vm.content = j.heard; else { vm.content = 'Голосовое · ' + recDur(dur); vm.err = 1; }
@@ -5371,7 +5416,7 @@ async function advSend(text){
   const ta = $('chText'); if (ta) { ta.value = ''; chGrow(ta); }
   advMsgs.push({ role: 'user', content: text, t: Date.now() }); advBusy = true; LS.set('advChat', advMsgs); advDraw(true);
   try {
-    const hist = advMsgs.filter(m => !m.err && !m.pend && m.content && (m.role === 'user' || m.role === 'assistant')).slice(-14).map(m => ({ role: m.role, content: m.content }));
+    const hist = advMsgs.filter(m => !m.err && !m.pend && m.content && (m.role === 'user' || m.role === 'assistant')).slice(-14).map(advHistOf);
     const pid = advP.id, j = await api({ action: 'adv', msgs: hist, persona: pid, scales: persVals(pid), len: advP.len }, 120000);
     if (j && j.ok) advLenSync(j.len);
     advMsgs.push(j && j.ok ? { role: 'assistant', content: j.text, t: Date.now(), p: pid } : { role: 'assistant', content: (j && j.error) || 'Не получилось ответить.', t: Date.now(), err: 1, p: pid });
