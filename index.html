@@ -1347,6 +1347,39 @@ html[data-theme=light] .bal{background:
   .sh .ill3d{width:140px;height:140px;top:-18px}
 }
 
+/* ===== ПК: боковое меню, ввод сверху, горячие клавиши ===== */
+.side{display:none}
+@media (min-width:1100px){
+  .side{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:236px;z-index:40;padding:20px 12px 16px;gap:1px;overflow-y:auto;background:rgba(7,11,10,.78);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-right:1px solid var(--line)}
+  html[data-theme=light] .side{background:rgba(250,250,246,.86)}
+  .side .sb{display:flex;align-items:center;gap:10px;padding:2px 10px 16px;font-size:20px;font-weight:700;letter-spacing:-.01em}
+  .side .sb img{width:32px;height:32px;border-radius:9px}
+  .side button{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:inherit;font-size:14.5px;font-weight:600;text-align:left;cursor:pointer;width:100%;transition:background .15s,color .15s}
+  .side button:hover{background:var(--s1);color:var(--text)}
+  .side button.on{background:rgba(var(--acc-rgb),.13);color:var(--text)}
+  .side button.on svg.lc{color:var(--acc)}
+  .side button svg.lc{width:19px;height:19px;flex:none}
+  .side button.prim{background:var(--acc);color:#03140C;min-height:44px;margin-bottom:6px}
+  .side button.prim:hover{filter:brightness(1.07);background:var(--acc);color:#03140C}
+  .side button.prim svg.lc{color:#03140C}
+  .side kbd{margin-left:auto;font:700 11px/1 inherit;border:1px solid rgba(3,20,12,.3);border-radius:6px;padding:3px 6px}
+  .side .sl{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);padding:16px 12px 6px}
+  .side .sf{margin-top:auto;padding-top:14px}
+  body{padding-left:236px}
+  .tabbar,.fab{display:none!important}
+  .hdr .logo,.hdr .brand{visibility:hidden}
+  .app{width:calc(100% - 72px)!important;max-width:1240px!important}
+  body:not(.in-sec) .home{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)!important;grid-template-rows:auto auto auto 1fr!important;column-gap:48px!important;padding-top:2vh!important}
+  .home>.hsum{grid-column:1;grid-row:1}
+  .home>.composer{grid-column:1!important;grid-row:2!important;align-self:start!important;margin:28px 0 0!important}
+  #feed{left:auto!important;right:28px!important;top:84px!important;width:400px!important;max-width:400px!important;margin:0!important;max-height:calc(100vh - 120px)!important}
+  .home>.quote{grid-column:1!important;grid-row:4!important;align-self:end;margin-top:32px!important}
+  .home>.stage{grid-column:2!important;grid-row:1/5!important}
+  .home .composer{padding:10px 12px;border-radius:22px}
+  .home .composer textarea{min-height:84px;font-size:17px}
+  .home .composer .chint{font-size:12.5px}
+  .micwrap{--sz:min(34vh,280px)!important}
+}
 /* ===== Sota 2.1: подсказки, живой текст, фото с компьютера, знакомство, итог недели, лимиты ===== */
 .hint2{margin-top:6px;min-height:20px;max-width:min(92vw,440px);padding:0 14px;text-align:center;font-size:13px;line-height:1.45;color:var(--text-3);transition:opacity .38s var(--ease),color var(--t);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .hint2.fade{opacity:0}
@@ -1677,6 +1710,27 @@ html[data-theme=light] .chsend{color:#fff}
   <button id="tab-h" data-p="h" role="tab"><i data-ic="history"></i><span>История</span></button>
   <button id="tab-m" data-p="m" role="tab"><i data-ic="circle-ellipsis"></i><span>Ещё</span></button>
 </nav>
+<aside class="side" id="side" aria-label="Меню">
+  <div class="sb"><img src="img/appicon.webp" alt=""><b>Sota</b></div>
+  <button class="prim" data-sp="" type="button"><i data-ic="plus"></i><span>Новая запись</span><kbd>/</kbd></button>
+  <div class="sl">Разделы</div>
+  <button data-sp="" type="button"><i data-ic="mic"></i><span>Главная</span></button>
+  <button data-sp="w" type="button"><i data-ic="wallet"></i><span>Кошелёк</span></button>
+  <button data-sp="s" type="button"><i data-ic="chart-pie"></i><span>Аналитика</span></button>
+  <button data-sp="h" type="button"><i data-ic="history"></i><span>История</span></button>
+  <div class="sl">Помощники</div>
+  <button data-sp="adv" type="button"><i data-ic="message-circle"></i><span>Финсоветник</span></button>
+  <button data-sp="a" type="button"><i data-ic="lightbulb"></i><span>Советы</span></button>
+  <button data-sp="p" type="button"><i data-ic="piggy-bank"></i><span>Копилка</span></button>
+  <div class="sl">Инструменты</div>
+  <button data-sp="r" type="button"><i data-ic="scale"></i><span>Сверка</span></button>
+  <button data-sp="c" type="button"><i data-ic="arrow-left-right"></i><span>Конвертер</span></button>
+  <button data-sp="cur" type="button"><i data-ic="coins"></i><span>Валюты</span></button>
+  <div class="sf">
+    <button data-sp="sup" type="button"><i data-ic="circle-help"></i><span>Поддержка</span></button>
+    <button data-sp="set" type="button"><i data-ic="settings"></i><span>Настройки</span></button>
+  </div>
+</aside>
 <button class="fab" id="fab" aria-label="Вернуться к записи"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/> <path d="M19 10v2a7 7 0 0 1-14 0v-2"/> <line x1="12" x2="12" y1="19" y2="22"/></svg></i>Записать</button>
 
 <script>
@@ -2229,7 +2283,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '128';
+const APP_V = '129';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2350,6 +2404,12 @@ function openPanel(p){
   $('whoBtn').classList.toggle('on', p === 'set');
   renderHsum();
   renderNet();
+  try { sideSync(); } catch(e){}
+}
+function sideSync(){
+  const s = $('side'); if (!s) return;
+  const cur = panel === 'lim' || panel === 'lang' ? 'set' : panel === 'm' ? '-' : (panel || '');
+  s.querySelectorAll('[data-sp]').forEach(b => b.classList.toggle('on', !b.classList.contains('prim') && b.dataset.sp === cur));
 }
 function renderPanel(){
   const sh = $('sheet');
@@ -5612,6 +5672,28 @@ async function advSend(text){
 // ответы поддержки подтягиваем фоном, если человек уже писал в поддержку
 setTimeout(() => { if (supMsgs.length) supLoad(); }, 5000);
 setInterval(() => { if (!document.hidden && supMsgs.length && panel !== 'sup') supLoad(); }, 180000);
+
+/* --- ПК: боковое меню и клавиатура. «/» или Ctrl+K — быстрый ввод, Enter — записать, Shift+Enter — новая строка --- */
+(() => {
+  const side = $('side'); if (!side) return;
+  const focusIn = () => setTimeout(() => { const t = $('textIn'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 60);
+  side.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { const k = b.dataset.sp; if (panel !== k) openPanel(k); if (!k) focusIn(); });
+  document.addEventListener('keydown', e => {
+    if (!cfg) return;
+    const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+    if ((e.key === '/' && !typing && !e.ctrlKey && !e.metaKey) || ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K' || e.key === 'л' || e.key === 'Л'))) { e.preventDefault(); if (panel) openPanel(''); focusIn(); }
+  });
+  const ti = $('textIn');
+  if (ti && FINE) {
+    ti.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); const f = $('textbar'); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true })); }
+    });
+    ti.placeholder = 'Что записать? Например: кофе 40';
+    const h = document.querySelector('.composer .chint');
+    if (h) h.textContent = 'Enter — записать · Shift+Enter — новая строка (каждая строка — отдельная трата) · Ctrl+V — вставить скриншот чека · «/» — быстрый ввод из любого раздела';
+  }
+  sideSync();
+})();
 
 /* ================= старт ================= */
 (async () => {
