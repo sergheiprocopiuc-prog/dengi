@@ -637,7 +637,8 @@ body.ny .micwrap::before{display:none}
 .composer textarea::placeholder{color:var(--text-3)}
 .composer .cattach,.composer .send{flex:0 0 auto;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;border:0;padding:0}
 .composer .cattach{background:var(--s2,rgba(255,255,255,.06));color:var(--gold)}
-.composer .send{background:var(--gold);color:#0B1410}
+.composer .send{background:var(--gold);color:#0B1410;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .18s}
+.composer .send.recb{transform:scale(1.18);box-shadow:0 0 0 8px rgba(var(--acc-rgb),.18)}
 .composer .cattach svg,.composer .send svg{width:22px;height:22px}
 .composer .chint{font-size:12px;line-height:1.45;color:var(--text-3);padding:4px 6px 2px}
 .composer:focus-within .chint{display:none}
@@ -1535,8 +1536,9 @@ html.chat-lock,html.chat-lock body{overflow:hidden;overscroll-behavior:none}
 body.in-chat #sheet{padding-bottom:0}
 body.in-chat .chat{height:calc(var(--vvh,100dvh) - var(--chtop,140px));min-height:0}
 body.in-chat .chat>*{flex:none}
-body.in-chat .chat>.chl{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;margin:0 -6px;padding-left:6px;padding-right:6px;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 10px),transparent 100%)}
+body.in-chat .chat{position:relative}
+body.in-chat .chat>.chl{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;margin:0 -6px;padding-left:6px;padding-right:6px}
+body.in-chat .chat>.chl::before{content:"";position:sticky;top:-8px;display:block;height:14px;margin:-8px -6px -16px;flex:none;z-index:2;pointer-events:none;background:linear-gradient(var(--bg),transparent)}
 body.in-chat .chc{position:relative;padding-top:6px}
 /* клавиатура открыта: прячем шапку приложения и «Ещё», персонаж — в одну строку, быстрые вопросы убираем */
 html.kb body.in-chat .hdr,html.kb body.in-chat .chat>.back,html.kb body.in-chat .chq{display:none}
@@ -1653,7 +1655,7 @@ html[data-theme=light] .chsend{color:#fff}
         <textarea id="textIn" rows="1" placeholder="Что записать?" autocomplete="off" enterkeyhint="enter" aria-label="Что записать"></textarea>
         <button class="send" type="submit" aria-label="Отправить"><i data-ic="send-horizontal"></i></button>
       </div>
-      <div class="chint">Каждая строка — отдельная трата: «кофе 40» ⏎ «такси 60». Фото чеков можно приложить несколько и подписать.</div>
+      <div class="chint">Каждая строка — отдельная трата: «кофе 40» ⏎ «такси 60». Фото чеков можно приложить несколько и подписать. Зажмите кнопку отправки — запишется голосом.</div>
     </form>
     <input type="file" id="avIn" accept="image/*" class="hidden">
     <input type="file" id="photoIn" accept="image/*" multiple class="hidden">
@@ -2220,7 +2222,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '120';
+const APP_V = '121';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4431,8 +4433,41 @@ $('photoIn').onchange = () => { const fs = Array.from($('photoIn').files || []);
 $('textBtn').onclick = () => cIn.focus();
 cIn.addEventListener('input', cGrow);
 function loadImg(file){ return new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = rej; i.src = u; }); }
+// маленькая кнопка отправки: короткое нажатие — отправить текст, долгое — записать голосом (как большая кнопка). Увести палец — отмена
+let mainLong = false, mainHold = false;
+(() => {
+  const btn = document.querySelector('#textbar .send'); if (!btn) return;
+  let timer = null, bx = 0, by = 0;
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  btn.addEventListener('pointerdown', e => {
+    if (rec) return;
+    mainHold = true; bx = e.clientX; by = e.clientY;
+    try { btn.setPointerCapture(e.pointerId); } catch(_){}
+    timer = setTimeout(async () => {
+      timer = null; mainLong = true; tapMode = false; willX = false; downAt = Date.now();
+      btn.classList.add('recb');
+      await startRec();
+      if (!mainHold && rec) stopRec(false);                     // отпустили, пока включался микрофон
+    }, 330);
+  });
+  btn.addEventListener('pointermove', e => {
+    if (!mainLong || !rec) return;
+    const far = Math.hypot(e.clientX - bx, e.clientY - by) > 90;
+    if (far !== willX) { willX = far; stage.classList.toggle('willx', far); }
+  });
+  const end = cancel => {
+    mainHold = false; btn.classList.remove('recb');
+    if (timer) { clearTimeout(timer); timer = null; return; }   // короткое нажатие — обычная отправка текста
+    if (!mainLong) return;
+    downAt = 0;
+    if (rec) stopRec(!cancel && !willX);
+  };
+  btn.addEventListener('pointerup', () => end(false));
+  btn.addEventListener('pointercancel', () => end(true));
+})();
 $('textbar').onsubmit = e => {
   e.preventDefault();
+  if (mainLong) { mainLong = false; return; }
   const t = cIn.value.trim();
   if (!t && !cPhotos.length) return cIn.focus();
   if (cPhotos.length) {
@@ -5004,7 +5039,9 @@ function chatFit(){
   const onVV = () => { const l = $('chList'), stick = l && l.scrollHeight - l.scrollTop - l.clientHeight < 80; chatFit(); if (stick) chScroll(false); };
   if (window.visualViewport) { visualViewport.addEventListener('resize', onVV); visualViewport.addEventListener('scroll', () => { if (document.body.classList.contains('in-chat') && window.scrollY) window.scrollTo(0, 0); }); }
   addEventListener('resize', onVV);
-  document.addEventListener('focusin', () => setTimeout(onVV, 60)); document.addEventListener('focusout', () => setTimeout(onVV, 120));
+  document.addEventListener('focusin', () => setTimeout(onVV, 60)); document.addEventListener('focusout', () => { setTimeout(onVV, 120); setTimeout(onVV, 450); });
+  addEventListener('pageshow', () => chatFit()); addEventListener('orientationchange', () => setTimeout(onVV, 300));
+  try { const ro = new ResizeObserver(() => { if (document.body.classList.contains('in-chat')) chatFit(); }); const hd = document.querySelector('.hdr'); if (hd) ro.observe(hd); chatFit.ro = ro; } catch(e){}
 })();
 function chGrow(ta){ ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; }
 function bindChat(sh, kind){
@@ -5232,6 +5269,7 @@ function advDraw(smooth){
   if (advBusy) h += `<div class="brow">${av()}<div class="bub them typing"><div class="bb"><i></i><i></i><i></i></div><div class="bt">${esc(P.n)} печатает…</div></div></div>`;
   box.innerHTML = h;
   chQuick('adv', !advMsgs.length && !advBusy);
+  chatFit(); try { const hh = document.querySelector('#chPersBox'); if (hh && chatFit.ro && !hh.__ro) { chatFit.ro.observe(hh); hh.__ro = 1; } } catch(e){}
   const s = $('chSend'); if (s) s.disabled = advBusy;
   if (smooth !== undefined) chScroll(smooth);
 }
