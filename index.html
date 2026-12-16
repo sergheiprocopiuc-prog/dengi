@@ -157,7 +157,8 @@ body.ny .app{min-height:calc(100dvh - var(--st) - 26px)}
 /* лента на главном */
 .feed{margin-top:12px;display:flex;flex-direction:column;gap:10px}
 .fi{display:flex;gap:12px;align-items:flex-start;background:var(--s1);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;animation:rise var(--t-slow) var(--ease) both}
-.fi .t{flex:1;min-width:0}
+.fi{position:relative}.fi .t{flex:1;min-width:0}
+.fi .fx{position:absolute;top:4px;right:4px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--text-2);cursor:pointer;opacity:.6}.fi .fx:hover{opacity:1;background:var(--s2)!important}.fi .fx svg.lc{width:15px;height:15px}.fi .t{padding-right:20px}
 .fi .tt{font-size:var(--fs-body);font-weight:600;line-height:1.35}
 .fi .m{font-size:var(--fs-cap);color:var(--text-2);margin-top:3px;line-height:1.4}
 .fi.warn{border-color:rgba(233,180,76,.28)}
@@ -2228,7 +2229,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '127';
+const APP_V = '128';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -3349,7 +3350,8 @@ let feedTimer = 0, ibShown = LS.get('ibShown', {});
 function renderFeed(){
   const box = $('feed'), now = Date.now(), outs = {};
   let next = Infinity, ibNew = false;
-  const life = (k, t0, long) => { const left = t0 + (long === 2 ? 30 * 60000 : long ? 5 * 60000 : FEED_TTL) - now; if (left > 0) { outs[k] = left; next = Math.min(next, left); } return left > 0; };
+  const life = (k, t0, long) => { if (long === 2) return true;                              // ошибка — пока её не уберут крестиком или смахиванием
+    const left = t0 + (long ? 5 * 60000 : FEED_TTL) - now; if (left > 0) { outs[k] = left; next = Math.min(next, left); } return left > 0; };
   const qs = ((state && state.pending) || []).filter(q => !answered.has(q.pid));
   const byId = {}; ((state && state.recent) || []).forEach(r => byId[r.id] = r);
   const fresh = feed.filter(f => undoing.has(f.id) || life(feedKey(f.id && byId[f.id] ? byId[f.id] : f), f.ts || 0, f.bad ? 2 : !!f.reply)).slice(0, 3).map(f => f.id && byId[f.id] ? byId[f.id] : f);
@@ -3379,6 +3381,10 @@ function renderFeed(){
   clearTimeout(feedTimer); if (next < Infinity) feedTimer = setTimeout(renderFeed, next + 40);
   if (ibNew) { const ks = Object.keys(ibShown); if (ks.length > 60) ks.sort((a, b) => ibShown[a] - ibShown[b]).slice(0, ks.length - 60).forEach(k => delete ibShown[k]); LS.set('ibShown', ibShown); }
   bindSwipe(box);
+  box.querySelectorAll('[data-fx]').forEach(b => b.onclick = e => {      // крестик: убрать карточку (удобно с компьютера)
+    e.stopPropagation(); const el = b.closest('.fi'); feedHid.push(b.dataset.fx); feedHid = feedHid.slice(-60); LS.set('feedHid', feedHid);
+    if (el) { el.style.transition = 'opacity .2s ease'; el.style.opacity = 0; } setTimeout(renderFeed, 200);
+  });
   box.querySelectorAll('[data-ibdel]').forEach(b => b.onclick = () => dropInbox(b.dataset.ibdel));
   box.querySelectorAll('.fnote').forEach(b => b.onclick = e => { e.stopPropagation(); openPanel('adv'); });
   box.querySelectorAll('.undo').forEach(b => b.onclick = () => askUndo(Number(b.dataset.id), b.dataset.line));
@@ -3395,10 +3401,10 @@ let feedHid = LS.get('feedHid', []);
 const feedKey = it => 'k' + (it.id || '') + '|' + (it.cid || '') + '|' + (it.reply ? String(it.reply).slice(0, 40) + (it.time || '') : '');
 function recentHtml(it){
   const k = feedKey(it); if (feedHid.indexOf(k) >= 0) return '';
-  return recentHtml0(it).replace('<div class="fi', `<div data-sw="${esc(k)}" class="fi`);
+  return recentHtml0(it).replace('<div class="fi', `<div data-sw="${esc(k)}" class="fi`).replace(/<\/div>$/, `<button class="fx" type="button" data-fx="${esc(k)}" aria-label="Убрать">${ic('x')}</button></div>`);
 }
 function recentHtml0(it){
-  if (it.reply && it.bad) return `<div class="fi warn"><span class="ico" style="color:var(--warn)">${ic('triangle-alert')}</span><div class="t"><div class="tt" style="font-weight:500;white-space:pre-line">${esc(it.reply)}</div><div class="m">${esc(it.time || '')} · смахните, чтобы убрать</div></div></div>`;
+  if (it.reply && it.bad) return `<div class="fi warn"><span class="ico" style="color:var(--warn)">${ic('triangle-alert')}</span><div class="t"><div class="tt" style="font-weight:500;white-space:pre-line">${esc(it.reply)}</div><div class="m">${esc(it.time || '')}</div></div></div>`;
   if (it.reply) return `<div class="fi"><span class="ico">${ic('message-circle')}</span><div class="t"><div class="tt" style="font-weight:500">${esc(it.reply)}</div><div class="m">${esc(it.time || '')}</div></div></div>`;
   if (it.secret) return `<div class="fi secret" style="${it.x ? 'opacity:.5' : ''}"><span class="ico">${ic('gift')}</span><div class="t"><div class="tt">Секретная покупка <span class="blur">−0 000</span></div><div class="m">от ${esc(it.who || '')} · ${esc(it.date || '')} · ${it.x ? 'отменена' : 'сюрприз'}</div></div></div>`;
   const x = it.x || undoing.has(it.id), p = parseOp(it.line), pig = p.kind === 'piggy';
