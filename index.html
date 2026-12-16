@@ -1347,6 +1347,23 @@ html[data-theme=light] .bal{background:
   .sh .ill3d{width:140px;height:140px;top:-18px}
 }
 
+/* ===== советник: записи, таблицы, о себе, кружок на главном ===== */
+.chrec{align-self:center;max-width:92%;margin:2px auto 6px;padding:7px 12px;border-radius:12px;font-size:13px;line-height:1.4;color:var(--text);background:rgba(var(--acc-rgb),.1);border:1px solid rgba(var(--acc-rgb),.25)}
+.chrec.warn{background:rgba(233,180,76,.1);border-color:rgba(233,180,76,.3)}
+.mdt{overflow-x:auto;margin:6px 0 8px}
+.mdt table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.35}
+.mdt th,.mdt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.mdt th{font-weight:700;color:var(--text-2);font-size:12.5px}
+.mdt td:not(:first-child),.mdt th:not(:first-child){text-align:right;white-space:nowrap}
+.pabout{width:100%;box-sizing:border-box;resize:vertical;min-height:96px;background:var(--s2);border:1px solid var(--line-2);border-radius:14px;color:var(--text);font:inherit;font-size:15px;line-height:1.45;padding:10px 12px;outline:none}
+.pabout:focus{border-color:rgba(var(--acc-rgb),.5)}
+.pabh{font-size:12.5px;color:var(--text-3);margin:6px 2px 10px}
+.pdock{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:56px;color:var(--text)}
+.pdock .tx{flex:1;display:flex;flex-direction:column}.pdock .t1{font-weight:600}.pdock .t2{font-size:12.5px;color:var(--text-2)}
+.advdock{position:absolute;top:-10%;left:calc(-1 * clamp(66px,20vw,86px));z-index:3;width:58px;height:58px;border-radius:50%;padding:0;border:2px solid var(--acc);background:var(--s1);box-shadow:0 10px 26px -8px rgba(0,0,0,.7),0 0 0 5px rgba(var(--acc-rgb),.12);cursor:pointer;animation:fadeIn .3s var(--ease)}
+.advdock img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.advdock b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ff5c67;color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center}
+body.in-sec .advdock{display:none}
 /* ===== ПК: боковое меню, ввод сверху, горячие клавиши ===== */
 .side{display:none}
 @media (min-width:1100px){
@@ -2283,7 +2300,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '129';
+const APP_V = '130';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2407,6 +2424,7 @@ function openPanel(p){
   try { sideSync(); } catch(e){}
 }
 function sideSync(){
+  try { advDockRender(); } catch(e){}
   const s = $('side'); if (!s) return;
   const cur = panel === 'lim' || panel === 'lang' ? 'set' : panel === 'm' ? '-' : (panel || '');
   s.querySelectorAll('[data-sp]').forEach(b => b.classList.toggle('on', !b.classList.contains('prim') && b.dataset.sp === cur));
@@ -3536,7 +3554,14 @@ function renderNet(){
   el.innerHTML = `<span class="d">${SEASON === 'val' ? VAL_DOT : ''}</span>${off ? 'Нет сети' : ''}${n ? (off ? ' · ' : '') + 'в очереди ' + n : ''}`;
   renderDstat();
 }
-function renderAll(){ renderHsum(); renderFeed(); document.body.classList.toggle('feedon', !!($('feed') && $('feed').children.length)); renderPanel(); renderPiggyBtn(); piggyCelebrate(); }
+function advDockRender(){
+  let d = $('advDock');
+  if (!LS.get('advDock', false) || !cfg) { if (d) d.remove(); return; }
+  if (!d) { d = document.createElement('button'); d.id = 'advDock'; d.className = 'advdock'; d.type = 'button'; d.setAttribute('aria-label', 'Написать советнику'); ($('micwrap') || document.body).appendChild(d); d.onclick = () => openPanel('adv'); }
+  const un = LS.get('advUnread', 0) || 0;
+  d.innerHTML = `<img src="img/pers/${persOf(advP.id).id}.webp" alt="">${un ? `<b>${un > 9 ? '9+' : un}</b>` : ''}`;
+}
+function renderAll(){ try { advDockRender(); } catch(e){} renderHsum(); renderFeed(); document.body.classList.toggle('feedon', !!($('feed') && $('feed').children.length)); renderPanel(); renderPiggyBtn(); piggyCelebrate(); }
 
 /* ---------- статус обработки на кнопке «Записать», пока открыт раздел ---------- */
 const FAB_HTML = $('fab').innerHTML;
@@ -4681,6 +4706,7 @@ const DEMO_RECS = [{ m: '2026-11', title: 'Ноябрь 2026', verdict: 'Хор�
   plan: { t: 'План на декабрь', items: [{ h: 'Лимит на кафе — 1 000', b: 'Sota предупредит, когда подойдёте к нему.' }, { h: 'В копилку — 10% с каждого дохода', b: 'Так «Отпуск» наберётся к лету.' }, { h: 'Закрыть долг Ире', b: 'Осталось 1 300 р. ПМР — это две недели без кафе.' }] },
   goals: [{ t: 'Отпуск летом', s: 'в копилке 740 из 2 000 $' }, { t: 'Без новых долгов', s: 'проверим по итогам декабря' }] }];
 function demoApi(b){
+  if (b.action === 'adv' && window.__demoAdvAns) { const a = window.__demoAdvAns; window.__demoAdvAns = 0; return new Promise(r => setTimeout(() => r(Object.assign({ ok: true, persona: b.persona, len: b.len }, a)), 300)); }
   if (b.action === 'add' && window.__demoProblem) { const pr = window.__demoProblem; window.__demoProblem = 0; return new Promise(r => setTimeout(() => r({ ok: true, items: [], reply: '⚠️ Ничего не записал. Не понял, что здесь записать — напишите сумму и на что.', problem: pr }), 300)); }
   // для проверки: связь с советником обрывается (как при сворачивании), а ответ остаётся на «сервере»
   if (b.action === 'adv' && window.__demoAdvDrop) { window.__demoAdvDrop = 0; (window.__demoAdvJobs = window.__demoAdvJobs || {})[b.rid] = { ok: true, text: 'Ответ дождался вас на сервере.', persona: b.persona, len: b.len, heard: b.audio ? 'Где я трачу больше всего?' : '' }; return new Promise((_, rj) => setTimeout(() => rj(new TypeError('Load failed')), 400)); }
@@ -5403,7 +5429,7 @@ function bindPersHead(){
   b.querySelector('#chClr').onclick = () => { if (advBusy) return; advMsgs = []; LS.set('advChat', advMsgs); advDraw(); toast('Начали заново'); try { api({ action: 'advReset' }, 30000).catch(() => {}); } catch(e){} };
 }
 function persPh(){ return persOf(advP.id).o === 'ты' ? 'Спроси про свои деньги' : 'Спросите про свои деньги'; }
-function persRefresh(){ const b = $('chPersBox'); if (b) { b.innerHTML = persHead(); bindPersHead(); } const ta = $('chText'); if (ta && panel === 'adv') ta.placeholder = persPh(); if (panel === 'adv') advDraw(); }
+function persRefresh(){ try { advDockRender(); } catch(e){} const b = $('chPersBox'); if (b) { b.innerHTML = persHead(); bindPersHead(); } const ta = $('chText'); if (ta && panel === 'adv') ta.placeholder = persPh(); if (panel === 'adv') advDraw(); }
 function persSheet(){
   const md = showModal('Характер советника', '<div id="pBody"></div>');
   const body = md.querySelector('#pBody');
@@ -5417,6 +5443,10 @@ function persSheet(){
       <div class="psc">${PM.s.map(x => { const l = lvlOf(v[x.k]); return `<div class="psr"><div class="pst"><b>${esc(x.n)}</b><span class="${l ? '' : 'off'}" data-lv="${x.k}">${LVL_N[l]}</span></div>
         <input type="range" min="0" max="4" step="1" value="${l}" data-k="${x.k}" aria-label="${esc(x.n)}"><div class="ptk">${LVL_N.map(n => `<i>${n}</i>`).join('')}</div><div class="psd">${esc(x.d)}${x.k === 'флирт' ? ' Только словесный и невинный, выключается одной просьбой.' : ''}</div></div>`; }).join('')}</div>
       <div class="pwarn" id="pWarn">${esc(persWarn(P.id))}</div>
+      <div class="ph3">О себе</div>
+      <textarea class="pabout" id="pAbout" rows="4" maxlength="1500" placeholder="Расскажите о себе, чтобы советы были точнее: чем занимаетесь, семья и дети, город, цели, что важно в деньгах. Например: «38 лет, двое детей, работаю бухгалтером, копим на машину, доход раз в месяц»">${esc(LS.get('advAbout', ''))}</textarea>
+      <div class="pabh">Видит только советник. Чем подробнее, тем точнее советы.</div>
+      <button class="row pdock" id="pDock" role="switch" aria-checked="${!!LS.get('advDock', false)}" type="button"><span class="tx"><span class="t1">Советник на главном экране</span><span class="t2">Кружок с советником слева — нажал и пишешь</span></span><span class="sw ${LS.get('advDock', false) ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
       <button class="btn primary block" type="button" id="pDone" style="margin-top:14px">Готово</button>`;
     body.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => {
       if (b.dataset.pid === advP.id) return;
@@ -5427,6 +5457,9 @@ function persSheet(){
     body.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { advP.len = b.dataset.len; persSave(); draw(); persRefresh(); });
     body.querySelector('#pReset').onclick = () => { if (advP.sc) delete advP.sc[P.id]; persSave(); draw(); persRefresh(); toast('Настроение как у ' + P.n); };
     body.querySelector('#pDone').onclick = () => closeModal(null);
+    const ab = body.querySelector('#pAbout'); let abT;
+    ab.oninput = () => { LS.set('advAbout', ab.value.slice(0, 1500)); clearTimeout(abT); abT = setTimeout(() => { try { api({ action: 'advPref', about: LS.get('advAbout', '') }, 30000).catch(() => {}); } catch(e){} }, 1200); };
+    body.querySelector('#pDock').onclick = () => { LS.set('advDock', !LS.get('advDock', false)); draw(); advDockRender(); toast(LS.get('advDock', false) ? 'Советник теперь на главном экране' : 'Советник убран с главного экрана'); };
     body.querySelectorAll('input[type=range]').forEach(r => r.oninput = () => {
       const k = r.dataset.k, l = Number(r.value);
       advP.sc = advP.sc || {}; advP.sc[P.id] = Object.assign({}, advP.sc[P.id] || {}); advP.sc[P.id][k] = LVL_V[l]; persSave();
@@ -5491,14 +5524,24 @@ function advParas(s){
   // суммы не рвём на строки: «5 013», «р. ПМР», «120 $»
   const nb = t => t.replace(/(\d)[ \u202F](?=\d{3}(?!\d))/g, '$1\u00A0').replace(/(\d)[ \u202F](?=\d{3}(?!\d))/g, '$1\u00A0')
     .replace(/(\d) (?=р\.|руб|₽|\$|€|лей|%)/g, '$1\u00A0').replace(/р\. ПМР/g, 'р.\u00A0ПМР');
-  return ps.map(p => nb(p.trim())).filter(Boolean).map(p => '<p>' + mdLite(p) + '</p>').join('');
+  return ps.map(p => nb(p.trim())).filter(Boolean).map(p => mdIsTable(p) ? mdTable(p) : '<p>' + mdLite(p) + '</p>').join('');
+}
+// Таблица в ответе советника (markdown: | A | B |)
+const mdIsTable = p => p.split('\n').filter(l => /^\s*\|.*\|\s*$/.test(l)).length >= 2;
+function mdTable(p){
+  const lines = p.split('\n'), rows = [], pre = [], post = [];
+  lines.forEach(l => { if (/^\s*\|.*\|\s*$/.test(l)) { if (!/^\s*\|?[\s:|-]+\|?\s*$/.test(l)) rows.push(l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim())); } else (rows.length ? post : pre).push(l); });
+  if (!rows.length) return '<p>' + mdLite(p) + '</p>';
+  const head = rows[0], body = rows.slice(1);
+  return (pre.join('').trim() ? '<p>' + mdLite(pre.join('\n')) + '</p>' : '') + '<div class="mdt"><table><thead><tr>' + head.map(c => '<th>' + mdLite(c) + '</th>').join('') + '</tr></thead><tbody>' +
+    body.map(r => '<tr>' + r.map(c => '<td>' + mdLite(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' + (post.join('').trim() ? '<p>' + mdLite(post.join('\n')) + '</p>' : '');
 }
 function advDraw(smooth){
   const box = $('chList'); if (!box) return;
   const P = persOf(advP.id), av = id => `<img class="bav" src="img/pers/${persOf(id || advP.id).id}.webp" alt="">`;
   let h = `<div class="brow">${av()}${bub(false, esc(P.hi), '', 'hello')}</div>`;
   advMsgs.forEach(m => {
-    if (m.role === 'sys') { h += `<div class="chdiv">${esc(m.content)}</div>`; return; }
+    if (m.role === 'sys') { h += m.rec ? `<div class="chrec ${m.rec === 2 ? 'warn' : ''}">${esc(m.content)}</div>` : `<div class="chdiv">${esc(m.content)}</div>`; return; }
     h += m.role === 'user' ? bub(true, (m.voice ? `<span class="vmark">${ic('mic')}</span>` : '') + (m.pend ? 'Голосовое · ' + recDur(m.voice) + ' — разбираю…' : esc(m.content).replace(/\n/g, '<br>')), chTime(m.t), m.err ? 'err' : m.pend ? 'pend' : '') : (m.note ? `<div class="chnote">${ic('message-circle')}к записи «${esc(m.note)}»</div>` : '') + `<div class="brow">${av(m.p)}${bub(false, m.err ? mdLite(m.content) : advParas(m.content), chTime(m.t) + (m.p ? ' · ' + esc(persOf(m.p).n) : ''), m.err ? 'err' : '')}</div>`;
   });
   if (advBusy) h += `<div class="brow">${av()}<div class="bub them typing"><div class="bb"><i></i><i></i><i></i></div><div class="bt">${esc(P.n)} печатает…</div></div></div>`;
@@ -5582,7 +5625,15 @@ let advPend = LS.get('advPend', null), advBody = null, advPolling = false;
 const advRid = () => 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const advNap = ms => new Promise(r => setTimeout(r, ms));
 function advPendSet(p){ advPend = p; LS.set('advPend', p); }
-function advHist(){ return advMsgs.filter(m => !m.err && !m.pend && m.content && (m.role === 'user' || m.role === 'assistant')).slice(-14).map(advHistOf); }
+// история для советника: что уже записано — пометкой к его ответу, чтобы не записал второй раз
+function advHist(){
+  const out = [];
+  advMsgs.forEach(m => {
+    if (m.role === 'sys' && m.rec === 1 && out.length && out[out.length - 1].role === 'assistant') { out[out.length - 1].content += '\n(' + m.content.replace(/^✅\s*/, '') + ')'; return; }
+    if (!m.err && !m.pend && m.content && (m.role === 'user' || m.role === 'assistant')) out.push(advHistOf(m));
+  });
+  return out.slice(-14);
+}
 // приложение уходит в фон, а ответа ещё нет — просим сервер прислать его уведомлением
 function advBeacon(){
   if (!advPend || DEMO || !cfg || !navigator.sendBeacon) return;
@@ -5634,14 +5685,33 @@ function advFinish(rid, j, why){
   if (j && j.ok) advLenSync(j.len);
   const txt = why === 'offline' ? (voice ? 'Нет интернета — отправьте ещё раз, когда появится связь.' : 'Нет интернета — спросите ещё раз, когда появится связь.')
     : why === 'voice' ? 'Голосовое не дошло до советника — запишите ещё раз.' : 'Не получилось связаться с советником. Попробуйте ещё раз.';
-  if (!advMsgs.some(m => m.rid === rid && m.role === 'assistant'))
-    advMsgs.push(j && j.ok ? { role: 'assistant', content: j.text, t: Date.now(), p: pid, rid } : { role: 'assistant', content: (j && j.error) || txt, t: Date.now(), err: 1, p: pid, rid });
+  let second = '';
+  if (!advMsgs.some(m => m.rid === rid && m.role === 'assistant')) {
+    if (j && j.ok) {
+      const parts = String(j.text || '').split(/\s*⁂\s*/).map(x => x.trim()).filter(Boolean);
+      advMsgs.push({ role: 'assistant', content: parts[0] || j.text, t: Date.now(), p: pid, rid });
+      second = parts.slice(1).join('\n\n');
+      // советник записал операции — показываем, что именно ушло в учёт
+      (j.items || []).forEach(it => advMsgs.push({ role: 'sys', rec: 1, content: '✅ Записал: ' + stripEm(it.line), t: Date.now() }));
+      (j.recPending || []).forEach(q => advMsgs.push({ role: 'sys', rec: 2, content: '⚠️ Похоже на дубль, ответьте на главном: ' + stripEm(q.line), t: Date.now() }));
+      if (j.recProblem) advMsgs.push({ role: 'sys', rec: 2, content: '⚠️ ' + j.recProblem, t: Date.now() });
+      if ((j.items || []).length || (j.recPending || []).length) setTimeout(() => refresh(), 50);
+    } else advMsgs.push({ role: 'assistant', content: (j && j.error) || txt, t: Date.now(), err: 1, p: pid, rid });
+  }
+  if (second) {                                       // второе сообщение — через секунду, как в мессенджере
+    advMsgs = advMsgs.slice(-60); LS.set('advChat', advMsgs);
+    if (panel === 'adv' && !document.hidden) advDraw(true);
+    setTimeout(() => { advMsgs.push({ role: 'assistant', content: second, t: Date.now(), p: pid, rid: rid + 'b' }); advBusy = false; advMsgs = advMsgs.slice(-60); LS.set('advChat', advMsgs);
+      if (panel === 'adv' && !document.hidden) advDraw(true); else LS.set('advUnread', (LS.get('advUnread', 0) || 0) + 1); }, 1300);
+    return;
+  }
   advBusy = false; advMsgs = advMsgs.slice(-60); LS.set('advChat', advMsgs);
   if (panel === 'adv' && !document.hidden) { advDraw(true); pushClear(); }
   else if (j && j.ok) {                               // ответ пришёл, пока человек в другом разделе
     LS.set('advUnread', (LS.get('advUnread', 0) || 0) + 1);
     if (panel === 'm') renderPanel();
     if (!document.hidden) toast('Новый ответ в чате: ' + persOf(pid).n);
+    try { advDockRender(); } catch(e){}
   }
 }
 document.addEventListener('visibilitychange', () => {
@@ -5654,7 +5724,7 @@ async function advSendVoice(wav, dur){
   if (advBusy) return;
   const rid = advRid(), pid = advP.id;
   advMsgs.push({ role: 'user', content: '', voice: dur, pend: 1, t: Date.now(), rid }); advBusy = true; LS.set('advChat', advMsgs);
-  advBody = { action: 'adv', msgs: advHist(), audio: { mime: 'audio/wav', data: wav }, persona: pid, scales: persVals(pid), len: advP.len };
+  advBody = { action: 'adv', msgs: advHist(), audio: { mime: 'audio/wav', data: wav }, persona: pid, scales: persVals(pid), len: advP.len, about: LS.get('advAbout', '') };
   advPendSet({ rid, pid, t0: Date.now(), voice: dur || 1 });
   advDraw(true);
   await advAsk(advBody, 150000);
@@ -5664,7 +5734,7 @@ async function advSend(text){
   const ta = $('chText'); if (ta) { ta.value = ''; chGrow(ta); }
   const rid = advRid(), pid = advP.id;
   advMsgs.push({ role: 'user', content: text, t: Date.now(), rid }); advBusy = true; LS.set('advChat', advMsgs);
-  advBody = { action: 'adv', msgs: advHist(), persona: pid, scales: persVals(pid), len: advP.len };
+  advBody = { action: 'adv', msgs: advHist(), persona: pid, scales: persVals(pid), len: advP.len, about: LS.get('advAbout', '') };
   advPendSet({ rid, pid, t0: Date.now(), body: advBody });   // текст вопроса храним — если приложение перезапустится, отправим повторно
   advDraw(true);
   await advAsk(advBody, 120000);
