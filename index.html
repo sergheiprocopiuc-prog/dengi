@@ -1358,6 +1358,12 @@ html[data-theme=light] .bal{background:
 .pabout{width:100%;box-sizing:border-box;resize:vertical;min-height:96px;background:var(--s2);border:1px solid var(--line-2);border-radius:14px;color:var(--text);font:inherit;font-size:15px;line-height:1.45;padding:10px 12px;outline:none}
 .pabout:focus{border-color:rgba(var(--acc-rgb),.5)}
 .pabh{font-size:12.5px;color:var(--text-3);margin:6px 2px 10px}
+.pmem{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.pmt{font-size:14px;line-height:1.45;color:var(--text)}.pmt.dim{color:var(--text-3);font-size:13px}
+.pmr{display:flex;flex-direction:column;gap:1px;margin-top:9px}.pmr span{font-size:11.5px;color:var(--text-3)}.pmr b{font-weight:500;font-size:13.5px}
+.pmf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.pmf small{font-size:11.5px;color:var(--text-3)}
+.pmdel{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:10px;background:transparent;border:1px solid var(--line);color:var(--text-2);font-size:13px}
+.pmdel .lc{width:15px;height:15px}.pmdel.arm{border-color:#e5484d;color:#ff6b6f;background:rgba(229,72,77,.08)}
 .pdock{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:56px;color:var(--text)}
 .pdock .tx{flex:1;display:flex;flex-direction:column}.pdock .t1{font-weight:600}.pdock .t2{font-size:12.5px;color:var(--text-2)}
 .advdock{position:absolute;top:-10%;left:calc(-1 * clamp(66px,20vw,86px));z-index:3;width:58px;height:58px;border-radius:50%;padding:0;border:2px solid var(--acc);background:var(--s1);box-shadow:0 10px 26px -8px rgba(0,0,0,.7),0 0 0 5px rgba(var(--acc-rgb),.12);cursor:pointer;animation:fadeIn .3s var(--ease)}
@@ -2304,7 +2310,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '132';
+const APP_V = '133';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4711,6 +4717,8 @@ const DEMO_RECS = [{ m: '2026-11', title: 'Ноябрь 2026', verdict: 'Хор�
   plan: { t: 'План на декабрь', items: [{ h: 'Лимит на кафе — 1 000', b: 'Sota предупредит, когда подойдёте к нему.' }, { h: 'В копилку — 10% с каждого дохода', b: 'Так «Отпуск» наберётся к лету.' }, { h: 'Закрыть долг Ире', b: 'Осталось 1 300 р. ПМР — это две недели без кафе.' }] },
   goals: [{ t: 'Отпуск летом', s: 'в копилке 740 из 2 000 $' }, { t: 'Без новых долгов', s: 'проверим по итогам декабря' }] }];
 function demoApi(b){
+  if (b.action === 'advMem' && DEMO) { const d = (window.__demoMemDel || {})[b.persona]; return new Promise(r => setTimeout(() => r(d ? { ok: true, n: 0 } : { ok: true, note: 'Водит машину, копит на ноутбук сыну к лету; сам решил ездить на такси не больше двух раз в неделю; спорит, но потом соглашается; любит, когда хвалят за цифры.', mood: 'язвительно-заинтересованная', want: 'как держится его правило про такси', n: 14, at: Date.now() - 86400000 }), 300)); }
+  if (b.action === 'advMemDel' && DEMO) { (window.__demoMemDel = window.__demoMemDel || {})[b.persona] = 1; return new Promise(r => setTimeout(() => r({ ok: true }), 300)); }
   if (b.action === 'advHello' && DEMO) { const t = window.__demoHello || ''; window.__demoHello = ''; return new Promise(r => setTimeout(() => r({ ok: true, text: t, persona: b.persona }), 700)); }
   if (b.action === 'adv' && window.__demoAdvAns) { const a = window.__demoAdvAns; window.__demoAdvAns = 0; return new Promise(r => setTimeout(() => r(Object.assign({ ok: true, persona: b.persona, len: b.len }, a)), 300)); }
   if (b.action === 'add' && window.__demoProblem) { const pr = window.__demoProblem; window.__demoProblem = 0; return new Promise(r => setTimeout(() => r({ ok: true, items: [], reply: '⚠️ Ничего не записал. Не понял, что здесь записать — напишите сумму и на что.', problem: pr }), 300)); }
@@ -5459,6 +5467,33 @@ function bindPersHead(){
 }
 function persPh(){ return persOf(advP.id).o === 'ты' ? 'Спроси про свои деньги' : 'Спросите про свои деньги'; }
 function persRefresh(){ try { advDockRender(); } catch(e){} const b = $('chPersBox'); if (b) { b.innerHTML = persHead(); bindPersHead(); } const ta = $('chText'); if (ta && panel === 'adv') ta.placeholder = persPh(); if (panel === 'adv') advDraw(); }
+/* --- «Что он обо мне помнит»: дневник персонажа о человеке, с кнопкой «Стереть» (два нажатия, без системного окна) --- */
+const persMemC = {};
+function persMemHtml(P, m){
+  if (!m) return `<div class="pmt dim">Не получилось загрузить. Проверьте связь.</div>`;
+  if (!m.note && !m.mood && !m.want) return `<div class="pmt dim">Пока ничего. ${P.g === 'женском' ? 'Она' : 'Он'} начнёт запоминать после нескольких разговоров: что вы рассказали о себе, что решили, о чём договорились.</div>`;
+  return (m.note ? `<div class="pmt">${esc(m.note)}</div>` : '') +
+    (m.mood ? `<div class="pmr"><span>Отношение к вам</span><b>${esc(m.mood)}</b></div>` : '') +
+    (m.want ? `<div class="pmr"><span>Хочет вернуться к</span><b>${esc(m.want)}</b></div>` : '') +
+    `<div class="pmf"><small>${m.n ? 'Разговоров: ' + m.n : ''}</small><button type="button" class="pmdel" id="pMemDel">${ic('trash-2')}Стереть память</button></div>`;
+}
+async function persMemLoad(body, P){
+  const box = body.querySelector('#pMem'); if (!box) return;
+  const paint = m => { const b2 = body.querySelector('#pMem'); if (!b2 || persOf(advP.id).id !== P.id) return; b2.innerHTML = persMemHtml(P, m); bindDel(b2); };
+  const bindDel = b2 => { const d = b2.querySelector('#pMemDel'); if (!d) return; let armed = 0;
+    d.onclick = async () => {
+      if (!armed) { armed = 1; d.classList.add('arm'); d.innerHTML = ic('trash-2') + 'Точно? Нажмите ещё раз'; setTimeout(() => { if (armed === 1 && d.isConnected) { armed = 0; d.classList.remove('arm'); d.innerHTML = ic('trash-2') + 'Стереть память'; } }, 4000); return; }
+      armed = 2; d.disabled = true; d.innerHTML = 'Стираю…';
+      try { const j = await api({ action: 'advMemDel', persona: P.id }, 20000); if (!j || !j.ok) throw 0;
+        persMemC[P.id] = { n: 0 }; const hk = LS.get('advHelloAt', {}) || {}; delete hk[P.id]; LS.set('advHelloAt', hk);
+        paint(persMemC[P.id]); toast(P.n + ' всё забыл' + (P.g === 'женском' ? 'а' : ''));
+      } catch(e){ d.disabled = false; armed = 0; d.classList.remove('arm'); d.innerHTML = ic('trash-2') + 'Стереть память'; toast('Не получилось стереть — попробуйте ещё раз'); }
+    };
+  };
+  if (persMemC[P.id]) paint(persMemC[P.id]);
+  try { const j = await api({ action: 'advMem', persona: P.id }, 20000); if (j && j.ok) { persMemC[P.id] = j; paint(j); } else if (!persMemC[P.id]) paint(null); }
+  catch(e){ if (!persMemC[P.id]) paint(null); }
+}
 function persSheet(){
   const md = showModal('Характер советника', '<div id="pBody"></div>');
   const body = md.querySelector('#pBody');
@@ -5476,6 +5511,8 @@ function persSheet(){
       <div class="ph3">О себе</div>
       <textarea class="pabout" id="pAbout" rows="4" maxlength="1500" placeholder="Расскажите о себе, чтобы советы были точнее: чем занимаетесь, семья и дети, город, цели, что важно в деньгах. Например: «38 лет, двое детей, работаю бухгалтером, копим на машину, доход раз в месяц»">${esc(LS.get('advAbout', ''))}</textarea>
       <div class="pabh">Видит только советник. Чем подробнее, тем точнее советы.</div>
+      <div class="ph3">Что ${esc(P.n)} помнит о вас</div>
+      <div class="pmem" id="pMem"><div class="pmt dim">Загружаю…</div></div>
       <button class="row pdock" id="pDock" role="switch" aria-checked="${!!LS.get('advDock', false)}" type="button"><span class="tx"><span class="t1">Советник на главном экране</span><span class="t2">Кружок с советником слева — нажал и пишешь</span></span><span class="sw ${LS.get('advDock', false) ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
       <button class="btn primary block" type="button" id="pDone" style="margin-top:14px">Готово</button>`;
     body.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => {
@@ -5484,6 +5521,7 @@ function persSheet(){
       if (advMsgs.length) { advMsgs.push({ role: 'sys', content: 'Дальше отвечает ' + persOf(advP.id).n, t: Date.now() }); LS.set('advChat', advMsgs); }
       draw(); persRefresh();
     });
+    persMemLoad(body, P);
     body.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { lenTap(b.dataset.len); persSave(); const y = body.scrollTop; draw(); body.scrollTop = y; persRefresh(); });
     body.querySelector('#pReset').onclick = () => { if (advP.sc) delete advP.sc[P.id]; persSave(); draw(); persRefresh(); toast('Настроение как у ' + P.n); };
     body.querySelector('#pDone').onclick = () => closeModal(null);
