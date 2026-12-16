@@ -1290,6 +1290,12 @@ html[data-theme=light] .composer .send{background:#0D1410!important;color:#fff!i
 .mgrid .mt small{position:relative;margin-top:3px;font-size:12px;line-height:1.3;color:var(--text-2)}
 .mgrid .mt.wide{grid-column:1/-1;min-height:112px;padding-right:120px}
 .mgrid .mt.wide img{width:104px;height:104px;top:4px;right:6px}
+.mgrid .mt.advt .advfc{position:absolute;top:50%;right:18px;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.mgrid .mt.advt:active .advfc{transform:translateY(-50%) scale(.94)}
+.mgrid .mt.advt .advfc .pav{position:relative;display:block;width:80px;height:80px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,var(--acc),#7CF5C4,var(--acc-2),var(--acc));box-shadow:0 14px 30px -12px rgba(var(--acc-rgb),.7)}
+.mgrid .mt.advt .advfc img{position:static;display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--bg);transform:none!important}
+.mgrid .mt.advt .advfc i{position:absolute;right:3px;bottom:3px;width:14px;height:14px;border-radius:50%;background:#2EE59D;border:3px solid var(--bg)}
+.mgrid .mt.advt .advfc em{position:relative;font-style:normal;font-size:12.5px;font-weight:700;color:var(--text)}
 
 /* ---------- кошелёк: главная карточка баланса ---------- */
 .bal{position:relative;overflow:hidden;background:
@@ -1525,6 +1531,13 @@ html[data-theme=light] .bub.me .bb{color:#fff}
 .chq button{min-height:40px;padding:0 15px;border-radius:999px;background:var(--s2);border:1px solid rgba(var(--acc-rgb),.35);font-size:14px;font-weight:600;color:var(--text)}
 .chq button:active{transform:scale(.97)}
 .chc{position:sticky;bottom:0;z-index:5;padding:10px 0 calc(var(--sb) + 10px);background:linear-gradient(to top,var(--bg) 72%,transparent)}
+html.chat-lock,html.chat-lock body{overflow:hidden;overscroll-behavior:none}
+body.in-chat #sheet{padding-bottom:0}
+body.in-chat .chat{height:calc(var(--vvh,100dvh) - var(--chtop,140px));min-height:0}
+body.in-chat .chat>*{flex:none}
+body.in-chat .chat>.chl{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;margin:0 -6px;padding-left:6px;padding-right:6px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 10px),transparent 100%)}
+body.in-chat .chc{position:relative;padding-top:6px}
 .chrow{display:flex;align-items:flex-end;gap:6px;padding:6px;border-radius:26px;background:var(--s1);border:1px solid var(--line-2);box-shadow:0 12px 30px -14px rgba(0,0,0,.6)}
 .chrow textarea{flex:1;min-width:0;min-height:40px;max-height:140px;resize:none;border:0;background:transparent;color:var(--text);font:16px/1.4 var(--font);padding:9px 8px;outline:none}
 .chbtn,.chsend{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
@@ -2175,7 +2188,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '117';
+const APP_V = '118';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2290,7 +2303,7 @@ function openPanel(p){
   const sh = $('sheet');
   sh.classList.toggle('hidden', !p);
   if (prev !== p) { sh.innerHTML = ''; sh.style.animation = 'none'; void sh.offsetWidth; sh.style.animation = ''; window.scrollTo(0, 0); }
-  renderPanel();
+  renderPanel(); chatFit();
   if (p === 'w' || p === 'h' || p === 's' || p === 'p') refresh();
   if (p === 'h') loadMonthLog(histMonth || curMonth());
   $('whoBtn').classList.toggle('on', p === 'set');
@@ -3700,7 +3713,9 @@ function moreHtml(){
   h += `<button class="morefam" id="mFam"><span class="pairbig">${m.map((n, i) => avHtml(n, 'a' + (i + 1))).join('')}</span><span class="tx"><span class="t1">${m.map(esc).join(' и ')}</span><span class="t2">Семья · ключ ${famKey()}</span></span><span class="chev">${ic('chevron-right')}</span></button>`;
   const rows = [['p', 'piggy-bank', 'Копилка', 'Цели и накопления'], ['c', 'arrow-left-right', 'Конвертер', 'Курсы и пересчёт валют'], ['cur', 'coins', 'Валюты', 'Добавить валюту, выбрать основную'], ['a', 'lightbulb', 'Советы', 'Где можно сэкономить'], ['r', 'scale', 'Сверка', 'Сверить кошельки с реальностью'], ['set', 'settings', 'Настройки', 'Отображение, голос, связь, версия']];
   const MC = { p: '#FF8A3D', c: '#22D3EE', cur: '#4C8DFF', a: '#FFC24B', r: '#2EE59D', set: '#94A3B8' };
-  const wide = (k, t, sub, c, badge) => `<button class="mt wide" data-go="${k}" style="--c:${c}">${ill3d(SEC_ILL[k])}<span class="mbadge${badge ? '' : ' hidden'}">${badge}</span><b>${t}</b><small>${sub}</small></button>`;
+  // у советника вместо иконки — лицо выбранного персонажа
+  const advFace = () => { const P = persOf(advP.id); return `<span class="advfc" aria-hidden="true"><span class="pav"><img src="img/pers/${P.id}.webp" alt=""><i></i></span><em>${esc(P.n)}</em></span>`; };
+  const wide = (k, t, sub, c, badge) => `<button class="mt wide${k === 'adv' ? ' advt' : ''}" data-go="${k}" style="--c:${c}">${k === 'adv' ? advFace() : ill3d(SEC_ILL[k])}<span class="mbadge${badge ? '' : ' hidden'}">${badge}</span><b>${t}</b><small>${sub}</small></button>`;
   const un = supUnread();
   h += `<div class="mgrid">${wide('adv', 'Финансовый советник', 'Обсудите траты и доходы — подскажет, где сильные и слабые места', '#34D399', LS.get('advSeen') ? '' : 'Новое')}${rows.map((r, i) => `<button class="mt" data-go="${r[0]}" style="--c:${MC[r[0]]}">${ill3d(SEC_ILL[r[0]])}<b>${r[2]}</b><small>${r[3]}</small></button>`).join('')}${wide('sup', 'Поддержка', 'Нашли ошибку или есть идея? Напишите — можно со скриншотом или видео', '#60A5FA', un ? un + ' ' + plural(un, 'ответ', 'ответа', 'ответов') : '')}</div>`;
   return h;
@@ -4935,7 +4950,25 @@ function chatShell(kind){
     <div class="chq" id="chQuick"></div>
     <div class="chc"><div class="chatt" id="chAtt"></div><div class="chrow">${kind === 'sup' ? `<button class="chbtn" id="chFile" type="button" aria-label="Приложить фото или видео">${ic('image-plus')}</button><input type="file" id="chInp" accept="image/*,video/*" multiple hidden>` : ''}<textarea id="chText" rows="1" placeholder="${kind === 'adv' ? persPh() : c.ph}" enterkeyhint="send"></textarea><button class="chsend" id="chSend" type="button" aria-label="Отправить">${ic('send-horizontal')}</button></div></div></div>`;
 }
-function chScroll(smooth){ requestAnimationFrame(() => { try { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); } catch(e){ window.scrollTo(0, 1e7); } }); }
+function chScroll(smooth){ requestAnimationFrame(() => { const l = $('chList'); if (!l) return; try { l.scrollTo({ top: l.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); } catch(e){ l.scrollTop = 1e7; } }); }
+// в чате страница стоит на месте: шапка, персонаж и поле ввода закреплены, прокручивается только лента сообщений.
+// Высоту берём из видимой части экрана, поэтому при открытой клавиатуре поле ввода остаётся над ней
+function chatFit(){
+  const on = document.body.classList.contains('in-chat');
+  document.documentElement.classList.toggle('chat-lock', on);
+  if (!on) return;
+  const ch = document.querySelector('#sheet .chat'); if (!ch) return;
+  const vv = window.visualViewport, H = vv ? vv.height : innerHeight;
+  if (window.scrollY) window.scrollTo(0, 0);
+  let top = 0, e = ch; while (e) { top += e.offsetTop; e = e.offsetParent; }
+  const r = document.documentElement.style;
+  r.setProperty('--vvh', Math.round(H) + 'px'); r.setProperty('--chtop', Math.round(top) + 'px');
+}
+(() => {
+  const onVV = () => { const l = $('chList'), stick = l && l.scrollHeight - l.scrollTop - l.clientHeight < 80; chatFit(); if (stick) chScroll(false); };
+  if (window.visualViewport) { visualViewport.addEventListener('resize', onVV); visualViewport.addEventListener('scroll', () => { if (document.body.classList.contains('in-chat') && window.scrollY) window.scrollTo(0, 0); }); }
+  addEventListener('resize', onVV);
+})();
 function chGrow(ta){ ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; }
 function bindChat(sh, kind){
   const ta = sh.querySelector('#chText'), send = sh.querySelector('#chSend');
