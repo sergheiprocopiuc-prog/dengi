@@ -178,6 +178,7 @@ body.ny .app{min-height:calc(100dvh - var(--st) - 26px)}
 .btn.block{width:100%;min-height:52px;font-size:var(--fs-body)}
 .btn[disabled]{opacity:.55}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fiout{to{opacity:0;transform:translateY(-4px)}}
 
 /* ---------- разделы ---------- */
 .sect{padding:20px 0 calc(var(--sb) + 112px);animation:secin var(--t-slow) var(--ease) both}
@@ -2227,7 +2228,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '125';
+const APP_V = '126';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -3342,11 +3343,16 @@ function advNoteHtml(n){
   return `<button type="button" class="fnote"><img src="img/pers/${id}.webp" alt=""><span><b>${esc(name)}</b>${esc(n.text)}</span></button>`;
 }
 let answered = new Set(), undoing = new Set();
+// карточка записи (доход, расход, обмен) висит на главном 5 секунд и плавно исчезает; ответы-сообщения — дольше
+const FEED_TTL = 5000;
+let feedTimer = 0, ibShown = LS.get('ibShown', {});
 function renderFeed(){
-  const box = $('feed'), now = Date.now();
+  const box = $('feed'), now = Date.now(), outs = {};
+  let next = Infinity, ibNew = false;
+  const life = (k, t0, long) => { const left = t0 + (long ? 5 * 60000 : FEED_TTL) - now; if (left > 0) { outs[k] = left; next = Math.min(next, left); } return left > 0; };
   const qs = ((state && state.pending) || []).filter(q => !answered.has(q.pid));
   const byId = {}; ((state && state.recent) || []).forEach(r => byId[r.id] = r);
-  const fresh = feed.filter(f => now - (f.ts || 0) < 5 * 60000).slice(0, 3).map(f => f.id && byId[f.id] ? byId[f.id] : f);
+  const fresh = feed.filter(f => undoing.has(f.id) || life(feedKey(f.id && byId[f.id] ? byId[f.id] : f), f.ts || 0, !!f.reply)).slice(0, 3).map(f => f.id && byId[f.id] ? byId[f.id] : f);
   let h = '';
   qs.forEach(q => h += `<div class="fi warn"><span class="ico" style="color:var(--warn)">${ic('triangle-alert')}</span><div class="t"><div class="tt">Похоже, это уже записано</div>
     <div class="m">Новое: ${esc(stripEm(q.line))}</div><div class="m" style="white-space:pre-line">Уже есть: ${esc(stripEm(q.dupLine))}</div>
@@ -3359,7 +3365,9 @@ function renderFeed(){
     if (x.status === 'готово') {
       if (x.who !== cfg.who || myCids.has(x.cid) || !x.result) return;
       advNoteFor(x.result.items, x.cid);
-      (x.result.items || []).forEach(i => h += recentHtml(byId[i.id] || { id: i.id, line: i.line, who: x.who, date: x.at }));
+      if (!ibShown[x.cid]) { ibShown[x.cid] = now; ibNew = true; }          // разобрано на сервере, пока приложение было закрыто — тоже 5 секунд с момента показа
+      const its = (x.result.items || []).map(i => byId[i.id] || { id: i.id, line: i.line, who: x.who, date: x.at });
+      its.forEach(it => { if (life(feedKey(it), ibShown[x.cid], false)) h += recentHtml(it); });
       if (!(x.result.items || []).length && x.result.reply && !(x.result.pending || []).length) h += recentHtml({ reply: String(x.result.reply).replace(/<[^>]+>/g, ''), time: x.at });
       return;
     }
@@ -3367,6 +3375,9 @@ function renderFeed(){
   });
   fresh.forEach(it => h += recentHtml(it));
   box.innerHTML = h; document.body.classList.toggle("feedon", !!h.trim());
+  box.querySelectorAll('[data-sw]').forEach(el => { const left = outs[el.dataset.sw]; if (left !== undefined && left < 60000) el.style.animation = 'rise var(--t-slow) var(--ease) both, fiout .35s ease ' + Math.max(0, left - 350) + 'ms forwards'; });
+  clearTimeout(feedTimer); if (next < Infinity) feedTimer = setTimeout(renderFeed, next + 40);
+  if (ibNew) { const ks = Object.keys(ibShown); if (ks.length > 60) ks.sort((a, b) => ibShown[a] - ibShown[b]).slice(0, ks.length - 60).forEach(k => delete ibShown[k]); LS.set('ibShown', ibShown); }
   bindSwipe(box);
   box.querySelectorAll('[data-ibdel]').forEach(b => b.onclick = () => dropInbox(b.dataset.ibdel));
   box.querySelectorAll('.fnote').forEach(b => b.onclick = e => { e.stopPropagation(); openPanel('adv'); });
@@ -4602,6 +4613,8 @@ const DEMO_RECS = [{ m: '2026-11', title: 'Ноябрь 2026', verdict: 'Хор�
   plan: { t: 'План на декабрь', items: [{ h: 'Лимит на кафе — 1 000', b: 'Sota предупредит, когда подойдёте к нему.' }, { h: 'В копилку — 10% с каждого дохода', b: 'Так «Отпуск» наберётся к лету.' }, { h: 'Закрыть долг Ире', b: 'Осталось 1 300 р. ПМР — это две недели без кафе.' }] },
   goals: [{ t: 'Отпуск летом', s: 'в копилке 740 из 2 000 $' }, { t: 'Без новых долгов', s: 'проверим по итогам декабря' }] }];
 function demoApi(b){
+  // для проверки: связь с советником обрывается (как при сворачивании), а ответ остаётся на «сервере»
+  if (b.action === 'adv' && window.__demoAdvDrop) { window.__demoAdvDrop = 0; (window.__demoAdvJobs = window.__demoAdvJobs || {})[b.rid] = { ok: true, text: 'Ответ дождался вас на сервере.', persona: b.persona, len: b.len, heard: b.audio ? 'Где я трачу больше всего?' : '' }; return new Promise((_, rj) => setTimeout(() => rj(new TypeError('Load failed')), 400)); }
   const st = state || { recs: DEMO_RECS, month: { name: 'ноябре', spent: 6240, earned: 14700, today: 350, sym: 'р. ПМР' },
     rates: { USD: 1, EUR: .8961, RUB: 80.6182, MDL: 18.0264, PRB: 16.1 }, ratesAt: '04.11.2026',
     wallets: [{ name: 'Наличные ПМР', cur: 'PRB', bal: 8420, sym: 'р. ПМР' }, { name: 'Карта Клевер', cur: 'PRB', bal: 2150, sym: 'р. ПМР' }, { name: 'Наличные USD', cur: 'USD', bal: 350, sym: '$' }, { name: 'Карта РФ', cur: 'RUB', bal: 12400, sym: '₽' }, { name: 'Наличные MDL', cur: 'MDL', bal: 900, sym: 'лей' }, { name: 'Наличные EUR', cur: 'EUR', bal: 0, sym: '€' }],
@@ -4699,7 +4712,8 @@ function demoApi(b){
     else if (b.action === 'supList') r({ ok: true, msgs: (window.__demoSup = window.__demoSup || [{ id: 1, t: Date.now() - 864e5, from: 'user', text: 'Подскажите, где выгрузка в Excel?', ftype: '', fname: '', hasFile: false }, { id: 2, t: Date.now() - 80e6, from: 'support', text: 'Здравствуйте! «Ещё» → «Настройки» → «Выгрузить в Excel». Спасибо, что пишете 🙌', ftype: '', fname: '', hasFile: false }]) });
     else if (b.action === 'supSend') { const L = window.__demoSup || []; const id = L.reduce((m, x) => Math.max(m, x.id), 0) + 1; L.push({ id, t: Date.now(), from: 'user', text: b.text || '', ftype: b.file ? b.file.mime : '', fname: b.file ? b.file.name : '', hasFile: !!b.file }); window.__demoSup = L; r({ ok: true, msgs: L.slice(), sent: id, delivered: true }); }
     else if (b.action === 'supFile') r({ ok: false, error: 'В демо файлы не хранятся' });
-    else if (b.action === 'advReset' || b.action === 'advPref' || b.action === 'pushSub' || b.action === 'pushTest') r({ ok: true });
+    else if (b.action === 'advReset' || b.action === 'advPref' || b.action === 'pushSub' || b.action === 'pushTest' || b.action === 'advBg') r({ ok: true });
+    else if (b.action === 'advGet') { const jb = window.__demoAdvJobs || {}; r(jb[b.rid] ? { ok: true, done: true, r: jb[b.rid] } : { ok: true, pending: true }); }
     else if (b.action === 'advNote') { setTimeout(() => r({ ok: true, note: { id: (b.ids || [])[0], line: '−40 р. ПМР · Кафе и рестораны · кофе', text: 'Опять кафе? Мы же договорились держаться в пределах тысячи до конца месяца.', p: b.persona, kind: 'deal' } }), 900); }
     else if (b.action === 'adv') { const heard = b.audio ? 'Где я трачу больше всего?' : ''; const q = (heard || String((b.msgs || []).slice(-1)[0].content || '')).toLowerCase(); setTimeout(() => r({ ok: true, heard: heard, len: /подробн|развернут|распиши/.test(q) ? 'long' : /покороче|кратко/.test(q) ? 'short' : b.len, text: /отклад|копи/.test(q)
         ? 'Начни с простого правила: откладывай 10% в день, когда приходят деньги, а не то, что останется в конце месяца. При твоих доходах это около 1 500 р. ПМР.\n\nЗаведи копилку «Подушка» с целью и сроком, Sota сама посчитает, сколько добавлять. Первые деньги можно найти в кафе: там в ноябре 1 240 р. ПМР, на треть больше октября.'
@@ -5493,35 +5507,98 @@ function advLenSync(len){
   advMsgs.push({ role: 'sys', content: persOf(advP.id).n + ' переходит на ' + ({ short: 'короткие', mid: 'средние', long: 'развёрнутые' })[len] + ' ответы', t: Date.now() });
   const b = $('chPersBox'); if (b) { b.innerHTML = persHead(); bindPersHead(); }
 }
+/* --- вопрос советнику не теряется, если свернуть приложение: у каждого вопроса свой номер, ответ ждёт на сервере.
+       Вернулись — забираем его оттуда; пока приложение свёрнуто — сервер присылает ответ уведомлением --- */
+let advPend = LS.get('advPend', null), advBody = null, advPolling = false;
+const advRid = () => 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const advNap = ms => new Promise(r => setTimeout(r, ms));
+function advPendSet(p){ advPend = p; LS.set('advPend', p); }
+function advHist(){ return advMsgs.filter(m => !m.err && !m.pend && m.content && (m.role === 'user' || m.role === 'assistant')).slice(-14).map(advHistOf); }
+// приложение уходит в фон, а ответа ещё нет — просим сервер прислать его уведомлением
+function advBeacon(){
+  if (!advPend || DEMO || !cfg || !navigator.sendBeacon) return;
+  try { navigator.sendBeacon(cfg.u, new Blob([JSON.stringify({ k: cfg.k, who: cfg.who, action: 'advBg', rid: advPend.rid })], { type: 'text/plain;charset=utf-8' })); } catch(e){}
+}
+async function advAsk(body, ms){
+  const rid = advPend.rid;
+  advPend.sent = Date.now(); LS.set('advPend', advPend);
+  try {
+    const j = await api(Object.assign({ rid }, body), ms);
+    if (j && j.pending) return advResume();           // этот вопрос сервер уже обдумывает — ждём готовый ответ
+    advFinish(rid, j);
+  } catch(e){
+    if (!advPend || advPend.rid !== rid) return;      // ответ уже пришёл другим путём
+    if (navigator.onLine === false && !advPend.hid) return advFinish(rid, null, 'offline');
+    advResume();                                      // связь оборвалась (обычно — приложение свернули): ответ заберём с сервера
+  }
+}
+async function advResume(){
+  if (!advPend || advPolling) return;
+  const rid = advPend.rid; advPolling = true;
+  if (!advBusy) { advBusy = true; if (panel === 'adv') advDraw(); }
+  let resent = 0;
+  try {
+    while (advPend && advPend.rid === rid) {
+      if (Date.now() - advPend.t0 > 240000) { advFinish(rid, null, 'timeout'); break; }
+      if (document.hidden) { await advNap(1500); continue; }       // свёрнуто — ждём возвращения, ответ придёт уведомлением
+      let j = null;
+      try { j = await api({ action: 'advGet', rid, fg: 1 }, 15000); } catch(e){}
+      if (!advPend || advPend.rid !== rid) break;
+      if (j && j.done) { advFinish(rid, j.r); break; }
+      if (j && j.missing && Date.now() - (advPend.sent || advPend.t0) > 9000) {
+        // до сервера вопрос так и не дошёл — отправляем ещё раз с тем же номером (дважды сервер его не посчитает)
+        if (advBody && !resent) {
+          resent = Date.now(); advPend.sent = resent; LS.set('advPend', advPend);
+          api(Object.assign({ rid }, advBody), advBody.audio ? 150000 : 120000).then(r2 => { if (r2 && !r2.pending) advFinish(rid, r2); }).catch(() => {});
+        } else if (!advBody || Date.now() - resent > 60000) { advFinish(rid, null, advPend.voice ? 'voice' : 'lost'); break; }
+      }
+      await advNap(2500);
+    }
+  } finally { advPolling = false; }
+}
+function advFinish(rid, j, why){
+  if (!advPend || advPend.rid !== rid) return;        // этот ответ уже показан
+  const pid = advPend.pid, voice = advPend.voice;
+  advPendSet(null); advBody = null;
+  const vm = advMsgs.find(m => m.rid === rid && m.role === 'user');
+  if (vm && voice) { delete vm.pend; if (j && j.heard) vm.content = j.heard; else { vm.content = 'Голосовое · ' + recDur(voice); vm.err = 1; } }
+  if (j && j.ok) advLenSync(j.len);
+  const txt = why === 'offline' ? (voice ? 'Нет интернета — отправьте ещё раз, когда появится связь.' : 'Нет интернета — спросите ещё раз, когда появится связь.')
+    : why === 'voice' ? 'Голосовое не дошло до советника — запишите ещё раз.' : 'Не получилось связаться с советником. Попробуйте ещё раз.';
+  if (!advMsgs.some(m => m.rid === rid && m.role === 'assistant'))
+    advMsgs.push(j && j.ok ? { role: 'assistant', content: j.text, t: Date.now(), p: pid, rid } : { role: 'assistant', content: (j && j.error) || txt, t: Date.now(), err: 1, p: pid, rid });
+  advBusy = false; advMsgs = advMsgs.slice(-60); LS.set('advChat', advMsgs);
+  if (panel === 'adv' && !document.hidden) { advDraw(true); pushClear(); }
+  else if (j && j.ok) {                               // ответ пришёл, пока человек в другом разделе
+    LS.set('advUnread', (LS.get('advUnread', 0) || 0) + 1);
+    if (panel === 'm') renderPanel();
+    if (!document.hidden) toast('Новый ответ в чате: ' + persOf(pid).n);
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (!advPend) return;
+  if (document.hidden) { advPend.hid = 1; LS.set('advPend', advPend); advBeacon(); }
+  else setTimeout(advResume, 300);
+});
+window.addEventListener('pagehide', advBeacon);
 async function advSendVoice(wav, dur){
   if (advBusy) return;
-  const vm = { role: 'user', content: '', voice: dur, pend: 1, t: Date.now() };
-  advMsgs.push(vm); advBusy = true; LS.set('advChat', advMsgs); advDraw(true);
-  const pid = advP.id;
-  try {
-    const hist = advMsgs.filter(m => !m.err && !m.pend && m.content && (m.role === 'user' || m.role === 'assistant')).slice(-14).map(advHistOf);
-    const j = await api({ action: 'adv', msgs: hist, audio: { mime: 'audio/wav', data: wav }, persona: pid, scales: persVals(pid), len: advP.len }, 150000);
-    delete vm.pend;
-    if (j && j.heard) vm.content = j.heard; else { vm.content = 'Голосовое · ' + recDur(dur); vm.err = 1; }
-    if (j && j.ok) advLenSync(j.len);
-    advMsgs.push(j && j.ok ? { role: 'assistant', content: j.text, t: Date.now(), p: pid } : { role: 'assistant', content: (j && j.error) || 'Не получилось ответить.', t: Date.now(), err: 1, p: pid });
-  } catch(e){ delete vm.pend; vm.content = 'Голосовое · ' + recDur(dur); vm.err = 1;
-    advMsgs.push({ role: 'assistant', content: navigator.onLine === false ? 'Нет интернета — отправьте ещё раз, когда появится связь.' : 'Не получилось связаться с советником. Попробуйте ещё раз.', t: Date.now(), err: 1, p: pid }); }
-  advBusy = false; advMsgs = advMsgs.slice(-60); LS.set('advChat', advMsgs);
-  if (panel === 'adv') advDraw(true);
+  const rid = advRid(), pid = advP.id;
+  advMsgs.push({ role: 'user', content: '', voice: dur, pend: 1, t: Date.now(), rid }); advBusy = true; LS.set('advChat', advMsgs);
+  advBody = { action: 'adv', msgs: advHist(), audio: { mime: 'audio/wav', data: wav }, persona: pid, scales: persVals(pid), len: advP.len };
+  advPendSet({ rid, pid, t0: Date.now(), voice: dur || 1 });
+  advDraw(true);
+  await advAsk(advBody, 150000);
 }
 async function advSend(text){
   text = String(text || '').trim(); if (!text || advBusy) return;
   const ta = $('chText'); if (ta) { ta.value = ''; chGrow(ta); }
-  advMsgs.push({ role: 'user', content: text, t: Date.now() }); advBusy = true; LS.set('advChat', advMsgs); advDraw(true);
-  try {
-    const hist = advMsgs.filter(m => !m.err && !m.pend && m.content && (m.role === 'user' || m.role === 'assistant')).slice(-14).map(advHistOf);
-    const pid = advP.id, j = await api({ action: 'adv', msgs: hist, persona: pid, scales: persVals(pid), len: advP.len }, 120000);
-    if (j && j.ok) advLenSync(j.len);
-    advMsgs.push(j && j.ok ? { role: 'assistant', content: j.text, t: Date.now(), p: pid } : { role: 'assistant', content: (j && j.error) || 'Не получилось ответить.', t: Date.now(), err: 1, p: pid });
-  } catch(e){ advMsgs.push({ role: 'assistant', content: navigator.onLine === false ? 'Нет интернета — спросите ещё раз, когда появится связь.' : 'Не получилось связаться с советником. Попробуйте ещё раз.', t: Date.now(), err: 1 }); }
-  advBusy = false; advMsgs = advMsgs.slice(-60); LS.set('advChat', advMsgs);
-  if (panel === 'adv') advDraw(true);
+  const rid = advRid(), pid = advP.id;
+  advMsgs.push({ role: 'user', content: text, t: Date.now(), rid }); advBusy = true; LS.set('advChat', advMsgs);
+  advBody = { action: 'adv', msgs: advHist(), persona: pid, scales: persVals(pid), len: advP.len };
+  advPendSet({ rid, pid, t0: Date.now(), body: advBody });   // текст вопроса храним — если приложение перезапустится, отправим повторно
+  advDraw(true);
+  await advAsk(advBody, 120000);
 }
 // ответы поддержки подтягиваем фоном, если человек уже писал в поддержку
 setTimeout(() => { if (supMsgs.length) supLoad(); }, 5000);
@@ -5538,6 +5615,10 @@ setInterval(() => { if (!document.hidden && supMsgs.length && panel !== 'sup') s
     setTimeout(() => { try { openPanel('adv'); } catch(e){} }, 60);
   }
   if (cfg) setTimeout(pushResync, 4000);
+  if (cfg && advPend) {                              // приложение закрыли, пока советник думал — забираем ответ с сервера
+    if (Date.now() - advPend.t0 < 240000) { advBody = advPend.body || null; advBusy = true; setTimeout(advResume, 900); }
+    else advFinish(advPend.rid, null, advPend.voice ? 'voice' : 'lost');
+  }
 })();
 if ('serviceWorker' in navigator && !DEMO && location.protocol === 'https:') {
   const hadCtrl = !!navigator.serviceWorker.controller;
@@ -5546,6 +5627,7 @@ if ('serviceWorker' in navigator && !DEMO && location.protocol === 'https:') {
   navigator.serviceWorker.addEventListener('message', e => {
     const d = e.data || {};
     if (d.type === 'push' && d.d && d.d.note) { try { advNoteAdd(d.d.note, true); } catch(_){} }
+    if (d.type === 'push' && d.d && d.d.chat) { try { advResume(); } catch(_){} }     // ответ советника из уведомления
     if (d.type === 'openAdv' && cfg) { try { openPanel('adv'); } catch(_){} }
   });
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadCtrl) return; updReady = true; if (Date.now() - lastRecOk < 120000 || performance.now() < 25000) safeReload(); });
