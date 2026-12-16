@@ -2228,7 +2228,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '126';
+const APP_V = '127';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -3349,10 +3349,10 @@ let feedTimer = 0, ibShown = LS.get('ibShown', {});
 function renderFeed(){
   const box = $('feed'), now = Date.now(), outs = {};
   let next = Infinity, ibNew = false;
-  const life = (k, t0, long) => { const left = t0 + (long ? 5 * 60000 : FEED_TTL) - now; if (left > 0) { outs[k] = left; next = Math.min(next, left); } return left > 0; };
+  const life = (k, t0, long) => { const left = t0 + (long === 2 ? 30 * 60000 : long ? 5 * 60000 : FEED_TTL) - now; if (left > 0) { outs[k] = left; next = Math.min(next, left); } return left > 0; };
   const qs = ((state && state.pending) || []).filter(q => !answered.has(q.pid));
   const byId = {}; ((state && state.recent) || []).forEach(r => byId[r.id] = r);
-  const fresh = feed.filter(f => undoing.has(f.id) || life(feedKey(f.id && byId[f.id] ? byId[f.id] : f), f.ts || 0, !!f.reply)).slice(0, 3).map(f => f.id && byId[f.id] ? byId[f.id] : f);
+  const fresh = feed.filter(f => undoing.has(f.id) || life(feedKey(f.id && byId[f.id] ? byId[f.id] : f), f.ts || 0, f.bad ? 2 : !!f.reply)).slice(0, 3).map(f => f.id && byId[f.id] ? byId[f.id] : f);
   let h = '';
   qs.forEach(q => h += `<div class="fi warn"><span class="ico" style="color:var(--warn)">${ic('triangle-alert')}</span><div class="t"><div class="tt">Похоже, это уже записано</div>
     <div class="m">Новое: ${esc(stripEm(q.line))}</div><div class="m" style="white-space:pre-line">Уже есть: ${esc(stripEm(q.dupLine))}</div>
@@ -3368,7 +3368,7 @@ function renderFeed(){
       if (!ibShown[x.cid]) { ibShown[x.cid] = now; ibNew = true; }          // разобрано на сервере, пока приложение было закрыто — тоже 5 секунд с момента показа
       const its = (x.result.items || []).map(i => byId[i.id] || { id: i.id, line: i.line, who: x.who, date: x.at });
       its.forEach(it => { if (life(feedKey(it), ibShown[x.cid], false)) h += recentHtml(it); });
-      if (!(x.result.items || []).length && x.result.reply && !(x.result.pending || []).length) h += recentHtml({ reply: String(x.result.reply).replace(/<[^>]+>/g, ''), time: x.at });
+      if (x.result.reply && !(x.result.pending || []).length && (!(x.result.items || []).length || x.result.problem)) { const it = { reply: String(x.result.reply).replace(/<[^>]+>/g, ''), time: x.at, bad: x.result.problem ? 1 : 0 }; if (life(feedKey(it), ibShown[x.cid], it.bad ? 2 : 1)) h += recentHtml(it); }
       return;
     }
     h += inboxHtml(x);
@@ -3398,6 +3398,7 @@ function recentHtml(it){
   return recentHtml0(it).replace('<div class="fi', `<div data-sw="${esc(k)}" class="fi`);
 }
 function recentHtml0(it){
+  if (it.reply && it.bad) return `<div class="fi warn"><span class="ico" style="color:var(--warn)">${ic('triangle-alert')}</span><div class="t"><div class="tt" style="font-weight:500;white-space:pre-line">${esc(it.reply)}</div><div class="m">${esc(it.time || '')} · смахните, чтобы убрать</div></div></div>`;
   if (it.reply) return `<div class="fi"><span class="ico">${ic('message-circle')}</span><div class="t"><div class="tt" style="font-weight:500">${esc(it.reply)}</div><div class="m">${esc(it.time || '')}</div></div></div>`;
   if (it.secret) return `<div class="fi secret" style="${it.x ? 'opacity:.5' : ''}"><span class="ico">${ic('gift')}</span><div class="t"><div class="tt">Секретная покупка <span class="blur">−0 000</span></div><div class="m">от ${esc(it.who || '')} · ${esc(it.date || '')} · ${it.x ? 'отменена' : 'сюрприз'}</div></div></div>`;
   const x = it.x || undoing.has(it.id), p = parseOp(it.line), pig = p.kind === 'piggy';
@@ -4336,7 +4337,8 @@ async function flush(force){
       const time = new Date(q.ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       (j.items || []).slice().reverse().forEach(it => feed.unshift({ id: it.id, line: it.line, who: cfg.who, date: time, ts: Date.now(), cid: q.cid }));
       advNoteFor(j.items, q.cid);
-      if (j.reply) feed.unshift({ reply: j.reply.replace(/<[^>]+>/g, ''), time, ts: Date.now(), cid: q.cid });
+      if (j.reply) feed.unshift({ reply: j.reply.replace(/<[^>]+>/g, ''), time, ts: Date.now(), cid: q.cid, bad: j.problem ? 1 : 0 });
+      if (j.problem && navigator.vibrate) navigator.vibrate([30, 60, 30]);   // не всё записалось — ошибка висит, пока её не смахнут
       feed = feed.slice(0, 10); LS.set('feed', feed);
       if (j.state) setState(j.state); else setTimeout(() => refresh(), 30);
       afterRecord();
@@ -4613,6 +4615,7 @@ const DEMO_RECS = [{ m: '2026-11', title: 'Ноябрь 2026', verdict: 'Хор�
   plan: { t: 'План на декабрь', items: [{ h: 'Лимит на кафе — 1 000', b: 'Sota предупредит, когда подойдёте к нему.' }, { h: 'В копилку — 10% с каждого дохода', b: 'Так «Отпуск» наберётся к лету.' }, { h: 'Закрыть долг Ире', b: 'Осталось 1 300 р. ПМР — это две недели без кафе.' }] },
   goals: [{ t: 'Отпуск летом', s: 'в копилке 740 из 2 000 $' }, { t: 'Без новых долгов', s: 'проверим по итогам декабря' }] }];
 function demoApi(b){
+  if (b.action === 'add' && window.__demoProblem) { const pr = window.__demoProblem; window.__demoProblem = 0; return new Promise(r => setTimeout(() => r({ ok: true, items: [], reply: '⚠️ Ничего не записал. Не понял, что здесь записать — напишите сумму и на что.', problem: pr }), 300)); }
   // для проверки: связь с советником обрывается (как при сворачивании), а ответ остаётся на «сервере»
   if (b.action === 'adv' && window.__demoAdvDrop) { window.__demoAdvDrop = 0; (window.__demoAdvJobs = window.__demoAdvJobs || {})[b.rid] = { ok: true, text: 'Ответ дождался вас на сервере.', persona: b.persona, len: b.len, heard: b.audio ? 'Где я трачу больше всего?' : '' }; return new Promise((_, rj) => setTimeout(() => rj(new TypeError('Load failed')), 400)); }
   const st = state || { recs: DEMO_RECS, month: { name: 'ноябре', spent: 6240, earned: 14700, today: 350, sym: 'р. ПМР' },
