@@ -1696,25 +1696,10 @@ html[data-theme=light] .chsend{color:#fff}
 .pcard .pclip{width:60px;height:60px;margin-bottom:3px;flex:none}
 .pcard .pclip img{width:100%;height:100%;margin:0;border-radius:0;box-shadow:none}
 .pcard.on .pclip{box-shadow:0 0 0 2px var(--acc)}
-.chh .pav .pclip[data-live=dusha] img,.pcard.on .pclip[data-live=dusha] img{animation:lv-dusha 5s ease-in-out infinite}
-.chh .pav .pclip[data-live=graf] img,.pcard.on .pclip[data-live=graf] img{animation:lv-graf 5.2s ease-in-out infinite}
-.chh .pav .pclip[data-live=iskra] img,.pcard.on .pclip[data-live=iskra] img{animation:lv-iskra 4.4s ease-in-out infinite}
-.chh .pav .pclip[data-live=kremen] img,.pcard.on .pclip[data-live=kremen] img{animation:lv-kremen 5s ease-in-out infinite}
-.chh .pav .pclip[data-live=professor] img,.pcard.on .pclip[data-live=professor] img{animation:lv-prof 5s ease-in-out infinite}
-.chh .pav .pclip[data-live=yazva] img,.pcard.on .pclip[data-live=yazva] img{animation:lv-yazva 4.8s ease-in-out infinite}
-/* Душа — тёплая: мягко склоняет голову, будто улыбается тебе */
-@keyframes lv-dusha{0%{transform:none;filter:none}12%{transform:translateY(-1.5%) rotate(-3deg) scale(1.035)}26%{transform:translateY(-1%) rotate(2deg) scale(1.04);filter:brightness(1.07)}38%{transform:rotate(-.5deg) scale(1.02)}46%,100%{transform:none;filter:none}}
-/* Граф — с достоинством: медленный кивок */
-@keyframes lv-graf{0%{transform:none}14%{transform:translateY(-1.5%) scale(1.02)}30%{transform:translateY(2.5%) rotate(1deg) scale(1.035)}42%{transform:translateY(0) scale(1.01)}50%,100%{transform:none}}
-/* Искра — задорная: подпрыгивает и качает головой */
-@keyframes lv-iskra{0%{transform:none}8%{transform:translateY(-5%) rotate(-4deg) scale(1.05)}17%{transform:translateY(0) rotate(3.5deg) scale(1.03)}25%{transform:translateY(-2.5%) rotate(-2deg) scale(1.03)}33%{transform:rotate(1.5deg)}41%,100%{transform:none}}
-/* Кремень — строгий: молча чуть подаётся вперёд и смотрит */
-@keyframes lv-kremen{0%{transform:none;filter:none}18%{transform:translateY(1.5%) scale(1.07);filter:contrast(1.08) brightness(.95)}34%{transform:translateY(1.5%) scale(1.07);filter:contrast(1.08) brightness(.95)}46%,100%{transform:none;filter:none}}
-/* Профессор — любопытный: наклоняет голову и присматривается */
-@keyframes lv-prof{0%{transform:none}14%{transform:rotate(-6deg) translateX(-2%) scale(1.03)}28%{transform:rotate(-6deg) translateX(-2%) scale(1.08)}40%{transform:rotate(-1deg) scale(1.02)}48%,100%{transform:none}}
-/* Язва — «ну-ну»: вскидывает подбородок с ухмылкой и возвращается */
-@keyframes lv-yazva{0%{transform:none}15%{transform:translateY(-3%) rotate(5deg) scale(1.03)}29%{transform:translateY(-3%) rotate(5deg) scale(1.03)}39%{transform:translateY(.5%) rotate(-1.5deg)}47%,100%{transform:none}}
-@media (prefers-reduced-motion:reduce){.pclip img{animation:none!important}}
+.pclip{position:relative}
+.pclip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;pointer-events:none}
+.pclip video.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.pclip video{display:none}}
 </style>
 </head>
 <body>
@@ -2370,7 +2355,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '139';
+const APP_V = '140';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -5597,6 +5582,27 @@ function persWarn(id){
   Object.keys(P.a || {}).forEach(k => { const a = P.a[k]; if (a['мин'] !== undefined && v[k] < a['мин']) out.push(k); if (a['макс'] !== undefined && v[k] > a['макс']) out.push(k); });
   return out.length ? 'Так ' + P.n + ' уже не совсем ' + (P.g === 'женском' ? 'она' : 'он') + ': ' + P.aw : '';
 }
+
+/* ===== Живые советники: ролик из Midjourney. Один цикл, 2–3 секунды тишины (фото), снова. Только шапка чата и выбранный в списке ===== */
+const LIVE_PAUSE = 2600;
+function liveScan(){
+  if (matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.pclip[data-live]').forEach(el => {
+    const want = !!el.closest('.chh .pav, .pcard.on');
+    let v = el.querySelector('video');
+    if (!want) { if (v) { clearTimeout(v._t); v.remove(); } return; }
+    if (v && v.dataset.id === el.dataset.live) return;
+    if (v) { clearTimeout(v._t); v.remove(); }
+    v = document.createElement('video'); v.dataset.id = el.dataset.live;
+    v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
+    v.src = 'img/pers/v/' + el.dataset.live + '.mp4';
+    const go = () => { if (!v.isConnected) return; v.currentTime = 0; v.classList.add('on'); const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    v.onended = () => { v.classList.remove('on'); v._t = setTimeout(go, LIVE_PAUSE); };
+    v.oncanplay = () => { v.oncanplay = null; v._t = setTimeout(go, el.closest('.pcard') ? 150 : 700); };
+    el.appendChild(v);
+  });
+}
+try { let lt = 0; new MutationObserver(() => { clearTimeout(lt); lt = setTimeout(liveScan, 60); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); } catch(e){}
 function persHead(){
   const P = persOf(advP.id);
   return `<button class="pav" type="button" id="chPers" aria-label="Выбрать характер советника"><span class="pclip" data-live="${P.id}"><img src="img/pers/${P.id}.webp" alt=""></span><i></i></button>
