@@ -1360,6 +1360,10 @@ html[data-theme=light] .bal{background:
 .pabh{font-size:12.5px;color:var(--text-3);margin:6px 2px 10px}
 .pmem{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .pmt{font-size:14px;line-height:1.45;color:var(--text)}.pmt.dim{color:var(--text-3);font-size:13px}
+.pmtx{width:100%;box-sizing:border-box;resize:none;min-height:84px;background:transparent;border:1px solid transparent;border-radius:10px;padding:6px 8px;margin:-6px -8px 0;width:calc(100% + 16px);color:var(--text);font:inherit;font-size:14px;line-height:1.45}
+.pmtx:focus,.pmin:focus{outline:none;border-color:rgba(var(--acc-rgb),.5);background:var(--s2)}
+.pmin{background:transparent;border:1px solid transparent;border-radius:8px;padding:3px 6px;margin:0 -6px;color:var(--text);font:inherit;font-size:13.5px;font-weight:500}
+.pmtx::placeholder,.pmin::placeholder{color:var(--text-3);font-weight:400}
 .pmr{display:flex;flex-direction:column;gap:1px;margin-top:9px}.pmr span{font-size:11.5px;color:var(--text-3)}.pmr b{font-weight:500;font-size:13.5px}
 .pmf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.pmf small{font-size:11.5px;color:var(--text-3)}
 .pmdel{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:10px;background:transparent;border:1px solid var(--line);color:var(--text-2);font-size:13px}
@@ -2310,7 +2314,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '133';
+const APP_V = '134';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4718,6 +4722,7 @@ const DEMO_RECS = [{ m: '2026-11', title: 'Ноябрь 2026', verdict: 'Хор�
   goals: [{ t: 'Отпуск летом', s: 'в копилке 740 из 2 000 $' }, { t: 'Без новых долгов', s: 'проверим по итогам декабря' }] }];
 function demoApi(b){
   if (b.action === 'advMem' && DEMO) { const d = (window.__demoMemDel || {})[b.persona]; return new Promise(r => setTimeout(() => r(d ? { ok: true, n: 0 } : { ok: true, note: 'Водит машину, копит на ноутбук сыну к лету; сам решил ездить на такси не больше двух раз в неделю; спорит, но потом соглашается; любит, когда хвалят за цифры.', mood: 'язвительно-заинтересованная', want: 'как держится его правило про такси', n: 14, at: Date.now() - 86400000 }), 300)); }
+  if (b.action === 'advMemSave' && DEMO) { (window.__demoMemSaved = window.__demoMemSaved || []).push(b); return new Promise(r => setTimeout(() => r({ ok: true }), 200)); }
   if (b.action === 'advMemDel' && DEMO) { (window.__demoMemDel = window.__demoMemDel || {})[b.persona] = 1; return new Promise(r => setTimeout(() => r({ ok: true }), 300)); }
   if (b.action === 'advHello' && DEMO) { const t = window.__demoHello || ''; window.__demoHello = ''; return new Promise(r => setTimeout(() => r({ ok: true, text: t, persona: b.persona }), 700)); }
   if (b.action === 'adv' && window.__demoAdvAns) { const a = window.__demoAdvAns; window.__demoAdvAns = 0; return new Promise(r => setTimeout(() => r(Object.assign({ ok: true, persona: b.persona, len: b.len }, a)), 300)); }
@@ -5471,21 +5476,37 @@ function persRefresh(){ try { advDockRender(); } catch(e){} const b = $('chPersB
 const persMemC = {};
 function persMemHtml(P, m){
   if (!m) return `<div class="pmt dim">Не получилось загрузить. Проверьте связь.</div>`;
-  if (!m.note && !m.mood && !m.want) return `<div class="pmt dim">Пока ничего. ${P.g === 'женском' ? 'Она' : 'Он'} начнёт запоминать после нескольких разговоров: что вы рассказали о себе, что решили, о чём договорились.</div>`;
-  return (m.note ? `<div class="pmt">${esc(m.note)}</div>` : '') +
-    (m.mood ? `<div class="pmr"><span>Отношение к вам</span><b>${esc(m.mood)}</b></div>` : '') +
-    (m.want ? `<div class="pmr"><span>Хочет вернуться к</span><b>${esc(m.want)}</b></div>` : '') +
-    `<div class="pmf"><small>${m.n ? 'Разговоров: ' + m.n : ''}</small><button type="button" class="pmdel" id="pMemDel">${ic('trash-2')}Стереть память</button></div>`;
+  const she = P.g === 'женском';
+  return `<textarea class="pmtx" id="pMemNote" rows="4" maxlength="1000" placeholder="Пока ничего. ${she ? 'Она' : 'Он'} начнёт запоминать ${she ? 'сама' : 'сам'}, а можно написать и вам: что ${she ? 'ей' : 'ему'} стоит знать о вас, о чём вы договорились">${esc(m.note || '')}</textarea>
+    <label class="pmr"><span>Отношение к вам</span><input class="pmin" id="pMemMood" maxlength="60" value="${esc(m.mood || '')}" placeholder="${she ? 'сама решит' : 'сам решит'}"></label>
+    <label class="pmr"><span>Хочет вернуться к</span><input class="pmin" id="pMemWant" maxlength="160" value="${esc(m.want || '')}" placeholder="тема для следующего разговора"></label>
+    <div class="pmf"><small id="pMemSt">${m.n ? 'Разговоров: ' + m.n + ' · можно править' : 'Можно править — сохранится само'}</small><button type="button" class="pmdel" id="pMemDel">${ic('trash-2')}Стереть память</button></div>`;
 }
 async function persMemLoad(body, P){
   const box = body.querySelector('#pMem'); if (!box) return;
-  const paint = m => { const b2 = body.querySelector('#pMem'); if (!b2 || persOf(advP.id).id !== P.id) return; b2.innerHTML = persMemHtml(P, m); bindDel(b2); };
+  let dirty = false;
+  const paint = m => { const b2 = body.querySelector('#pMem'); if (!b2 || persOf(advP.id).id !== P.id || dirty) return; b2.innerHTML = persMemHtml(P, m); bindDel(b2); bindEdit(b2); };
+  // правка дневника: сохраняем сами через секунду после последней буквы и при уходе с поля
+  const bindEdit = b2 => {
+    const f = { note: b2.querySelector('#pMemNote'), mood: b2.querySelector('#pMemMood'), want: b2.querySelector('#pMemWant') }, st = b2.querySelector('#pMemSt');
+    if (!f.note) return; let tm = 0, last = JSON.stringify({ note: f.note.value, mood: f.mood.value, want: f.want.value });
+    const grow = () => { f.note.style.height = 'auto'; f.note.style.height = Math.min(260, f.note.scrollHeight + 2) + 'px'; }; grow();
+    const save = async () => {
+      clearTimeout(tm); const v = { note: f.note.value.trim(), mood: f.mood.value.trim(), want: f.want.value.trim() }, k = JSON.stringify(v);
+      if (k === JSON.stringify(JSON.parse(last), (a, x) => typeof x === 'string' ? x.trim() : x)) return;
+      if (st) st.textContent = 'Сохраняю…';
+      try { const j = await api(Object.assign({ action: 'advMemSave', persona: P.id }, v), 20000); if (!j || !j.ok) throw 0;
+        last = JSON.stringify(v); persMemC[P.id] = Object.assign({}, persMemC[P.id] || {}, v); if (st) st.textContent = 'Сохранено ✓';
+      } catch(e){ if (st) st.textContent = 'Не сохранилось — проверьте связь'; }
+    };
+    Object.values(f).forEach(el => { el.addEventListener('input', () => { dirty = true; if (el === f.note) grow(); if (st) st.textContent = 'Изменено…'; clearTimeout(tm); tm = setTimeout(save, 1000); }); el.addEventListener('blur', save); });
+  };
   const bindDel = b2 => { const d = b2.querySelector('#pMemDel'); if (!d) return; let armed = 0;
     d.onclick = async () => {
       if (!armed) { armed = 1; d.classList.add('arm'); d.innerHTML = ic('trash-2') + 'Точно? Нажмите ещё раз'; setTimeout(() => { if (armed === 1 && d.isConnected) { armed = 0; d.classList.remove('arm'); d.innerHTML = ic('trash-2') + 'Стереть память'; } }, 4000); return; }
       armed = 2; d.disabled = true; d.innerHTML = 'Стираю…';
       try { const j = await api({ action: 'advMemDel', persona: P.id }, 20000); if (!j || !j.ok) throw 0;
-        persMemC[P.id] = { n: 0 }; const hk = LS.get('advHelloAt', {}) || {}; delete hk[P.id]; LS.set('advHelloAt', hk);
+        persMemC[P.id] = { n: 0 }; dirty = false; const hk = LS.get('advHelloAt', {}) || {}; delete hk[P.id]; LS.set('advHelloAt', hk);
         paint(persMemC[P.id]); toast(P.n + ' всё забыл' + (P.g === 'женском' ? 'а' : ''));
       } catch(e){ d.disabled = false; armed = 0; d.classList.remove('arm'); d.innerHTML = ic('trash-2') + 'Стереть память'; toast('Не получилось стереть — попробуйте ещё раз'); }
     };
