@@ -1697,7 +1697,7 @@ html[data-theme=light] .chsend{color:#fff}
 .pcard .pclip img{width:100%;height:100%;margin:0;border-radius:0;box-shadow:none}
 .pcard.on .pclip{box-shadow:0 0 0 2px var(--acc)}
 .pclip{position:relative}
-.pclip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;pointer-events:none}
+.pclip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .15s;pointer-events:none}
 .pclip video.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.pclip video{display:none}}
 </style>
@@ -2355,7 +2355,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '140';
+const APP_V = '141';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -5597,8 +5597,8 @@ function liveScan(){
     v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
     v.src = 'img/pers/v/' + el.dataset.live + '.mp4';
     const go = () => { if (!v.isConnected) return; v.currentTime = 0; v.classList.add('on'); const p = v.play(); if (p && p.catch) p.catch(() => {}); };
-    v.onended = () => { v.classList.remove('on'); v._t = setTimeout(go, LIVE_PAUSE); };
-    v.oncanplay = () => { v.oncanplay = null; v._t = setTimeout(go, el.closest('.pcard') ? 150 : 700); };
+    v.onended = () => { try { v.currentTime = 0; } catch(e){} v._t = setTimeout(go, LIVE_PAUSE); };   // замираем на первом кадре — он и есть фото
+    v.oncanplay = () => { v.oncanplay = null; v.classList.add('on'); v._t = setTimeout(go, el.closest('.pcard') ? 150 : 700); };
     el.appendChild(v);
   });
 }
