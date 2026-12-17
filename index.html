@@ -1678,6 +1678,7 @@ html[data-theme=light] .chsend{color:#fff}
 .hsum .tdy .tsav{display:flex;align-items:center;gap:6px;align-self:flex-start;padding:5px 10px 5px 8px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--pos);background:var(--pos-a)}
 .hsum .tdy .tsav .lc{width:14px;height:14px}
 .hsum .tdy .tsav.neg{color:var(--text-2);background:rgba(255,255,255,.06)}
+.dleq{text-align:center;margin:4px 0;color:var(--text-3);font-weight:600}
 .dlseg{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.05)}
 .dlseg button{flex:1;padding:9px 8px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--text-2)}
 .dlseg button.on{background:rgba(255,255,255,.1);color:var(--text)}
@@ -2342,7 +2343,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '137';
+const APP_V = '138';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4068,6 +4069,8 @@ function editDayLim(){
   let mode = c.mode === 'own' ? 'own' : 'fam';
   const md = showModal('Сколько можно тратить в день', `<div class="note" style="margin:0 0 10px">На жизнь: еда, кофе, дом, ребёнок. Каждый день сумма начинается заново, не потраченное копится в «сэкономлено». Квартира, связь и подписки делятся на все дни месяца. Работа и платежи по кредитам не считаются.</div>
     ${many ? `<div class="dlseg" role="group"><button type="button" data-dm="fam">Общий на семью</button><button type="button" data-dm="own">Только мой</button></div><div class="note" id="dlH" style="margin:6px 2px 10px"></div>` : ''}
+    <label class="limin"><input id="dlMo" type="text" inputmode="decimal" autocomplete="off" placeholder="Например, 15 000" value="${c.v ? c.v * n.N : ''}"><span>${esc(sym)} в месяц</span></label>
+    <div class="dleq">=</div>
     <label class="limin"><input id="dlV" type="text" inputmode="decimal" autocomplete="off" placeholder="Например, 500" value="${c.v || ''}"><span>${esc(sym)} в день</span></label>
     <div class="note" id="dlM" style="margin:8px 2px 0"></div>
     <div class="limbtn">${c.v ? `<button class="btn ghost" id="dlDel" type="button">Убрать</button>` : ''}<button class="btn primary" id="dlOk" type="button">Сохранить</button></div>`);
@@ -4075,10 +4078,15 @@ function editDayLim(){
   const val = () => Math.round(parseFloat(String(inp.value).replace(/\s/g, '').replace(',', '.')));
   const seg = () => { md.querySelectorAll('[data-dm]').forEach(b => b.classList.toggle('on', b.dataset.dm === mode)); const hh = md.querySelector('#dlH'); if (hh) hh.textContent = mode === 'fam' ? 'Траты всей семьи против одной суммы. Видят все.' : 'Считаются только ваши траты. У каждого своя сумма.'; };
   md.querySelectorAll('[data-dm]').forEach(b => b.onclick = () => { mode = b.dataset.dm; seg(); });
-  const upd = () => { const x = val(); mm.textContent = x > 0 ? `Это ${fmt(x * n.N)} ${sym} за месяц` : ''; };
-  inp.oninput = upd; upd(); seg(); setTimeout(() => { try { inp.focus(); } catch(e){} }, 60);
+  const mo = md.querySelector('#dlMo'), num = el => Math.round(parseFloat(String(el.value).replace(/\s/g, '').replace(',', '.')));
+  const sp = x => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const mName = MONTHS_IN[new Date().getMonth()];
+  mo.oninput = () => { const x = num(mo); inp.value = x > 0 ? Math.round(x / n.N) : ''; mm.textContent = x > 0 ? `В ${mName} ${n.N} ${plural(n.N, 'день', 'дня', 'дней')} — выходит ${sp(Math.round(x / n.N))} ${sym} в день` : ''; };
+  inp.oninput = () => { const x = num(inp); mo.value = x > 0 ? sp(x * n.N) : ''; mm.textContent = x > 0 ? `Это ${sp(x * n.N)} ${sym} за ${n.N} ${plural(n.N, 'день', 'дня', 'дней')}` : ''; };
+  mm.textContent = ''; if (c.v) mo.value = sp(c.v * n.N);
+  seg(); setTimeout(() => { try { mo.focus(); } catch(e){} }, 60);
   const save = () => { const x = val(); if (!(x > 0)) return toast('Укажите сумму'); closeModal(null); dlSave(mode, x); };
-  md.querySelector('#dlOk').onclick = save; inp.onkeydown = e => { if (e.key === 'Enter') save(); };
+  md.querySelector('#dlOk').onclick = save; inp.onkeydown = mo.onkeydown = e => { if (e.key === 'Enter') save(); };
   const del = md.querySelector('#dlDel'); if (del) del.onclick = () => { closeModal(null); dlSave(mode, 0); };
 }
 function renderHsum(){
