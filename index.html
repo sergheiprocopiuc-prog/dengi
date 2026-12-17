@@ -2314,7 +2314,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '134';
+const APP_V = '135';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -5570,11 +5570,14 @@ async function advHelloMaybe(){
   const pid = advP.id, hk = LS.get('advHelloAt', {}) || {};
   if (Date.now() - (hk[pid] || 0) < 10 * 3600000) return;
   hk[pid] = Date.now(); LS.set('advHelloAt', hk);
-  const n0 = advMsgs.length; advHelloT = true; advDraw(true);
-  let j = null;
+  // спрашиваем сервер тихо: «печатает…» показываем, только если он правда что-то написал (иначе висели бы пустые точки)
+  const n0 = advMsgs.length; let j = null; advHelloT = 'wait';
   try { j = await api({ action: 'advHello', persona: pid, scales: persVals(pid), len: 'short', about: LS.get('advAbout', ''), msgs: advHist() }, 60000); } catch(e){}
-  const was = advHelloT; advHelloT = false;
-  if (was && j && j.ok && j.text && advMsgs.length === n0 && !advBusy && advP.id === pid) {
+  if (advHelloT !== 'wait' || !(j && j.ok && j.text)) { advHelloT = false; return; }
+  advHelloT = true; if (panel === 'adv') advDraw(true);
+  await advNap(Math.min(2200, 600 + j.text.length * 12));          // короткая «печать» для живости
+  const was = advHelloT === true; advHelloT = false;
+  if (was && advMsgs.length === n0 && !advBusy && advP.id === pid) {
     advMsgs.push({ role: 'assistant', content: j.text, p: pid, t: Date.now() }); advMsgs = advMsgs.slice(-60); LS.set('advChat', advMsgs);
     if (panel !== 'adv' || document.hidden) LS.set('advUnread', (LS.get('advUnread', 0) || 0) + 1);
     if (navigator.vibrate) navigator.vibrate(10);
@@ -5653,7 +5656,7 @@ function advDraw(smooth){
     if (m.role === 'sys') { h += m.rec ? `<div class="chrec ${m.rec === 2 ? 'warn' : ''}">${esc(m.content)}</div>` : `<div class="chdiv">${esc(m.content)}</div>`; return; }
     h += m.role === 'user' ? bub(true, (m.voice ? `<span class="vmark">${ic('mic')}</span>` : '') + (m.pend ? 'Голосовое · ' + recDur(m.voice) + ' — разбираю…' : esc(m.content).replace(/\n/g, '<br>')), chTime(m.t), m.err ? 'err' : m.pend ? 'pend' : '') : (m.note ? `<div class="chnote">${ic('message-circle')}к записи «${esc(m.note)}»</div>` : '') + `<div class="brow">${av(m.p)}${bub(false, m.err ? mdLite(m.content) : advParas(m.content), chTime(m.t) + (m.p ? ' · ' + esc(persOf(m.p).n) : ''), m.err ? 'err' : '')}</div>`;
   });
-  if (advBusy || advHelloT) h += `<div class="brow">${av()}<div class="bub them typing"><div class="bb"><i></i><i></i><i></i></div><div class="bt">${esc(P.n)} печатает…</div></div></div>`;
+  if (advBusy || advHelloT === true) h += `<div class="brow">${av()}<div class="bub them typing"><div class="bb"><i></i><i></i><i></i></div><div class="bt">${esc(P.n)} печатает…</div></div></div>`;
   box.innerHTML = h;
   chQuick('adv', !advMsgs.length && !advBusy);
   chatFit(); try { const hh = document.querySelector('#chPersBox'); if (hh && chatFit.ro && !hh.__ro) { chatFit.ro.observe(hh); hh.__ro = 1; } } catch(e){}
