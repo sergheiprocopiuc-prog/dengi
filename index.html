@@ -1678,6 +1678,9 @@ html[data-theme=light] .chsend{color:#fff}
 .hsum .tdy .tsav{display:flex;align-items:center;gap:6px;align-self:flex-start;padding:5px 10px 5px 8px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--pos);background:var(--pos-a)}
 .hsum .tdy .tsav .lc{width:14px;height:14px}
 .hsum .tdy .tsav.neg{color:var(--text-2);background:rgba(255,255,255,.06)}
+.dlseg{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.05)}
+.dlseg button{flex:1;padding:9px 8px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--text-2)}
+.dlseg button.on{background:rgba(255,255,255,.1);color:var(--text)}
 .hsum .tdy.set{flex-direction:row;align-items:center;gap:12px;font-size:14px;color:var(--text)}
 .hsum .tdy.set .tic{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.06);color:var(--acc)}
 .hsum .tdy.set .tic .lc{width:18px;height:18px}
@@ -2339,7 +2342,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '136';
+const APP_V = '137';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4006,62 +4009,84 @@ function bindMore(sh){
 }
 /* ================= верх главного экрана ================= */
 /* ===== «Сегодня можно потратить»: человек сам задаёт сумму в день, остаток прошлых дней переносится ===== */
-let dayLim = LS.get('dayLim', 0), dayLimFrom = LS.get('dayLimFrom', null);   // {m, d, pre}: с какого дня считаем и сколько было потрачено до него
-const dlNow = () => { const n = new Date(); return { m: curMonth(), d: n.getDate() }; };
-function dlStart(){
-  // считаем с дня, когда задали сумму; с нового месяца — с 1-го числа
-  const n = dlNow();
-  if (dayLimFrom && dayLimFrom.m === n.m) return dayLimFrom;
-  return { m: n.m, d: 1, pre: 0 };
+/* «Сегодня можно потратить». Сумма в день общая на семью или у каждого своя — хранится на сервере, видна всем телефонам.
+   Квартира, связь и подписки делятся на все дни месяца; не потраченное копится в «сэкономлено»; перерасход
+   раскидывается на оставшиеся дни, но выше заданной суммы день не бывает. */
+const MONTHS_IN = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
+const dlNow = () => { const n = new Date(); return { m: curMonth(), d: n.getDate(), N: new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate() }; };
+const famMany = () => family().length > 1;
+function dlCfg(){
+  if (state && state.dayLim) return state.dayLim;
+  return { mode: 'fam', v: LS.get('dayLim', 0), from: LS.get('dayLimFrom', null) };   // старый сервер или нет сети
+}
+function dlScope(mode){
+  const M = (state && state.month) || {}, dl = M.dl;
+  if (dl) return mode === 'own' ? dl.my : dl.fam;
+  return { v: M.spent || 0, vt: M.today || 0, f: 0 };
 }
 function todayCan(){
-  if (!(dayLim > 0) || !state || !state.month) return null;
-  const n = dlNow(), st = dlStart(), spent = state.month.spent || 0, today = Math.round(state.month.today || 0);
-  const past = Math.max(0, n.d - st.d);                       // полных дней до сегодня
-  const before = Math.max(0, spent - today - (st.pre || 0));  // потрачено с начала отсчёта до сегодня
-  return { can: Math.round(dayLim - today), today, saved: Math.round(dayLim * past - before), past };
+  const c = dlCfg(), D = c.v; if (!(D > 0) || !state || !state.month) return null;
+  const n = dlNow(), x = dlScope(c.mode), st = c.from && c.from.m === n.m ? c.from : { d: 1, pre: 0 };
+  const left = n.N - n.d + 1, past = Math.max(0, n.d - st.d), perF = (x.f || 0) / n.N;
+  const before = Math.max(0, (x.v || 0) - (x.vt || 0) - (st.pre || 0)) + perF * past;
+  const bal = D * past - before, lim = bal >= 0 ? D : Math.max(0, D + bal / left);
+  const spentT = (x.vt || 0) + perF;
+  return { D, mode: c.mode, lim: Math.round(lim), can: Math.round(lim - spentT), today: Math.round(spentT), saved: Math.round(bal), past, cut: Math.round(D - lim) };
 }
-const MONTHS_IN = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
 function tdyHtml(){
-  if (!(dayLim > 0)) return `<span class="tdy set" data-tdy="1"><span class="tic">${ic('target')}</span><span>Сколько можно тратить в день?<u>Задать сумму</u></span></span>`;
+  const c = dlCfg();
+  if (!(c.v > 0)) return `<span class="tdy set" data-tdy="1"><span class="tic">${ic('target')}</span><span>Сколько можно тратить в день?<u>Задать сумму</u></span></span>`;
   const t = todayCan(); if (!t) return '';
-  const sym = esc(mainSym()), used = Math.max(0, Math.min(100, Math.round(t.today / dayLim * 100)));
-  const R = 27, C = 2 * Math.PI * R, left = 100 - used;
-  const ring = `<span class="tring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${R}" class="bg"/>${left > 0 && t.can > 0 ? `<circle cx="32" cy="32" r="${R}" class="fg" style="stroke-dasharray:${(C * left / 100).toFixed(1)} ${C.toFixed(1)}"/>` : ''}</svg><i>${t.can > 0 ? left + '%' : '0'}</i></span>`;
-  const mon = MONTHS_IN[new Date().getMonth()];
+  const sym = esc(mainSym()), left = t.lim > 0 ? Math.max(0, Math.min(100, Math.round(t.can / t.lim * 100))) : 0;
+  const R = 27, C = 2 * Math.PI * R;
+  const ring = `<span class="tring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${R}" class="bg"/>${left > 0 ? `<circle cx="32" cy="32" r="${R}" class="fg" style="stroke-dasharray:${(C * left / 100).toFixed(1)} ${C.toFixed(1)}"/>` : ''}</svg><i>${left}%</i></span>`;
+  const mon = MONTHS_IN[new Date().getMonth()], who = famMany() ? (t.mode === 'own' ? ' · мой' : ' · на семью') : '';
   let sav = '';
   if (t.past > 0 && t.saved > 0) sav = `<span class="tsav">${ic('sparkles')}${hideBal ? 'Есть экономия в ' + mon : '+' + fmt(t.saved) + ' ' + sym + ' сэкономлено в ' + mon}</span>`;
   else if (t.past > 0 && t.saved < 0) sav = `<span class="tsav neg">В ${mon} сверх плана ${hideBal ? '' : fmt(-t.saved) + ' ' + sym}</span>`;
   let head, sub;
   if (t.can > 0) {
-    head = `<small>Сегодня можно потратить</small><b class="num">${fmt(t.can)}<em>${sym}</em></b>`;
-    sub = t.today > 0 ? `Потрачено сегодня ${fmt(t.today)} из ${fmt(dayLim)}` : `Сегодня трат ещё не было`;
+    head = `<small>Сегодня можно потратить${who}</small><b class="num">${fmt(t.can)}<em>${sym}</em></b>`;
+    sub = t.today > 0 ? `Потрачено сегодня ${fmt(t.today)} из ${fmt(t.lim)}` : t.cut > 0 ? `Сегодня ${fmt(t.lim)} вместо ${fmt(t.D)}` : `Сегодня трат ещё не было`;
   } else {
-    head = `<small class="z">На сегодня всё</small><b class="num dim">0<em>${sym}</em></b>`;
-    sub = t.can < 0 ? `Сверх нормы ${fmt(-t.can)} · завтра снова ${fmt(dayLim)}` : `Завтра снова ${fmt(dayLim)} ${sym}`;
+    head = `<small class="z">На сегодня всё${who}</small><b class="num dim">0<em>${sym}</em></b>`;
+    sub = t.can < 0 ? `Сверх нормы ${fmt(-t.can)} · раскидаем на следующие дни` : `Завтра снова можно тратить`;
   }
   return `<span class="tdy${t.can <= 0 ? ' zero' : ''}" data-tdy="1"><span class="trow"><span class="tmain">${head}<span class="tsub">${sub}</span></span>${ring}</span>${sav}</span>`;
 }
+function dlSave(mode, v){
+  const old = dlCfg(), n = dlNow(), x = dlScope(mode);
+  const keep = old.v > 0 && old.mode === mode && old.from && old.from.m === n.m;
+  const from = keep ? old.from : { m: n.m, d: n.d, pre: Math.round((x.v || 0) - (x.vt || 0)) };
+  const rec = { mode, v: v > 0 ? v : 0, from: v > 0 ? from : null };
+  if (state) state.dayLim = rec; LS.set('dayLim', rec.v); LS.set('dayLimFrom', rec.from);
+  renderHsum();
+  api({ action: 'dayLimSet', mode, v: rec.v, from: rec.from }).then(j => { if (j && j.ok && j.dayLim && state) { state.dayLim = j.dayLim; renderHsum(); } }).catch(() => {});
+}
 function editDayLim(){
-  const sym = mainSym(), N = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
-  const md = showModal('Сколько можно тратить в день', `<div class="note" style="margin:0 0 10px">Сколько готовы тратить в день на жизнь: еда, кофе, дом, ребёнок — всё, кроме трат на работу и платежей по кредитам. Каждый день сумма начинается заново, а то, что не потратили, копится в «сэкономлено за месяц».</div>
-    <label class="limin"><input id="dlV" type="text" inputmode="decimal" autocomplete="off" placeholder="Например, 500" value="${dayLim || ''}"><span>${esc(sym)} в день</span></label>
+  const sym = mainSym(), n = dlNow(), c = dlCfg(), many = famMany();
+  let mode = c.mode === 'own' ? 'own' : 'fam';
+  const md = showModal('Сколько можно тратить в день', `<div class="note" style="margin:0 0 10px">На жизнь: еда, кофе, дом, ребёнок. Каждый день сумма начинается заново, не потраченное копится в «сэкономлено». Квартира, связь и подписки делятся на все дни месяца. Работа и платежи по кредитам не считаются.</div>
+    ${many ? `<div class="dlseg" role="group"><button type="button" data-dm="fam">Общий на семью</button><button type="button" data-dm="own">Только мой</button></div><div class="note" id="dlH" style="margin:6px 2px 10px"></div>` : ''}
+    <label class="limin"><input id="dlV" type="text" inputmode="decimal" autocomplete="off" placeholder="Например, 500" value="${c.v || ''}"><span>${esc(sym)} в день</span></label>
     <div class="note" id="dlM" style="margin:8px 2px 0"></div>
-    <div class="limbtn">${dayLim ? `<button class="btn ghost" id="dlDel" type="button">Убрать</button>` : ''}<button class="btn primary" id="dlOk" type="button">Сохранить</button></div>`);
+    <div class="limbtn">${c.v ? `<button class="btn ghost" id="dlDel" type="button">Убрать</button>` : ''}<button class="btn primary" id="dlOk" type="button">Сохранить</button></div>`);
   const inp = md.querySelector('#dlV'), mm = md.querySelector('#dlM');
   const val = () => Math.round(parseFloat(String(inp.value).replace(/\s/g, '').replace(',', '.')));
-  const upd = () => { const x = val(); mm.textContent = x > 0 ? `Это ${fmt(x * N)} ${sym} за месяц` : ''; };
-  inp.oninput = upd; upd(); setTimeout(() => { try { inp.focus(); } catch(e){} }, 60);
-  const save = () => { const x = val(); if (!(x > 0)) return toast('Укажите сумму'); if (!(dayLim > 0) || !dayLimFrom || dayLimFrom.m !== curMonth()) { const n = dlNow(); dayLimFrom = { m: n.m, d: n.d, pre: Math.round(((state && state.month && state.month.spent) || 0) - ((state && state.month && state.month.today) || 0)) }; LS.set('dayLimFrom', dayLimFrom); } dayLim = x; LS.set('dayLim', x); closeModal(null); renderHsum(); };
+  const seg = () => { md.querySelectorAll('[data-dm]').forEach(b => b.classList.toggle('on', b.dataset.dm === mode)); const hh = md.querySelector('#dlH'); if (hh) hh.textContent = mode === 'fam' ? 'Траты всей семьи против одной суммы. Видят все.' : 'Считаются только ваши траты. У каждого своя сумма.'; };
+  md.querySelectorAll('[data-dm]').forEach(b => b.onclick = () => { mode = b.dataset.dm; seg(); });
+  const upd = () => { const x = val(); mm.textContent = x > 0 ? `Это ${fmt(x * n.N)} ${sym} за месяц` : ''; };
+  inp.oninput = upd; upd(); seg(); setTimeout(() => { try { inp.focus(); } catch(e){} }, 60);
+  const save = () => { const x = val(); if (!(x > 0)) return toast('Укажите сумму'); closeModal(null); dlSave(mode, x); };
   md.querySelector('#dlOk').onclick = save; inp.onkeydown = e => { if (e.key === 'Enter') save(); };
-  const del = md.querySelector('#dlDel'); if (del) del.onclick = () => { dayLim = 0; LS.set('dayLim', 0); dayLimFrom = null; LS.set('dayLimFrom', null); closeModal(null); renderHsum(); };
+  const del = md.querySelector('#dlDel'); if (del) del.onclick = () => { closeModal(null); dlSave(mode, 0); };
 }
 function renderHsum(){
   const el = $('hsum'); if (!el) return;
   const hr = new Date().getHours(), gr = hr < 5 ? 'Доброй ночи' : hr < 12 ? 'Доброе утро' : hr < 18 ? 'Добрый день' : 'Добрый вечер';
   // на главном — приветствие и одна цифра «сегодня можно»; остальные суммы в «Кошельке»
   el.innerHTML = `<span class="g">${gr}${cfg && cfg.who ? ',<br><em>' + esc(cfg.who) + '</em>' : ''}</span>` + (cfg ? tdyHtml() : '');
-  document.body.classList.toggle('tdyon', !!(cfg && dayLim > 0));
+  document.body.classList.toggle('tdyon', !!(cfg && dlCfg().v > 0));
 }
 $('hsum').onclick = e => { if (e.target.closest && e.target.closest('[data-tdy]')) return editDayLim(); openPanel('w'); };
 
@@ -4798,6 +4823,7 @@ const DEMO_RECS = [{ m: '2026-11', title: 'Ноябрь 2026', verdict: 'Хор�
   plan: { t: 'План на декабрь', items: [{ h: 'Лимит на кафе — 1 000', b: 'Sota предупредит, когда подойдёте к нему.' }, { h: 'В копилку — 10% с каждого дохода', b: 'Так «Отпуск» наберётся к лету.' }, { h: 'Закрыть долг Ире', b: 'Осталось 1 300 р. ПМР — это две недели без кафе.' }] },
   goals: [{ t: 'Отпуск летом', s: 'в копилке 740 из 2 000 $' }, { t: 'Без новых долгов', s: 'проверим по итогам декабря' }] }];
 function demoApi(b){
+  if (b.action === 'dayLimSet' && DEMO) { (window.__demoDl = window.__demoDl || []).push(b); return Promise.resolve({ ok: true, dayLim: { mode: b.mode, v: b.v, from: b.from } }); }
   if (b.action === 'advMem' && DEMO) { const d = (window.__demoMemDel || {})[b.persona]; return new Promise(r => setTimeout(() => r(d ? { ok: true, n: 0 } : { ok: true, note: 'Водит машину, копит на ноутбук сыну к лету; сам решил ездить на такси не больше двух раз в неделю; спорит, но потом соглашается; любит, когда хвалят за цифры.', mood: 'язвительно-заинтересованная', want: 'как держится его правило про такси', n: 14, at: Date.now() - 86400000 }), 300)); }
   if (b.action === 'advMemSave' && DEMO) { (window.__demoMemSaved = window.__demoMemSaved || []).push(b); return new Promise(r => setTimeout(() => r({ ok: true }), 200)); }
   if (b.action === 'advMemDel' && DEMO) { (window.__demoMemDel = window.__demoMemDel || {})[b.persona] = 1; return new Promise(r => setTimeout(() => r({ ok: true }), 300)); }
@@ -4806,7 +4832,7 @@ function demoApi(b){
   if (b.action === 'add' && window.__demoProblem) { const pr = window.__demoProblem; window.__demoProblem = 0; return new Promise(r => setTimeout(() => r({ ok: true, items: [], reply: '⚠️ Ничего не записал. Не понял, что здесь записать — напишите сумму и на что.', problem: pr }), 300)); }
   // для проверки: связь с советником обрывается (как при сворачивании), а ответ остаётся на «сервере»
   if (b.action === 'adv' && window.__demoAdvDrop) { window.__demoAdvDrop = 0; (window.__demoAdvJobs = window.__demoAdvJobs || {})[b.rid] = { ok: true, text: 'Ответ дождался вас на сервере.', persona: b.persona, len: b.len, heard: b.audio ? 'Где я трачу больше всего?' : '' }; return new Promise((_, rj) => setTimeout(() => rj(new TypeError('Load failed')), 400)); }
-  const st = state || { recs: DEMO_RECS, month: { name: 'ноябре', spent: 6240, earned: 14700, today: 350, sym: 'р. ПМР' },
+  const st = state || { recs: DEMO_RECS, month: { name: 'ноябре', spent: 6240, earned: 14700, today: 350, sym: 'р. ПМР', dl: { fam: { v: 5000, vt: 350, f: 1240 }, my: { v: 2900, vt: 120, f: 0 } } },
     rates: { USD: 1, EUR: .8961, RUB: 80.6182, MDL: 18.0264, PRB: 16.1 }, ratesAt: '04.11.2026',
     wallets: [{ name: 'Наличные ПМР', cur: 'PRB', bal: 8420, sym: 'р. ПМР' }, { name: 'Карта Клевер', cur: 'PRB', bal: 2150, sym: 'р. ПМР' }, { name: 'Наличные USD', cur: 'USD', bal: 350, sym: '$' }, { name: 'Карта РФ', cur: 'RUB', bal: 12400, sym: '₽' }, { name: 'Наличные MDL', cur: 'MDL', bal: 900, sym: 'лей' }, { name: 'Наличные EUR', cur: 'EUR', bal: 0, sym: '€' }],
     totals: [{ cur: 'PRB', sym: 'р. ПМР', v: 17520 }, { cur: 'USD', sym: '$', v: 1088 }, { cur: 'EUR', sym: '€', v: 975 }, { cur: 'RUB', sym: '₽', v: 87730 }, { cur: 'MDL', sym: 'лей', v: 19615 }],
