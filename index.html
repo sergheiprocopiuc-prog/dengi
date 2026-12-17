@@ -1659,6 +1659,31 @@ html[data-theme=light] .chsend{color:#fff}
 .chatt .at button svg.lc{width:14px;height:14px}
 .chatt .at .vd{position:absolute;left:5px;bottom:4px;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
 @media (prefers-reduced-motion:reduce){.chh>img,.bub{animation:none}}
+.tdyon .quote{display:none!important}
+.hsum .tdy{display:flex;flex-direction:column;gap:10px;margin-top:14px;padding:14px 14px 12px 16px;border-radius:20px;background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);cursor:pointer}
+.hsum .tdy .trow{display:flex;align-items:center;gap:12px}
+.hsum .tdy .tmain{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.hsum .tdy small{font-size:12.5px;color:var(--text-2);font-weight:500}
+.hsum .tdy small.z{color:var(--text);font-weight:600}
+.hsum .tdy b{display:flex;align-items:baseline;gap:6px;font:700 34px/1 var(--font-d)!important;letter-spacing:-.04em;color:var(--text)}
+.hsum .tdy b.dim{color:var(--text-3)}
+.hsum .tdy b em{margin:0;font:600 14px/1 var(--font-b,inherit)!important;color:var(--text-3);letter-spacing:0;font-style:normal}
+.hsum .tdy .tsub{font-size:12px;color:var(--text-3)}
+.hsum .tdy .tring{position:relative;flex:none;width:58px;height:58px}
+.hsum .tdy .tring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hsum .tdy .tring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.hsum .tdy .tring .bg{stroke:rgba(255,255,255,.08)}
+.hsum .tdy .tring .fg{stroke:var(--acc);transition:stroke-dasharray .6s ease}
+.hsum .tdy .tring i{position:absolute;inset:0;display:grid;place-items:center;font:600 12px var(--font-d);font-style:normal;color:var(--text-2)}
+.hsum .tdy .tsav{display:flex;align-items:center;gap:6px;align-self:flex-start;padding:5px 10px 5px 8px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--pos);background:var(--pos-a)}
+.hsum .tdy .tsav .lc{width:14px;height:14px}
+.hsum .tdy .tsav.neg{color:var(--text-2);background:rgba(255,255,255,.06)}
+.hsum .tdy.set{flex-direction:row;align-items:center;gap:12px;font-size:14px;color:var(--text)}
+.hsum .tdy.set .tic{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.06);color:var(--acc)}
+.hsum .tdy.set .tic .lc{width:18px;height:18px}
+.hsum .tdy.set>span:last-child{display:flex;flex-direction:column;gap:2px}
+.hsum .tdy.set u{color:var(--acc);text-decoration:none;font-weight:600;font-size:13px}
+@media (max-height:690px){.hsum .tdy{margin-top:8px;padding:10px 12px}.hsum .tdy b{font-size:26px!important}.hsum .tdy .tring{width:46px;height:46px}}
 </style>
 </head>
 <body>
@@ -2314,7 +2339,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '135';
+const APP_V = '136';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -3980,13 +4005,65 @@ function bindMore(sh){
   sh.querySelector('#mFam').onclick = () => openPanel('set');
 }
 /* ================= верх главного экрана ================= */
+/* ===== «Сегодня можно потратить»: человек сам задаёт сумму в день, остаток прошлых дней переносится ===== */
+let dayLim = LS.get('dayLim', 0), dayLimFrom = LS.get('dayLimFrom', null);   // {m, d, pre}: с какого дня считаем и сколько было потрачено до него
+const dlNow = () => { const n = new Date(); return { m: curMonth(), d: n.getDate() }; };
+function dlStart(){
+  // считаем с дня, когда задали сумму; с нового месяца — с 1-го числа
+  const n = dlNow();
+  if (dayLimFrom && dayLimFrom.m === n.m) return dayLimFrom;
+  return { m: n.m, d: 1, pre: 0 };
+}
+function todayCan(){
+  if (!(dayLim > 0) || !state || !state.month) return null;
+  const n = dlNow(), st = dlStart(), spent = state.month.spent || 0, today = Math.round(state.month.today || 0);
+  const past = Math.max(0, n.d - st.d);                       // полных дней до сегодня
+  const before = Math.max(0, spent - today - (st.pre || 0));  // потрачено с начала отсчёта до сегодня
+  return { can: Math.round(dayLim - today), today, saved: Math.round(dayLim * past - before), past };
+}
+const MONTHS_IN = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
+function tdyHtml(){
+  if (!(dayLim > 0)) return `<span class="tdy set" data-tdy="1"><span class="tic">${ic('target')}</span><span>Сколько можно тратить в день?<u>Задать сумму</u></span></span>`;
+  const t = todayCan(); if (!t) return '';
+  const sym = esc(mainSym()), used = Math.max(0, Math.min(100, Math.round(t.today / dayLim * 100)));
+  const R = 27, C = 2 * Math.PI * R, left = 100 - used;
+  const ring = `<span class="tring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${R}" class="bg"/>${left > 0 && t.can > 0 ? `<circle cx="32" cy="32" r="${R}" class="fg" style="stroke-dasharray:${(C * left / 100).toFixed(1)} ${C.toFixed(1)}"/>` : ''}</svg><i>${t.can > 0 ? left + '%' : '0'}</i></span>`;
+  const mon = MONTHS_IN[new Date().getMonth()];
+  let sav = '';
+  if (t.past > 0 && t.saved > 0) sav = `<span class="tsav">${ic('sparkles')}${hideBal ? 'Есть экономия в ' + mon : '+' + fmt(t.saved) + ' ' + sym + ' сэкономлено в ' + mon}</span>`;
+  else if (t.past > 0 && t.saved < 0) sav = `<span class="tsav neg">В ${mon} сверх плана ${hideBal ? '' : fmt(-t.saved) + ' ' + sym}</span>`;
+  let head, sub;
+  if (t.can > 0) {
+    head = `<small>Сегодня можно потратить</small><b class="num">${fmt(t.can)}<em>${sym}</em></b>`;
+    sub = t.today > 0 ? `Потрачено сегодня ${fmt(t.today)} из ${fmt(dayLim)}` : `Сегодня трат ещё не было`;
+  } else {
+    head = `<small class="z">На сегодня всё</small><b class="num dim">0<em>${sym}</em></b>`;
+    sub = t.can < 0 ? `Сверх нормы ${fmt(-t.can)} · завтра снова ${fmt(dayLim)}` : `Завтра снова ${fmt(dayLim)} ${sym}`;
+  }
+  return `<span class="tdy${t.can <= 0 ? ' zero' : ''}" data-tdy="1"><span class="trow"><span class="tmain">${head}<span class="tsub">${sub}</span></span>${ring}</span>${sav}</span>`;
+}
+function editDayLim(){
+  const sym = mainSym(), N = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+  const md = showModal('Сколько можно тратить в день', `<div class="note" style="margin:0 0 10px">Сколько готовы тратить в день на жизнь: еда, кофе, дом, ребёнок — всё, кроме трат на работу и платежей по кредитам. Каждый день сумма начинается заново, а то, что не потратили, копится в «сэкономлено за месяц».</div>
+    <label class="limin"><input id="dlV" type="text" inputmode="decimal" autocomplete="off" placeholder="Например, 500" value="${dayLim || ''}"><span>${esc(sym)} в день</span></label>
+    <div class="note" id="dlM" style="margin:8px 2px 0"></div>
+    <div class="limbtn">${dayLim ? `<button class="btn ghost" id="dlDel" type="button">Убрать</button>` : ''}<button class="btn primary" id="dlOk" type="button">Сохранить</button></div>`);
+  const inp = md.querySelector('#dlV'), mm = md.querySelector('#dlM');
+  const val = () => Math.round(parseFloat(String(inp.value).replace(/\s/g, '').replace(',', '.')));
+  const upd = () => { const x = val(); mm.textContent = x > 0 ? `Это ${fmt(x * N)} ${sym} за месяц` : ''; };
+  inp.oninput = upd; upd(); setTimeout(() => { try { inp.focus(); } catch(e){} }, 60);
+  const save = () => { const x = val(); if (!(x > 0)) return toast('Укажите сумму'); if (!(dayLim > 0) || !dayLimFrom || dayLimFrom.m !== curMonth()) { const n = dlNow(); dayLimFrom = { m: n.m, d: n.d, pre: Math.round(((state && state.month && state.month.spent) || 0) - ((state && state.month && state.month.today) || 0)) }; LS.set('dayLimFrom', dayLimFrom); } dayLim = x; LS.set('dayLim', x); closeModal(null); renderHsum(); };
+  md.querySelector('#dlOk').onclick = save; inp.onkeydown = e => { if (e.key === 'Enter') save(); };
+  const del = md.querySelector('#dlDel'); if (del) del.onclick = () => { dayLim = 0; LS.set('dayLim', 0); dayLimFrom = null; LS.set('dayLimFrom', null); closeModal(null); renderHsum(); };
+}
 function renderHsum(){
   const el = $('hsum'); if (!el) return;
   const hr = new Date().getHours(), gr = hr < 5 ? 'Доброй ночи' : hr < 12 ? 'Доброе утро' : hr < 18 ? 'Добрый день' : 'Добрый вечер';
-  // на главном только приветствие: суммы трат и доходов не светим — их видно в «Кошельке»
-  el.innerHTML = `<span class="g">${gr}${cfg && cfg.who ? ',<br><em>' + esc(cfg.who) + '</em>' : ''}</span>`;
+  // на главном — приветствие и одна цифра «сегодня можно»; остальные суммы в «Кошельке»
+  el.innerHTML = `<span class="g">${gr}${cfg && cfg.who ? ',<br><em>' + esc(cfg.who) + '</em>' : ''}</span>` + (cfg ? tdyHtml() : '');
+  document.body.classList.toggle('tdyon', !!(cfg && dayLim > 0));
 }
-$('hsum').onclick = () => openPanel('w');
+$('hsum').onclick = e => { if (e.target.closest && e.target.closest('[data-tdy]')) return editDayLim(); openPanel('w'); };
 
 /* ================= копилка ================= */
 // Иконка копилки — свинка
