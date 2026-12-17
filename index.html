@@ -1700,6 +1700,27 @@ html[data-theme=light] .chsend{color:#fff}
 .pclip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .15s;pointer-events:none}
 .pclip video.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.pclip video{display:none}}
+/* звонок советнику */
+.chh .pbtns .chcall{background:var(--acc)!important;color:#04150d!important;border-color:transparent!important}
+.callbox{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s}
+.callbox.open{opacity:1}
+.callbox .cbg{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 30%,rgba(var(--acc-rgb),.18),transparent 60%),#06090a}
+.callbox .cin{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px;width:100%;max-width:420px;text-align:center}
+.callbox .cav{position:relative;width:190px;height:190px;margin-bottom:18px}
+.callbox .cav .pclip{width:100%;height:100%;border:3px solid rgba(var(--acc-rgb),.6)}
+.callbox .cwave{position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(var(--acc-rgb),.35);opacity:0;pointer-events:none}
+.callbox.talk .cwave{animation:cwave 1.6s ease-out infinite}
+.callbox.hear .cav .pclip{border-color:#fff}
+@keyframes cwave{0%{transform:scale(.95);opacity:.8}100%{transform:scale(1.25);opacity:0}}
+.callbox h2{font:700 30px/1.1 var(--font-d);letter-spacing:-.03em;color:var(--text);margin:0}
+.callbox .cst{font-size:15px;color:var(--acc);margin:2px 0 0}
+.callbox .ctm{font:600 14px var(--font-d);color:var(--text-3);margin:0}
+.callbox .ctx{min-height:44px;max-width:320px;font-size:14px;line-height:1.4;color:var(--text-2);margin:14px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.callbox .cbtns{display:flex;gap:28px;margin-top:34px}
+.callbox .cbtn{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:var(--text)}
+.callbox .cbtn .lc{width:28px;height:28px}
+.callbox .cbtn.on{background:#fff;color:#000}
+.callbox .cbtn.end{background:#ff3b41;color:#fff}
 </style>
 </head>
 <body>
@@ -2355,7 +2376,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '141';
+const APP_V = '142';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -5588,6 +5609,7 @@ const LIVE_PAUSE = 2600;
 function liveScan(){
   if (matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelectorAll('.pclip[data-live]').forEach(el => {
+    if (el.closest('.callbox')) return;   // в звонке ролик крутится сам
     const want = !!el.closest('.chh .pav, .pcard.on');
     let v = el.querySelector('video');
     if (!want) { if (v) { clearTimeout(v._t); v.remove(); } return; }
@@ -5603,15 +5625,102 @@ function liveScan(){
   });
 }
 try { let lt = 0; new MutationObserver(() => { clearTimeout(lt); lt = setTimeout(liveScan, 60); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); } catch(e){}
+
+/* ===== Звонок советнику: OpenAI Realtime через WebRTC. Ключ одноразовый, его выдаёт наш сервер ===== */
+ICONS['phone'] = '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>';
+ICONS['phone-off'] = '<path d="M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272"/><path d="M22 2 2 22"/><path d="M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473"/>';
+ICONS['mic-off'] = '<line x1="2" x2="22" y1="2" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" x2="12" y1="19" y2="22"/>';
+let CALL = null;
+function callUI(){
+  let el = $('callBox'); const P = persOf(advP.id);
+  if (!el) { el = document.createElement('div'); el.id = 'callBox'; el.className = 'callbox'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="cbg"></div><div class="cin"><div class="cav"><span class="pclip" data-live="${P.id}"><img src="img/pers/${P.id}.webp" alt=""></span><i class="cwave"></i></div>
+    <h2>${esc(P.n)}</h2><p class="cst" id="callSt">Соединяю…</p><p class="ctm" id="callTm">0:00</p><p class="ctx" id="callTx"></p>
+    <div class="cbtns"><button type="button" class="cbtn" id="callMute" aria-label="Выключить микрофон">${ic('mic')}</button><button type="button" class="cbtn end" id="callEnd" aria-label="Завершить звонок">${ic('phone-off')}</button></div></div>`;
+  el.querySelector('#callEnd').onclick = () => callEnd();
+  el.querySelector('#callMute').onclick = () => { if (!CALL || !CALL.mic) return; CALL.muted = !CALL.muted; CALL.mic.getAudioTracks().forEach(t => t.enabled = !CALL.muted); const b = $('callMute'); b.classList.toggle('on', CALL.muted); b.innerHTML = ic(CALL.muted ? 'mic-off' : 'mic'); };
+  requestAnimationFrame(() => el.classList.add('open'));
+  // ролик советника в звонке крутится всё время
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.loop = true; v.autoplay = true; v.src = 'img/pers/v/' + P.id + '.mp4'; v.className = 'on';
+  el.querySelector('.cav .pclip').appendChild(v); const pr = v.play(); if (pr && pr.catch) pr.catch(() => {});
+}
+const callSt = (t, cls) => { const e = $('callSt'); if (e) e.textContent = t; const b = $('callBox'); if (b) { b.classList.toggle('talk', cls === 'talk'); b.classList.toggle('hear', cls === 'hear'); } };
+async function callStart(){
+  if (CALL) return;
+  if (!navigator.mediaDevices || !window.RTCPeerConnection) return toast('Этот браузер не умеет звонить');
+  if (DEMO) { callUI(); callSt('В демо звонок не работает'); setTimeout(() => callEnd(), 1800); return; }
+  CALL = { t0: 0, u: { ai: 0, at: 0, ac: 0, ao: 0, ot: 0 }, log: [], muted: false };
+  callUI();
+  try {
+    const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    if (!CALL) { mic.getTracks().forEach(t => t.stop()); return; }
+    CALL.mic = mic;
+    const j = await api({ action: 'advCall', persona: advP.id, scales: advP.sc || {} }, 30000);
+    if (!CALL) return;
+    if (!j || !j.ok) throw new Error((j && j.error) || 'Не получилось дозвониться');
+    CALL.model = j.model; CALL.max = j.maxSec || 600;
+    const pc = new RTCPeerConnection(); CALL.pc = pc;
+    const au = document.createElement('audio'); au.autoplay = true; au.setAttribute('playsinline', ''); CALL.au = au; document.body.appendChild(au);
+    pc.ontrack = e => { au.srcObject = e.streams[0]; const p = au.play(); if (p && p.catch) p.catch(() => {}); };
+    mic.getTracks().forEach(t => pc.addTrack(t, mic));
+    const dc = pc.createDataChannel('oai-events'); CALL.dc = dc;
+    dc.onopen = () => { CALL.t0 = Date.now(); callSt('На связи', 'talk'); callTick(); dc.send(JSON.stringify({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: 'Человек только что позвонил. Возьми трубку: коротко поздоровайся в своём характере и спроси, о чём поговорим.' }] } })); dc.send(JSON.stringify({ type: 'response.create' })); };   // instructions в response.create заменили бы весь характер — поэтому отдельным сообщением
+    dc.onmessage = e => { try { callEvt(JSON.parse(e.data)); } catch(x){} };
+    pc.onconnectionstatechange = () => { if (CALL && /failed|disconnected|closed/.test(pc.connectionState)) callEnd('Связь прервалась'); };
+    const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+    let r = await fetch('https://api.openai.com/v1/realtime/calls', { method: 'POST', body: offer.sdp, headers: { Authorization: 'Bearer ' + j.key, 'Content-Type': 'application/sdp' } });
+    if (!r.ok) throw new Error('OpenAI ' + r.status);
+    await pc.setRemoteDescription({ type: 'answer', sdp: await r.text() });
+  } catch (e) { const m = /NotAllowed|Permission/i.test(String(e && (e.name || e.message))) ? 'Нужен доступ к микрофону' : String((e && e.message) || e); callEnd(m); }
+}
+function callTick(){
+  if (!CALL || !CALL.t0) return;
+  const s = Math.floor((Date.now() - CALL.t0) / 1000), el = $('callTm'); if (el) el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  if (s >= CALL.max) return callEnd('Звонок закончился по времени');
+  CALL.tm = setTimeout(callTick, 500);
+}
+function callEvt(m){
+  if (!CALL) return;
+  const t = m.type || '';
+  if (t === 'input_audio_buffer.speech_started') callSt('Слушаю…', 'hear');
+  else if (t === 'output_audio_buffer.started' || t === 'response.output_audio.delta' || t === 'response.audio.delta') callSt('Говорит', 'talk');
+  else if (t === 'output_audio_buffer.stopped') callSt('На связи', 'talk');
+  else if (t === 'conversation.item.input_audio_transcription.completed' && m.transcript) CALL.log.push({ role: 'user', content: String(m.transcript).trim() });
+  else if ((t === 'response.output_audio_transcript.done' || t === 'response.audio_transcript.done') && m.transcript) { CALL.log.push({ role: 'assistant', content: String(m.transcript).trim() }); const x = $('callTx'); if (x) x.textContent = String(m.transcript).trim(); }
+  else if (t === 'response.done' && m.response && m.response.usage) {
+    const u = m.response.usage, i = u.input_token_details || {}, o = u.output_token_details || {};
+    CALL.u.ai += i.audio_tokens || 0; CALL.u.at += i.text_tokens || 0; CALL.u.ac += i.cached_tokens || 0; CALL.u.ao += o.audio_tokens || 0; CALL.u.ot += o.text_tokens || 0;
+  } else if (t === 'error') console.log('call error', m.error);
+}
+function callEnd(msg){
+  const C = CALL; CALL = null;
+  if (C) {
+    clearTimeout(C.tm);
+    try { C.dc && C.dc.close(); } catch(e){} try { C.pc && C.pc.close(); } catch(e){}
+    try { C.mic && C.mic.getTracks().forEach(t => t.stop()); } catch(e){} try { C.au && C.au.remove(); } catch(e){}
+    const sec = C.t0 ? Math.round((Date.now() - C.t0) / 1000) : 0;
+    if (C.u.ai + C.u.ao + C.u.at + C.u.ot) api({ action: 'advCallUsage', u: C.u, model: C.model, sec }, 20000).catch(() => {});
+    // разговор остаётся в чате: коротко, кто что сказал
+    if (sec > 3) {
+      const pid = advP.id, lines = C.log.filter(x => x.content).slice(-20);
+      advMsgs.push({ role: 'sys', content: 'Звонок · ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'), t: Date.now() });
+      lines.forEach(x => advMsgs.push(x.role === 'user' ? { role: 'user', content: x.content, t: Date.now(), call: 1 } : { role: 'assistant', content: x.content, p: pid, t: Date.now(), call: 1 }));
+      advMsgs = advMsgs.slice(-60); LS.set('advChat', advMsgs); try { advDraw(); } catch(e){}
+    }
+  }
+  const b = $('callBox'); if (!b) return;
+  if (msg) { callSt(msg); setTimeout(() => { b.classList.remove('open'); setTimeout(() => b.remove(), 300); }, 1600); }
+  else { b.classList.remove('open'); setTimeout(() => b.remove(), 300); }
+}
 function persHead(){
   const P = persOf(advP.id);
   return `<button class="pav" type="button" id="chPers" aria-label="Выбрать характер советника"><span class="pclip" data-live="${P.id}"><img src="img/pers/${P.id}.webp" alt=""></span><i></i></button>
     <div class="ptx"><h1>${esc(P.n)}</h1><p>Финсоветник · ${esc(P.t)}</p><div class="pmood">${persMood(P.id).map(w => `<span>${esc(w)}</span>`).join('')}<span class="len">${esc(lenLabel())}</span></div></div>
-    <div class="pbtns"><button class="chclr" type="button" id="chSet" aria-label="Настроить характер">${ic('sliders-horizontal')}</button><button class="chclr" type="button" id="chClr" aria-label="Начать заново">${ic('rotate-cw')}</button></div>`;
+    <div class="pbtns"><button class="chclr chcall" type="button" id="chCall" aria-label="Позвонить советнику">${ic('phone')}</button><button class="chclr" type="button" id="chSet" aria-label="Настроить характер">${ic('sliders-horizontal')}</button><button class="chclr" type="button" id="chClr" aria-label="Начать заново">${ic('rotate-cw')}</button></div>`;
 }
 function bindPersHead(){
   const b = $('chPersBox'); if (!b) return;
-  b.querySelector('#chPers').onclick = persSheet; b.querySelector('#chSet').onclick = persSheet;
+  b.querySelector('#chPers').onclick = persSheet; b.querySelector('#chSet').onclick = persSheet; b.querySelector('#chCall').onclick = () => callStart();
   b.querySelector('#chClr').onclick = () => { if (advBusy) return; advMsgs = []; LS.set('advChat', advMsgs); advDraw(); toast('Начали заново'); try { api({ action: 'advReset' }, 30000).catch(() => {}); } catch(e){} };
 }
 function persPh(){ return persOf(advP.id).o === 'ты' ? 'Спроси про свои деньги' : 'Спросите про свои деньги'; }
