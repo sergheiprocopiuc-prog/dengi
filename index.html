@@ -2376,7 +2376,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '142';
+const APP_V = '143';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4411,8 +4411,8 @@ function renderEdit(){
   const walletsOf = c => e.wallets.filter(w => w.cur === c);
   let h = e.id ? `<label class="lbl" style="margin-top:0">Тип записи</label><div class="chips wrapc">${(fx ? ED_FX : ED_TYPES).map(([t, l]) => chip('data-et', t, e.type === t, l, rec)).join('')}</div>` : '';
   h += `<label class="lbl" for="edAmt" ${e.id ? '' : 'style="margin-top:0"'}>${fx && e.type === 'обмен' ? 'Отдали' : 'Сумма'} <span class="req">*</span></label><input class="field" id="edAmt" inputmode="decimal" autocomplete="off" value="${esc(e.amount)}" ${rec ? 'disabled' : ''}>
-    <div class="chips wrapc" style="margin-top:8px" role="group" aria-label="Валюта">${Object.keys(ED_CUR).map(c => chip('data-ec', c, e.cur === c, ED_CUR[c], rec)).join('')}</div>`;
-  if (rec) h += '<div class="note" style="margin:6px 0 0">Это чек с позициями: сумму, валюту и тип поменять нельзя. Если сумма неверная — отмените чек и запишите заново.</div>';
+    <div class="chips wrapc" style="margin-top:8px" role="group" aria-label="Валюта">${Object.keys(ED_CUR).map(c => chip('data-ec', c, e.cur === c, ED_CUR[c], false)).join('')}</div>`;
+  if (rec) h += '<div class="note" style="margin:6px 0 0">Это чек с позициями: сумму и тип поменять нельзя, валюту — можно. Если сумма неверная — отмените чек и запишите заново.</div>';
   if (fx) h += `<label class="lbl" for="edAmt2">${e.type === 'обмен' ? 'Получили' : 'Сумма зачисления'}</label><input class="field" id="edAmt2" inputmode="decimal" autocomplete="off" value="${esc(e.amount2)}">
     <div class="chips wrapc" style="margin-top:8px">${Object.keys(ED_CUR).map(c => chip('data-ec2', c, e.cur2 === c, ED_CUR[c])).join('')}</div>`;
   if (isOpT(e.type)) h += `<label class="lbl" id="edCatL">Категория</label><button class="cpick cur" id="edCat" aria-labelledby="edCatL"><span class="tile">${ic(catIc(e.cat))}</span><span>${esc(e.cat || 'Выбрать')}</span>${ic('chevron-right')}</button>`;
