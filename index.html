@@ -1667,7 +1667,7 @@ html[data-theme=light] .chsend{color:#fff}
 .hsum .tdy small.z{color:var(--text);font-weight:600}
 .hsum .tdy b{display:flex;align-items:baseline;gap:6px;font:700 34px/1 var(--font-d)!important;letter-spacing:-.04em;color:var(--text)}
 .hsum .tdy b.dim{color:var(--text-3)}
-.hsum .tdy b em{margin:0;font:600 14px/1 var(--font-b,inherit)!important;color:var(--text-3);letter-spacing:0;font-style:normal}
+.hsum .tdy b em{margin:0;font:600 15px/1 var(--font)!important;color:var(--text-3);letter-spacing:0;font-style:normal}
 .hsum .tdy .tsub{font-size:12px;color:var(--text-3)}
 .hsum .tdy .tring{position:relative;flex:none;width:58px;height:58px}
 .hsum .tdy .tring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -1721,6 +1721,193 @@ html[data-theme=light] .chsend{color:#fff}
 .callbox .cbtn .lc{width:28px;height:28px}
 .callbox .cbtn.on{background:#fff;color:#000}
 .callbox .cbtn.end{background:#ff3b41;color:#fff}
+/* правки по разбору дизайна 22.12 */
+.cpr{display:inline-grid;place-items:center;width:28px;height:20px;border-radius:5px;background:var(--s4);color:var(--text);font:700 12px/1 var(--font);font-style:normal;vertical-align:middle}
+.row.rq .t1{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+.row.rq .field{width:112px!important;flex:none}
+@media (max-width:999px){.tdyon .piggy,.tdyon .advdock{top:9%}.tdyon .micwrap{margin-top:14px}}
+@media (max-width:999px) and (max-height:740px){.tdyon .micwrap{--sz:min(38vw,19vh,140px)}}
+/* ===== v145: главный и кошелёк — плотные карточки без обводок, без курсива и колец; соты и шар без изменений ===== */
+/* плашки по всему приложению: ровная тёмная поверхность вместо полупрозрачного градиента с обводкой и тенью */
+:root,html[data-theme=dark]{--card:#0E1814;--card-bd:transparent;--shadow:none}
+
+/* --- приветствие: одна строка, без курсива с засечками --- */
+.hsum .g em{font-family:inherit!important;font-style:normal!important;font-size:1em!important;font-weight:inherit!important;color:inherit!important;letter-spacing:inherit}
+.hdr .brand .hi{display:none}
+@media (max-width:999px){
+  .hsum{padding:0!important;margin-top:12px!important}
+  .hsum .g{font:700 26px/32px var(--font-d)!important;letter-spacing:-.02em;padding:0 4px}
+  .hsum .g br{display:none}
+  /* невысокий экран: приветствие в шапке, строка под шапкой не нужна */
+  html.h-fit body:not(.in-sec):not(.in-setup) .hdr .brand>b:not(.hi){display:none}
+  html.h-fit body:not(.in-sec):not(.in-setup) .hdr .brand .hi{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(15px,4.6vw,19px)}
+  html.h-fit .hdr .brand{min-width:0}
+  html.h-fit .hsum .g{display:none!important}
+  html.h-fit .hsum{margin-top:10px!important}
+}
+
+/* --- «Сегодня можно потратить»: плотная изумрудная карточка, крупная сумма, полоса, две цифры --- */
+.hsum .tdy.v2,.hsum .tdy.set{background:linear-gradient(155deg,#16674A 0%,#0C3B2A 62%,#0A2F22 100%)!important;border:0!important;border-radius:28px!important;box-shadow:none!important;color:#F2F6F1!important;text-align:left;cursor:pointer}
+.hsum .tdy.v2{display:block!important;margin-top:14px;padding:16px 20px}
+html.h-fit .hsum .tdy.v2,html.h-fit .hsum .tdy.set{margin-top:0}
+.hsum .tdy.v2 .thd{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:25px}
+.hsum .tdy.v2 .thd small{font:400 15px/1.3 var(--font)!important;color:#C9E9DA!important}
+.hsum .tdy.v2 .twho{flex:none;font:600 13px/1 var(--font);font-style:normal;color:#E3F6EC;background:rgba(0,0,0,.26);padding:6px 10px;border-radius:999px}
+.hsum .tdy.v2 b.num{display:flex;align-items:baseline;gap:8px;margin-top:2px;font:700 64px/68px var(--font-d)!important;letter-spacing:-.045em!important;color:#fff!important;white-space:nowrap}
+.hsum .tdy.v2 b.num em{margin:0!important;align-self:auto!important;font:500 18px/1 var(--font)!important;font-style:normal!important;letter-spacing:0!important;color:#C9E9DA!important}
+.hsum .tdy.v2 b.num.dim{color:rgba(255,255,255,.6)!important}
+.hsum .tdy.v2 .tbar{display:block;height:10px;border-radius:5px;background:rgba(0,0,0,.3);margin-top:12px;overflow:hidden}
+.hsum .tdy.v2 .tbar i{display:block;height:100%;border-radius:5px;background:#2EE59D;transition:width .4s var(--ease)}
+.hsum .tdy.v2.zero .tbar i{background:#FFB547}
+.hsum .tdy.v2 .tft{display:flex;justify-content:space-between;gap:12px;margin-top:12px}
+.hsum .tdy.v2 .tf{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hsum .tdy.v2 .tf.r{text-align:right;align-items:flex-end}
+.hsum .tdy.v2 .tf small{font:400 13px/1.3 var(--font)!important;color:#C9E9DA!important}
+.hsum .tdy.v2 .tf small i{font-style:normal}
+.hsum .tdy.v2 .tf b{font:600 16px/1.3 var(--font-d)!important;letter-spacing:0!important;color:#fff!important;white-space:nowrap}
+.hsum .tdy.v2 .tf b.pos{color:#7CF2C2!important}
+.hsum .tdy.v2 .tf b.neg{color:#FFD2A6!important}
+.hsum .tdy.v2 .tnote{display:block;margin-top:10px;font:400 13px/1.35 var(--font);color:#C9E9DA}
+/* сумма ещё не задана: та же карточка-приглашение */
+.hsum .tdy.set{display:flex!important;flex-direction:row;align-items:center;gap:12px;margin-top:14px;padding:16px 18px;font:500 15px/1.3 var(--font)!important}
+.hsum .tdy.set .tic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(0,0,0,.26)!important;border:0!important;color:#7CF2C2!important}
+.hsum .tdy.set .tic .lc{width:22px!important;height:22px!important;color:inherit!important}
+.hsum .tdy.set u{display:block;margin-top:3px;color:#7CF2C2!important;font:600 14px/1.2 var(--font)!important;text-decoration:none}
+@media (min-width:1000px){.hsum .tdy.v2,.hsum .tdy.set{margin-top:22px}}
+/* совсем невысокий экран: всё то же, но плотнее */
+html.h-short .hsum .tdy.v2{padding:12px 16px}
+html.h-short .hsum .tdy.v2 b.num{font-size:44px!important;line-height:46px!important}
+html.h-short .hsum .tdy.v2 .tbar{height:8px;margin-top:8px}
+html.h-short .hsum .tdy.v2 .tft{margin-top:8px}
+
+/* --- советник и копилка: на телефоне две подписанные кнопки под карточкой --- */
+.piggy .ptx,.advdock .atx{display:none}
+.htiles{display:none}
+@media (max-width:999px){
+  .htiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:10px;position:relative;z-index:2}
+  .htiles:empty{display:none}
+  .htiles>.piggy,.htiles>.advdock{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;width:auto!important;height:64px!important;min-width:0!important;margin:0!important;transform:none!important;
+    display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start;gap:9px!important;padding:0 10px 0 9px!important;
+    border:0!important;border-radius:22px!important;background:var(--card)!important;box-shadow:none!important;color:var(--text)!important;text-align:left;animation:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html[data-theme=light] .htiles>.piggy,html[data-theme=light] .htiles>.advdock{border:1px solid var(--card-bd)!important}
+  .htiles>.advdock img{flex:none;width:42px!important;height:42px!important;border-radius:50%;object-fit:cover}
+  .htiles>.advdock>b{left:38px;top:6px;right:auto}
+  .htiles>.piggy .pring{flex:none;width:42px!important;height:42px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .htiles>.piggy .pring svg{display:none}
+  .htiles>.piggy .pimg{width:42px!important;height:42px!important;animation:none!important;filter:none!important}
+  .htiles>.piggy>b{display:none!important}
+  .htiles .ptx,.htiles .atx{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .htiles .ptx b,.htiles .atx b{position:static!important;display:block!important;min-width:0!important;height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;
+    font:600 15px/1.25 var(--font)!important;color:var(--text)!important;text-shadow:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .htiles .ptx small,.htiles .atx small{font:400 13px/1.25 var(--font);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.h-short .htiles{margin-top:8px}
+  html.h-short .htiles>.piggy,html.h-short .htiles>.advdock{height:54px!important;border-radius:18px!important}
+  html.h-short .htiles>.advdock img,html.h-short .htiles>.piggy .pring,html.h-short .htiles>.piggy .pimg{width:38px!important;height:38px!important}
+}
+
+/* --- шар: без постоянного кольца-обводки; размер по свободному месту, чтобы ничего не наезжало --- */
+.micwrap::before{display:none!important}
+@media (max-width:999px){
+  body:not(.in-sec) .home{padding-bottom:calc(var(--sb) + 112px)!important}
+  .home .stage{padding:14px 0 6px!important;min-height:0!important}
+  .home .micwrap{margin-top:0!important;--sz:min(58vw,clamp(100px,calc(100dvh - var(--st) - var(--sb) - var(--hk,590px)),228px))!important}
+  .home .stage .hint{margin-top:12px!important}
+  /* запасной расчёт для старых телефонов (iOS 15): сколько места занято всем остальным */
+  body:not(.tdyon) .home .micwrap{--hk:476px}
+  html:not(.h-fit) .tdyon .home .micwrap{--hk:630px}
+  html:not(.h-fit) body:not(.tdyon) .home .micwrap{--hk:600px}
+  html.h-short .tdyon .home .micwrap{--hk:540px}
+  /* подсказки-примеры под шаром на телефоне не показываем; строка нужна только для живого текста во время записи */
+  .home .hint2{display:none!important}
+  body.recing .home .hint2.live{display:-webkit-box!important;position:absolute;left:0;right:0;bottom:calc(100% + 8px);margin:0 auto!important;-webkit-line-clamp:3;max-height:60px;font-size:14px!important;line-height:1.4!important}
+  /* во время записи кнопки и поле ввода не нужны: на их месте живой текст и «Отменить» — шар при этом не сдвигается */
+  body.recing .htiles,body.recing .home .composer{visibility:hidden}
+  body.recing .home .recx{position:absolute;left:50%;top:calc(100% + 22px);transform:translateX(-50%);margin:0!important;white-space:nowrap}
+}
+@media (max-width:380px){
+  .htiles .ptx small,.htiles .atx small{font-size:12.5px}
+  .htiles>.advdock img,.htiles>.piggy .pring,.htiles>.piggy .pimg{width:40px!important;height:40px!important}
+}
+@media (max-width:359px){
+  .home .stage .hint{font-size:14px!important}
+  .hsum .tdy.v2{padding:12px 14px!important}
+  .hsum .tdy.v2 .thd small{font-size:13px!important}
+  .hsum .tdy.v2 .twho{font-size:12px;padding:5px 8px}
+  .hsum .tdy.v2 b.num{font-size:44px!important;line-height:46px!important}
+  .hsum .tdy.v2 .tf small{font-size:12px!important}
+  .hsum .tdy.v2 .tf b{font-size:15px!important}
+  .htiles{gap:8px}
+  .bal.v2 .curs button{min-width:42px;padding:0 9px}
+}
+@media (max-width:339px){.htiles .ptx small,.htiles .atx small{display:none}}
+@supports (height:1cqh){
+  @media (max-width:999px){
+    .home .stage{container-type:size}
+    .home .micwrap{--sz:min(58vw,228px,max(80px,calc(100cqh - 36px)))!important}
+  }
+}
+/* вдохновляющие фразы на главном убраны совсем */
+.quote{display:none!important}
+/* дневную сумму и копилку можно убрать с главного в настройках */
+.piggy[hidden],.htiles>.piggy[hidden]{display:none!important}
+.htiles.none{display:none!important}
+@media (max-width:999px){html.h-fit body.nodl .hsum{display:none!important}}
+/* на широком экране под кружком советника — его имя, как процент под копилкой */
+@media (min-width:1000px){
+  .advdock .atx{display:block;position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap}
+  .advdock .atx small{display:none}
+  .advdock .atx b{position:static!important;display:block;min-width:0;height:auto;padding:5px 9px;border-radius:999px;background:var(--glass)!important;border:1px solid var(--glass-bd);font:700 12px/1 var(--font);color:var(--text)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+}
+
+/* кнопка «камера» рядом с загрузкой фото; на широком экране — над ней */
+.composer .cbtns{display:flex;flex:none;gap:4px;align-items:flex-end}
+@media (min-width:1000px){.composer .cbtns{flex-direction:column;align-items:center}}
+@media (max-width:359px){.composer .cbtns{gap:2px}.composer .cbtns .cattach{width:40px}}
+
+/* --- поле ввода и нижняя панель: плотнее, без светящейся обводки --- */
+.composer,.tabbar{background:rgba(14,24,20,.92)!important;border-color:transparent!important}
+html[data-theme=light] .composer,html[data-theme=light] .tabbar{background:rgba(255,255,255,.92)!important;border-color:var(--card-bd)!important}
+
+/* карточка только что записанной траты ложится поверх изумрудной: делаем её плотной, чтобы текст снизу не просвечивал */
+#feed .fi,.feed .fi{background:rgba(14,24,20,.97)!important;border-color:rgba(255,255,255,.08)!important}
+html[data-theme=light] #feed .fi,html[data-theme=light] .feed .fi{background:rgba(255,255,255,.97)!important;border-color:var(--card-bd)!important}
+
+/* --- кошелёк: одна изумрудная карточка баланса --- */
+html .sect .bal.v2{background:linear-gradient(155deg,#16674A 0%,#0C3B2A 62%,#0A2F22 100%)!important;border:0!important;border-radius:28px!important;padding:16px 20px!important;box-shadow:none!important;color:#F2F6F1;overflow:visible}
+.bal.v2::before,.bal.v2::after{display:none!important}
+.bal.v2 .lb{display:block;font:400 15px/1.3 var(--font)!important;color:#C9E9DA!important}
+.bal.v2 .big{margin-top:2px!important;flex-wrap:nowrap!important}
+html .sect .bal.v2 .big b{font:700 56px/62px var(--font-d)!important;letter-spacing:-.045em!important;color:#fff!important;white-space:nowrap}
+html .sect .bal.v2 .big b.sm{font-size:48px!important}
+html .sect .bal.v2 .big b.xs{font-size:38px!important}
+.bal.v2 .crow2{display:flex;align-items:center;gap:6px;margin-top:12px}
+.bal.v2 .curs{margin-top:0!important;flex:1 1 auto;min-width:0;gap:6px}
+.bal.v2 .curs button{min-width:46px;min-height:44px;padding:0 12px;border:0!important;border-radius:22px;background:rgba(0,0,0,.28);color:#E3F6EC;font:600 15px/1 var(--font)}
+.bal.v2 .curs button.on{background:#2EE59D;color:#04150D;font-weight:700}
+.bal.v2 .eye{color:#C9E9DA!important;margin-right:-10px}
+.bal.v2 .eye:active{background:rgba(0,0,0,.2)}
+.bal.v2 .hold{margin-top:12px!important;padding-top:0!important;border-top:0!important}
+.bal.v2 .hold .vals{margin-top:0!important;gap:4px 14px;font:600 15px/1.35 var(--font);color:#fff}
+.bal.v2 .note.inc{margin-top:10px;color:#C9E9DA}
+@media (max-width:999px){
+  /* объёмный кошелёк садится на правый верхний угол карточки, заголовок становится ниже */
+  .sect .sh.tight{min-height:44px!important;padding-right:0!important;margin-bottom:12px;z-index:2}
+  .sect .sh.tight .ill3d{top:40px!important;right:2px!important;width:104px!important;height:104px!important}
+  .bal.v2 .lb,.bal.v2 .big{padding-right:104px}
+}
+@media (min-width:1000px){.bal.v2 .curs{flex:0 1 auto}.bal.v2 .eye{margin:0 0 0 6px}}
+/* --- «В этом месяце»: одна карточка вместо трёх плашек и строки --- */
+.kpis{gap:0!important;padding:14px 4px;border-radius:24px;background:var(--card);border:1px solid var(--card-bd)}
+.kpis .kpi{background:none!important;border:0!important;border-radius:0!important;padding:0 14px!important;min-width:0}
+.kpis .kpi+.kpi{border-left:1px solid var(--line)!important}
+.kpis .kpi:not(:last-child) b{color:var(--text)!important}
+.mcard{border-radius:24px;background:var(--card);border:1px solid var(--card-bd);overflow:hidden}
+.mcard .kpis{background:none;border:0;border-radius:0}
+.mcard .today{margin:0!important;padding:12px 18px!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important}
+@media (max-width:999px){.wrow .tile{display:none!important}}   /* в строке кошелька хватает галочки и подписи «Наличные · PRB»: название больше не обрезается */
+/* «Сверить» — обычная ссылка, а не ещё одна плашка */
+.h2 .mini{min-height:44px;padding:0 2px;border:0!important;background:none!important;color:var(--acc);font-weight:600}
+/* ===== /v145 ===== */
 </style>
 </head>
 <body>
@@ -1744,7 +1931,7 @@ html[data-theme=light] .chsend{color:#fff}
 <div id="main" class="app hidden">
   <header class="hdr">
     <img src="logo.png" class="logo" alt="">
-    <div class="brand"><b>Sota</b><span class="sIcon" id="sIcon"></span></div>
+    <div class="brand"><b>Sota</b><b class="hi" id="brandHi"></b><span class="sIcon" id="sIcon"></span></div>
     <span class="net ok" id="net" role="status" aria-live="polite"><span class="d"></span></span>
     <button class="pair" id="whoBtn" aria-label="Семья и настройки"></button>
   </header>
@@ -1758,6 +1945,7 @@ html[data-theme=light] .chsend{color:#fff}
   <div class="vbg" aria-hidden="true"><video class="hvid" src="img/hive.mp4?v=98" poster="img/hive.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video></div>
   <div class="home" id="home">
     <button class="hsum" id="hsum" type="button" aria-label="Открыть кошелёк"></button>
+    <div class="htiles" id="htiles"></div>
     <button class="quote" id="quote" aria-label="Следующая мысль"></button>
     <div class="stage" id="stage">
       <div class="micwrap" id="micwrap"><canvas class="sparks" id="sparks" aria-hidden="true"></canvas>
@@ -1784,7 +1972,8 @@ html[data-theme=light] .chsend{color:#fff}
     <form class="composer" id="textbar">
       <div class="cthumbs hidden" id="cThumbs"></div>
       <div class="crow">
-        <button class="cattach" id="cAttach" type="button" aria-label="Прикрепить фото чека — можно несколько"><i data-ic="image-plus"></i></button>
+        <div class="cbtns"><button class="cattach ccam" id="cCam" type="button" aria-label="Сфотографировать чек"><i data-ic="camera"></i></button>
+        <button class="cattach" id="cAttach" type="button" aria-label="Прикрепить фото чека — можно несколько"><i data-ic="image-plus"></i></button></div>
         <textarea id="textIn" rows="1" placeholder="Что записать?" autocomplete="off" enterkeyhint="enter" aria-label="Что записать"></textarea>
         <button class="send" type="submit" aria-label="Отправить"><i data-ic="send-horizontal"></i></button>
       </div>
@@ -1792,6 +1981,7 @@ html[data-theme=light] .chsend{color:#fff}
     </form>
     <input type="file" id="avIn" accept="image/*" class="hidden">
     <input type="file" id="photoIn" accept="image/*" multiple class="hidden">
+    <input type="file" id="camIn" accept="image/*" capture="environment" class="hidden">
     <div class="feed" id="feed"></div>
   </div>
 </div>
@@ -2376,7 +2566,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '143';
+const APP_V = '145';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2548,7 +2738,7 @@ const secHead = (t, aside) => `<div class="sh${aside ? ' has-aside' : ''}"><h1>$
 /* ================= валюты: каталог, включённые, живые курсы ================= */
 // [код, символ, название, флаг, группа]
 const CUR_CAT = [
-  ['PRB','р.','Рубль ПМР','🇲🇩','base'], ['USD','$','Доллар США','🇺🇸','base'], ['EUR','€','Евро','🇪🇺','base'], ['RUB','₽','Рубль РФ','🇷🇺','base'], ['MDL','L','Молдавский лей','🇲🇩','base'],
+  ['PRB','р.','Рубль ПМР','<i class="cpr">р.</i>','base'], ['USD','$','Доллар США','🇺🇸','base'], ['EUR','€','Евро','🇪🇺','base'], ['RUB','₽','Рубль РФ','🇷🇺','base'], ['MDL','L','Молдавский лей','🇲🇩','base'],
   ['UAH','₴','Украинская гривна','🇺🇦','cis'], ['BYN','Br','Белорусский рубль','🇧🇾','cis'], ['KZT','₸','Казахстанский тенге','🇰🇿','cis'], ['UZS','сўм','Узбекский сум','🇺🇿','cis'],
   ['KGS','с','Киргизский сом','🇰🇬','cis'], ['TJS','SM','Таджикский сомони','🇹🇯','cis'], ['TMT','m','Туркменский манат','🇹🇲','cis'], ['AZN','₼','Азербайджанский манат','🇦🇿','cis'],
   ['AMD','֏','Армянский драм','🇦🇲','cis'], ['GEL','₾','Грузинский лари','🇬🇪','cis'],
@@ -2629,20 +2819,21 @@ function walletHtml(){
   const isSym = tot.sym === '$' || tot.sym === '€';
   // остатки по валютам: складываем только кошельки одной валюты, без пересчёта
   const hold = {}; onW.forEach(w => { if (Math.abs(w.bal) > 0.001) { const k = w.cur || w.sym; hold[k] = hold[k] || { v: 0, sym: w.sym }; hold[k].v += w.bal; } });
-  let h = secHead('Кошелёк');
-  h += `<div class="bal"><div class="btop"><div class="lb">${ic('wallet')}Общий баланс</div><button class="eye" id="eyeBtn" aria-pressed="${hideBal}" aria-label="${hideBal ? 'Показать суммы' : 'Скрыть суммы'}">${ic(hideBal ? 'eye-off' : 'eye')}</button></div>
-    <div class="big"><b class="amt">${hideBal ? MASK : (isSym ? esc(tot.sym) : '') + fmt(tot.v)}</b>${isSym ? '' : `<span>${esc(tot.sym)}</span>`}</div>
-    <div class="curs" role="group" aria-label="Показать в валюте">${totals.map(t => `<button data-cur="${t.cur}" class="${t.cur === tot.cur ? 'on' : ''}" aria-label="${esc(curName(t.cur))}">${esc(CUR_SHORT[t.cur] || t.sym)}</button>`).join('')}<button id="curMore" class="add" aria-label="Добавить валюту">${ic('plus')}</button></div>
-    ${Object.keys(hold).length ? `<div class="hold"><div class="lb2">Фактически на руках и на картах</div><div class="vals">${Object.values(hold).map(x => `<span>${mk(moneyX(x.v, x.sym))}</span>`).join('')}</div></div>` : ''}
-    ${hideBal ? '' : pigTotalLine(tot)}
-    ${onW.length < allW.length ? `<div class="note" style="margin-top:10px;color:var(--gold)">В балансе ${onW.length ? 'только: ' + onW.map(w => esc(w.name)).join(', ') : 'нет ни одного кошелька'} — галочки в «Кошельках» ниже</div>` : ''}
-    <div class="note" style="margin-top:12px">Итог пересчитан в «${esc(curName(tot.cur))}» по курсу${fxAt() ? ' онлайн на ' + fxAt() : state.ratesAt ? ' на ' + esc(state.ratesAt) : ''}. Курс рубля ПМР — из таблицы.</div></div>`;
+  let h = secHead('Кошелёк').replace('class="sh"', 'class="sh tight"');
+  // одна плотная карточка: сумма, валюты, остатки по валютам; мелкие пояснения — внизу раздела
+  const amtTxt = hideBal ? MASK : (isSym ? esc(tot.sym) : '') + fmt(tot.v), dig = hideBal ? 0 : amtTxt.replace(/\D/g, '').length;
+  const rateNote = `Итог пересчитан в «${esc(curName(tot.cur))}» по курсу${fxAt() ? ' онлайн на ' + fxAt() : state.ratesAt ? ' на ' + esc(state.ratesAt) : ''}. Курс рубля ПМР — из таблицы.`;
+  h += `<div class="bal v2"><div class="lb">Общий баланс${isSym ? '' : ', ' + esc(tot.sym)}</div>
+    <div class="big"><b class="amt${dig > 6 ? ' xs' : dig > 5 ? ' sm' : ''}">${amtTxt}</b></div>
+    <div class="crow2"><div class="curs" role="group" aria-label="Показать в валюте">${totals.map(t => `<button data-cur="${t.cur}" class="${t.cur === tot.cur ? 'on' : ''}" aria-label="${esc(curName(t.cur))}">${esc(CUR_SHORT[t.cur] || t.sym)}</button>`).join('')}</div><button class="eye" id="eyeBtn" aria-pressed="${hideBal}" aria-label="${hideBal ? 'Показать суммы' : 'Скрыть суммы'}">${ic(hideBal ? 'eye-off' : 'eye')}</button></div>
+    ${Object.keys(hold).length ? `<div class="hold" aria-label="Фактически на руках и на картах"><div class="vals">${Object.values(hold).map(x => `<span>${mk(moneyX(x.v, x.sym))}</span>`).join('')}</div></div>` : ''}
+    ${onW.length < allW.length ? `<div class="note inc">В балансе ${onW.length ? 'только: ' + onW.map(w => esc(w.name)).join(', ') : 'нет ни одного кошелька'} — галочки в «Кошельках» ниже</div>` : ''}</div>`;
   const M = state.month || {}, diff = (M.earned || 0) - (M.spent || 0);
   h += `<div class="h2"><h2>В этом месяце</h2><span class="aside">${esc(M.sym || 'р. ПМР')}</span></div>
-    <div class="kpis"><div class="kpi"><small>Потрачено</small><b class="neg">${hideBal ? MASK : '−' + fmt(M.spent || 0)}</b></div>
+    <div class="mcard"><div class="kpis"><div class="kpi"><small>Потрачено</small><b class="neg">${hideBal ? MASK : '−' + fmt(M.spent || 0)}</b></div>
     <div class="kpi"><small>Заработано</small><b class="pos">${hideBal ? MASK : '+' + fmt(M.earned || 0)}</b></div>
     <div class="kpi"><small>Разница</small><b class="${diff >= 0 ? 'pos' : 'neg'}">${hideBal ? MASK : (diff >= 0 ? '+' : '−') + fmt(Math.abs(diff))}</b></div></div>
-    <div class="today"><span>Сегодня потрачено</span><b>${hideBal ? MASK : (M.today ? '−' : '') + fmt(M.today || 0) + ' ' + esc(M.sym || '')}</b></div>`;
+    <div class="today"><span>Сегодня потрачено</span><b>${hideBal ? MASK : (M.today ? '−' : '') + fmt(M.today || 0) + ' ' + esc(M.sym || '')}</b></div></div>`;
   const ws = state.wallets || [];
   h += `<div class="h2"><h2>Кошельки</h2><button class="mini" id="goRec">${ic('scale')}Сверить</button></div><div class="list">`;
   ws.forEach(w => {
@@ -2655,6 +2846,7 @@ function walletHtml(){
   h += '</div>';
   const L = state.lastRec;
   h += `<div class="note">${L ? 'Последняя сверка: ' + esc(L.date) + ' · ' + esc(L.who) + (L.days >= 7 ? ' · пора сверить снова' : '') : 'Раз в неделю сверяйте кошельки — так находятся забытые траты.'}</div>`;
+  h += (hideBal ? '' : pigTotalLine(tot)) + `<div class="note">${rateNote}</div>`;
   h += debtsHtml();
   return h;
 }
@@ -3635,9 +3827,30 @@ function advDockRender(){
   let d = $('advDock');
   if (!LS.get('advDock', false) || !cfg) { if (d) d.remove(); return; }
   if (!d) { d = document.createElement('button'); d.id = 'advDock'; d.className = 'advdock'; d.type = 'button'; d.setAttribute('aria-label', 'Написать советнику'); ($('micwrap') || document.body).appendChild(d); d.onclick = () => openPanel('adv'); }
-  const un = LS.get('advUnread', 0) || 0;
-  d.innerHTML = `<img src="img/pers/${persOf(advP.id).id}.webp" alt="">${un ? `<b>${un > 9 ? '9+' : un}</b>` : ''}`;
+  const un = LS.get('advUnread', 0) || 0, P = persOf(advP.id);
+  d.innerHTML = `<img src="img/pers/${P.id}.webp" alt="">${un ? `<b>${un > 9 ? '9+' : un}</b>` : ''}<span class="atx"><b>${esc(P.n)}</b><small>${un ? 'есть ответ' : 'ваш советник'}</small></span>`;
+  dockPlace();
 }
+/* v145: на телефоне советник и копилка — две подписанные кнопки под карточкой, на широком экране — значки у шара */
+const mqPhone = matchMedia('(max-width:999px)');
+function dockPlace(){
+  const t = $('htiles'), mw = $('micwrap'); if (!t || !mw) return;
+  const tiles = mqPhone.matches, a = $('advDock'), pg = $('piggyBtn');
+  if (a && a.parentNode !== (tiles ? t : mw)) { if (tiles) t.insertBefore(a, t.firstChild); else mw.appendChild(a); }
+  if (pg && pg.parentNode !== (tiles ? t : mw)) { if (tiles) t.appendChild(pg); else mw.insertBefore(pg, $('mic')); }
+  t.classList.toggle('none', !t.querySelector('button:not([hidden])'));
+}
+/* высота экрана без вырезов: от неё зависит, есть ли место для отдельной строки приветствия */
+let fitProbe = null;
+function fitHome(){
+  if (!fitProbe) { fitProbe = document.createElement('i'); fitProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:var(--st);padding-bottom:var(--sb)'; document.body.appendChild(fitProbe); }
+  const cs = getComputedStyle(fitProbe), H = innerHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+  const R = document.documentElement.classList; R.toggle('h-fit', H < 840); R.toggle('h-short', H < 700);
+  dockPlace();
+}
+addEventListener('resize', fitHome); addEventListener('orientationchange', fitHome);
+try { mqPhone.addEventListener('change', dockPlace); } catch(e) { try { mqPhone.addListener(dockPlace); } catch(e2){} }
+fitHome();
 function renderAll(){ try { advDockRender(); } catch(e){} renderHsum(); renderFeed(); document.body.classList.toggle('feedon', !!($('feed') && $('feed').children.length)); renderPanel(); renderPiggyBtn(); piggyCelebrate(); }
 
 /* ---------- статус обработки на кнопке «Записать», пока открыт раздел ---------- */
@@ -3693,6 +3906,8 @@ function settingsHtml(){
     <div class="thseg" role="radiogroup" aria-label="Тема">${[['dark', 'Тёмная'], ['light', 'Светлая'], ['auto', 'Авто']].map(t => `<button data-th="${t[0]}" role="radio" aria-checked="${th === t[0]}" class="${th === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div>
     <button class="row" id="stHide" role="switch" aria-checked="${hideBal}"><span class="tile">${ic(hideBal ? 'eye-off' : 'eye')}</span><span class="tx"><span class="t1">Скрывать суммы</span><span class="t2">Баланс, кошельки и итоги месяца</span></span><span class="sw ${hideBal ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
     <button class="row" id="stCur"><span class="tile">${ic('coins')}</span><span class="tx"><span class="t1">Валюты</span><span class="t2">Основная: ${esc(curName(balCur))} · включено ${curOn.length}</span></span><span class="chev">${ic('chevron-right')}</span></button></div>`;
+  { const sw = (id, on, icn, t1, t2) => `<button class="row" id="${id}" role="switch" aria-checked="${on}"><span class="tile">${ic(icn)}</span><span class="tx"><span class="t1">${t1}</span><span class="t2" style="white-space:normal">${t2}</span></span><span class="sw ${on ? 'on' : ''}" aria-hidden="true"><i></i></span></button>`;
+    h += `<div class="h2"><h2>Главный экран</h2></div><div class="list">${sw('stDl', !!LS.get('dlShow', true), 'target', 'Дневная сумма', 'Карточка «Сегодня можно потратить»')}${sw('stAdvD', !!LS.get('advDock', false), 'message-circle', 'Советник', 'Кнопка с советником: нажал и пишешь')}${sw('stPig', !!LS.get('pigShow', true), 'piggy-bank', 'Копилка', 'Кнопка с целью и тем, сколько уже накоплено')}</div>`; }
   h += `<div class="h2"><h2>Голос</h2></div><div class="list"><div class="row"><span class="tile">${ic('mic')}</span><span class="tx"><span class="t1">Микрофон ${esc(mp)}</span><span class="t2" style="white-space:normal">Зажмите кнопку и говорите — отпустите, чтобы отправить. Короткое нажатие — запись до второго нажатия. Увести палец в сторону — отмена.</span></span></div></div>`;
   h += liveRowHtml();
   { const on = advNotesOn(), P = persOf(advP.id);
@@ -3712,6 +3927,7 @@ function bindSettings(sh){
   sh.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { LS.set('theme', b.dataset.th); applyTheme(); renderPanel(); });
   sh.querySelector('#stHide').onclick = () => { hideBal = !hideBal; LS.set('hideBal', hideBal); renderAll(); renderPanel(); };
   sh.querySelector('#stCur').onclick = () => openPanel('cur');
+  [['#stDl', 'dlShow', true], ['#stAdvD', 'advDock', false], ['#stPig', 'pigShow', true]].forEach(([id, key, def]) => { const b = sh.querySelector(id); if (b) b.onclick = () => { LS.set(key, !LS.get(key, def)); renderAll(); renderPanel(); }; });
   sh.querySelector('#stAdvN').onclick = () => { LS.set('advNotes', !advNotesOn()); renderPanel(); toast(advNotesOn() ? 'Советник будет комментировать траты' : 'Комментарии к тратам выключены'); try { api({ action: 'advPref', on: advNotesOn() }, 30000).catch(() => {}); } catch(e){} };
   { const pb = sh.querySelector('#stPush'); if (pb) pb.onclick = pushToggle; const pt = sh.querySelector('#stPushT'); if (pt) pt.onclick = pushTestClick; }
   sh.querySelector('#stRefresh').onclick = async () => { const b = sh.querySelector('#stRefresh'); if (b.classList.contains('busy')) return; b.classList.add('busy'); const r = await hardRefresh(true); if (r === false) b.classList.remove('busy'); };
@@ -4071,22 +4287,21 @@ function tdyHtml(){
   const c = dlCfg();
   if (!(c.v > 0)) return `<span class="tdy set" data-tdy="1"><span class="tic">${ic('target')}</span><span>Сколько можно тратить в день?<u>Задать сумму</u></span></span>`;
   const t = todayCan(); if (!t) return '';
-  const sym = esc(mainSym()), left = t.lim > 0 ? Math.max(0, Math.min(100, Math.round(t.can / t.lim * 100))) : 0;
-  const R = 27, C = 2 * Math.PI * R;
-  const ring = `<span class="tring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${R}" class="bg"/>${left > 0 ? `<circle cx="32" cy="32" r="${R}" class="fg" style="stroke-dasharray:${(C * left / 100).toFixed(1)} ${C.toFixed(1)}"/>` : ''}</svg><i>${left}%</i></span>`;
-  const mon = MONTHS_IN[new Date().getMonth()], who = famMany() ? (t.mode === 'own' ? ' · мой' : ' · на семью') : '';
-  let sav = '';
-  if (t.past > 0 && t.saved > 0) sav = `<span class="tsav">${ic('sparkles')}${hideBal ? 'Есть экономия в ' + mon : '+' + fmt(t.saved) + ' ' + sym + ' сэкономлено в ' + mon}</span>`;
-  else if (t.past > 0 && t.saved < 0) sav = `<span class="tsav neg">В ${mon} сверх плана ${hideBal ? '' : fmt(-t.saved) + ' ' + sym}</span>`;
-  let head, sub;
+  const sym = esc(mainSym()), used = t.lim > 0 ? Math.max(0, Math.min(100, Math.round(t.today / t.lim * 100))) : 100;
+  const mon = MONTHS_IN[new Date().getMonth()], who = famMany() ? `<i class="twho">${t.mode === 'own' ? 'мой' : 'на семью'}</i>` : '';
+  let right = '', note = '';
+  if (t.past > 0 && t.saved > 0) right = `<span class="tf r"><small>Сэкономлено<i> в ${mon}</i></small><b class="pos">${hideBal ? 'есть' : '+' + fmt(t.saved)}</b></span>`;
+  else if (t.past > 0 && t.saved < 0) right = `<span class="tf r"><small>Сверх плана<i> в ${mon}</i></small><b class="neg">${hideBal ? 'есть' : fmt(-t.saved)}</b></span>`;
+  const left = `<span class="tf"><small>Потрачено</small><b>${fmt(t.today)} из ${fmt(t.lim)}</b></span>`;
+  let head;
   if (t.can > 0) {
-    head = `<small>Сегодня можно потратить${who}</small><b class="num">${fmt(t.can)}<em>${sym}</em></b>`;
-    sub = t.today > 0 ? `Потрачено сегодня ${fmt(t.today)} из ${fmt(t.lim)}` : t.cut > 0 ? `Сегодня ${fmt(t.lim)} вместо ${fmt(t.D)}` : `Сегодня трат ещё не было`;
+    head = `<span class="thd"><small>Сегодня можно потратить</small>${who}</span><b class="num">${fmt(t.can)}<em>${sym}</em></b>`;
+    if (t.cut > 0) note = `<span class="tnote">Сегодня ${fmt(t.lim)} вместо ${fmt(t.D)}: гасим перерасход</span>`;
   } else {
-    head = `<small class="z">На сегодня всё${who}</small><b class="num dim">0<em>${sym}</em></b>`;
-    sub = t.can < 0 ? `Сверх нормы ${fmt(-t.can)} · раскидаем на следующие дни` : `Завтра снова можно тратить`;
+    head = `<span class="thd"><small>На сегодня всё</small>${who}</span><b class="num dim">0<em>${sym}</em></b>`;
+    note = `<span class="tnote">${t.can < 0 ? `Сверх нормы ${fmt(-t.can)}, раскидаем на следующие дни` : 'Завтра снова можно тратить'}</span>`;
   }
-  return `<span class="tdy${t.can <= 0 ? ' zero' : ''}" data-tdy="1"><span class="trow"><span class="tmain">${head}<span class="tsub">${sub}</span></span>${ring}</span>${sav}</span>`;
+  return `<span class="tdy v2${t.can <= 0 ? ' zero' : ''}" data-tdy="1">${head}<span class="tbar"><i style="width:${used}%"></i></span><span class="tft">${left}${right}</span>${note}</span>`;
 }
 function dlSave(mode, v){
   const old = dlCfg(), n = dlNow(), x = dlScope(mode);
@@ -4125,9 +4340,15 @@ function editDayLim(){
 function renderHsum(){
   const el = $('hsum'); if (!el) return;
   const hr = new Date().getHours(), gr = hr < 5 ? 'Доброй ночи' : hr < 12 ? 'Доброе утро' : hr < 18 ? 'Добрый день' : 'Добрый вечер';
+  const who = cfg && cfg.who ? String(cfg.who) : '';
   // на главном — приветствие и одна цифра «сегодня можно»; остальные суммы в «Кошельке»
-  el.innerHTML = `<span class="g">${gr}${cfg && cfg.who ? ',<br><em>' + esc(cfg.who) + '</em>' : ''}</span>` + (cfg ? tdyHtml() : '');
-  document.body.classList.toggle('tdyon', !!(cfg && dlCfg().v > 0));
+  const dlOn = LS.get('dlShow', true);     // «Сегодня можно потратить» можно убрать с главного в настройках
+  el.innerHTML = `<span class="g">${gr}${who ? ', <br><em>' + esc(who) + '</em>' : ''}</span>` + (cfg && dlOn ? tdyHtml() : '');
+  // на невысоком экране приветствие уходит в шапку вместо слова Sota: строка под шапкой освобождает место шару
+  const full = gr + (who ? ', ' + who : ''), bh = $('brandHi'), lim = innerWidth < 350 ? 16 : 22;
+  if (bh) bh.textContent = full.length <= lim ? full : (who && ('Привет, ' + who).length <= lim ? 'Привет, ' + who : gr);
+  document.body.classList.toggle('tdyon', !!(cfg && dlOn && dlCfg().v > 0));
+  document.body.classList.toggle('nodl', !dlOn);
 }
 $('hsum').onclick = e => { if (e.target.closest && e.target.closest('[data-tdy]')) return editDayLim(); openPanel('w'); };
 
@@ -4153,9 +4374,11 @@ const pigS = () => (state && state.piggy) || { active: null, done: null };
 function renderPiggyBtn(){
   const b = $('piggyBtn'); if (!b) return;
   const a = pigS().active, pct = a ? a.pct : 0, C = 2 * Math.PI * 23;
-  b.innerHTML = `<span class="pring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" class="bg"/><circle cx="26" cy="26" r="23" class="fg" style="stroke-dasharray:${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}"/></svg><img class="pimg" src="img/3d/piggy.webp" alt="" decoding="async"></span><b>${a ? (pct >= 10 ? Math.floor(pct) : String(pct).replace('.', ',')) + '%' : 'Копилка'}</b>`;
+  b.innerHTML = `<span class="pring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" class="bg"/><circle cx="26" cy="26" r="23" class="fg" style="stroke-dasharray:${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}"/></svg><img class="pimg" src="img/3d/piggy.webp" alt="" decoding="async"></span><b>${a ? (pct >= 10 ? Math.floor(pct) : String(pct).replace('.', ',')) + '%' : 'Копилка'}</b><span class="ptx"><b>${a ? esc(a.name) : 'Копилка'}</b><small>${a ? 'копилка · ' + (pct >= 10 ? Math.floor(pct) : String(pct).replace('.', ',')) + '%' : 'начать копить'}</small></span>`;
   b.setAttribute('aria-label', a ? `Копилка «${a.name}»: заполнена на ${pct}%` : 'Открыть копилку');
   b.classList.toggle('empty', !a);
+  b.hidden = !LS.get('pigShow', true);     // в настройках копилку можно убрать с главного
+  dockPlace();
 }
 function pigTotalLine(tot){
   const a = pigS().active; if (!a || !state.rates) return '';
@@ -4696,7 +4919,7 @@ async function startRec(){
     src.connect(proc); proc.connect(ctx.destination);
     rec = rc;
     try { const tr = stream.getAudioTracks()[0]; if (tr) tr.onmute = () => { if (rec === rc) rc.muted = true; }; liveStart(rc); } catch(e){}
-    mic.classList.add('rec'); stage.classList.add('rec-on');
+    mic.classList.add('rec'); stage.classList.add('rec-on'); document.body.classList.add('recing');
     if (navigator.vibrate) navigator.vibrate(15);
     const lvTick = () => { if (rec !== rc) { micwrap.style.setProperty('--lvl', 0); return; } micwrap.style.setProperty('--lvl', (rc.lvl || 0).toFixed(3)); requestAnimationFrame(lvTick); };
     requestAnimationFrame(lvTick);
@@ -4713,7 +4936,7 @@ function stopRec(send){
   const r = rec; rec = null; tapMode = false;
   let lt = ''; try { lt = liveText.trim(); liveStop(); } catch(e){}
   clearInterval(timerInt); hint.textContent = HINT;
-  mic.classList.remove('rec'); stage.classList.remove('rec-on', 'willx'); willX = false;
+  mic.classList.remove('rec'); stage.classList.remove('rec-on', 'willx'); document.body.classList.remove('recing'); willX = false;
   try { r.proc.disconnect(); r.src.disconnect(); } catch(e){}
   try { r.ctx.close(); } catch(e){}
   const dur = (Date.now() - r.t0) / 1000;
@@ -4801,6 +5024,9 @@ async function cAdd(files){
 $('photoBtn').onclick = () => $('photoIn').click();
 $('cAttach').onclick = () => $('photoIn').click();
 $('photoIn').onchange = () => { const fs = Array.from($('photoIn').files || []); $('photoIn').value = ''; if (fs.length) cAdd(fs); };
+// отдельная кнопка «камера»: сразу открывает съёмку, снимок уходит на распознавание без лишнего нажатия
+$('cCam').onclick = () => $('camIn').click();
+$('camIn').onchange = async () => { const fs = Array.from($('camIn').files || []); $('camIn').value = ''; if (!fs.length) return; const had = cPhotos.length; await cAdd(fs); if (cPhotos.length > had) $('textbar').onsubmit({ preventDefault(){} }); };
 $('textBtn').onclick = () => cIn.focus();
 cIn.addEventListener('input', cGrow);
 function loadImg(file){ return new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); res(i); }; i.onerror = rej; i.src = u; }); }
@@ -5787,7 +6013,7 @@ function persSheet(){
       <div class="pabh">Видит только советник. Чем подробнее, тем точнее советы.</div>
       <div class="ph3">Что ${esc(P.n)} помнит о вас</div>
       <div class="pmem" id="pMem"><div class="pmt dim">Загружаю…</div></div>
-      <button class="row pdock" id="pDock" role="switch" aria-checked="${!!LS.get('advDock', false)}" type="button"><span class="tx"><span class="t1">Советник на главном экране</span><span class="t2">Кружок с советником слева — нажал и пишешь</span></span><span class="sw ${LS.get('advDock', false) ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
+      <button class="row pdock" id="pDock" role="switch" aria-checked="${!!LS.get('advDock', false)}" type="button"><span class="tx"><span class="t1">Советник на главном экране</span><span class="t2">Кнопка с советником: нажал и пишешь</span></span><span class="sw ${LS.get('advDock', false) ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
       <button class="btn primary block" type="button" id="pDone" style="margin-top:14px">Готово</button>`;
     body.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => {
       if (b.dataset.pid === advP.id) return;
@@ -6127,7 +6353,7 @@ setInterval(() => { if (!document.hidden && supMsgs.length && panel !== 'sup') s
     ti.addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); const f = $('textbar'); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true })); }
     });
-    ti.placeholder = 'Что записать? Например: кофе 40';
+    ti.placeholder = innerWidth > 700 ? 'Что записать? Например: кофе 40' : innerWidth < 372 ? 'Кофе 40' : 'Например: кофе 40';
     const h = document.querySelector('.composer .chint');
     if (h) h.textContent = 'Enter — записать · Shift+Enter — новая строка (каждая строка — отдельная трата) · Ctrl+V — вставить скриншот чека · «/» — быстрый ввод из любого раздела';
   }
