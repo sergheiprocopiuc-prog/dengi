@@ -1908,6 +1908,65 @@ html .sect .bal.v2 .big b.xs{font-size:38px!important}
 /* «Сверить» — обычная ссылка, а не ещё одна плашка */
 .h2 .mini{min-height:44px;padding:0 2px;border:0!important;background:none!important;color:var(--acc);font-weight:600}
 /* ===== /v145 ===== */
+/* ===== v146: аналитика — месяц на сегодня: главная цифра и плитки ===== */
+.ahero{margin-top:12px;padding:16px 20px;border-radius:28px;background:linear-gradient(155deg,#16674A 0%,#0C3B2A 62%,#0A2F22 100%);color:#F2F6F1}
+.ahero .ahd{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:25px}
+.ahero .ahd small{font:400 15px/1.3 var(--font);color:#C9E9DA}
+.ahero .ahd i{flex:none;font:600 13px/1 var(--font);font-style:normal;color:#E3F6EC;background:rgba(0,0,0,.26);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.ahero b.num{display:flex;align-items:baseline;gap:8px;margin-top:2px;font:700 56px/62px var(--font-d);letter-spacing:-.045em;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ahero b.num.sm{font-size:48px}.ahero b.num.xs{font-size:38px}
+.ahero b.num em{font:500 18px/1 var(--font);font-style:normal;letter-spacing:0;color:#C9E9DA}
+.ahero .aft{display:flex;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
+.ahero .af{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ahero .af.r{text-align:right;align-items:flex-end}
+.ahero .af small{font:400 13px/1.3 var(--font);color:#C9E9DA}
+.ahero .af b{font:600 16px/1.3 var(--font-d);color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ahero .af b.pos{color:#7CF2C2}.ahero .af b.neg{color:#FFD2A6}
+.awrap{container-type:inline-size;margin-top:8px}
+.atiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.atile{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:112px;padding:14px 14px 13px;border:0;border-radius:22px;background:var(--card);color:var(--text);text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background var(--t),box-shadow var(--t)}
+.atile small{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;font:500 13.5px/1.3 var(--font);color:var(--text-2)}
+.atile small svg.lc{width:16px;height:16px;color:var(--text-3);flex:none;margin-right:-3px}
+.atile b.num{margin-top:6px;font:700 26px/1.15 var(--font-d);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text)}
+.atile b.num.sm{font-size:23px}.atile b.num.xs{font-size:19px}
+.atile b.num.pos{color:var(--pos)}.atile b.num.neg{color:var(--neg)}
+.atile>span{margin-top:6px;font:400 12.5px/1.35 var(--font);color:var(--text-3)}
+.atile>span em{font-style:normal;font-weight:700}
+.atile>span em.up{color:#FF9A4D}.atile>span em.dn{color:var(--pos)}
+.atile:active{background:var(--s2)}
+.atile.on{box-shadow:inset 0 0 0 1.5px rgba(var(--acc-rgb),.6)}
+.atile.on small svg.lc{color:var(--acc)}
+.atiles.n3 .atile:last-child,.atiles.n1 .atile{grid-column:1/-1;min-height:0}
+.adet{margin:8px 0 0!important;scroll-margin:84px 0 calc(var(--sb) + 124px)}
+.awrap+.toggle,.adet+.toggle{margin-top:16px;scroll-margin-top:calc(var(--st) + 14px)}
+.adet.netcard .lb{margin-bottom:10px}
+.adet.netcard .lb+.big{margin-top:-2px}
+.netcard .nrow.sub{color:var(--text-2)}
+.netcard .nrow.tot{font-weight:700}
+.netcard .nrow.tot b{font-size:17px}
+.adet .wkh{min-height:40px}
+html[data-theme=light] .atile{border:1px solid var(--card-bd)}
+html[data-theme=light] .atile>span em.up{color:#B45309}
+@container (min-width:640px){
+  .atiles.n4{grid-template-columns:repeat(4,1fr)}
+  .atiles.n3{grid-template-columns:repeat(3,1fr)}
+  .atiles.n3 .atile:last-child{grid-column:auto;min-height:112px}
+}
+@media (max-width:380px){
+  .ahero{padding:14px 16px}
+  .ahero b.num{font-size:48px;line-height:54px}.ahero b.num.sm{font-size:42px}.ahero b.num.xs{font-size:34px}
+  .ahero .ahd small{font-size:14px}.ahero .ahd i{font-size:12px;padding:5px 8px}
+  .atile{padding:12px 12px 11px;min-height:108px}
+  .atile small{font-size:13px}.atile b.num{font-size:23px}.atile b.num.sm{font-size:21px}.atile b.num.xs{font-size:18px}.atile>span{font-size:12px}
+}
+@media (max-width:339px){
+  .ahero b.num{font-size:40px;line-height:46px}.ahero b.num.sm{font-size:36px}.ahero b.num.xs{font-size:30px}
+  .ahero b.num em{font-size:15px}
+  .atile b.num{font-size:21px}.atile b.num.sm{font-size:19px}.atile b.num.xs{font-size:16px}
+  .atile{padding:12px 10px 11px 12px}
+  .atile small{font-size:12px;gap:2px;white-space:nowrap}.atile small svg.lc{width:14px;height:14px;margin-right:0}
+}
+/* ===== /v146 ===== */
 </style>
 </head>
 <body>
@@ -2566,7 +2625,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '145';
+const APP_V = '146';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -3010,12 +3069,80 @@ function donutSvg(parts, total){
   return s + '</svg>';
 }
 const pctOf = (v, t) => { const p = v / (t || 1) * 100; return (p >= 10 ? Math.round(p) : p.toFixed(1).replace('.', ',')) + '%'; };
+/* --- месяц на сегодня: одна главная цифра и плитки; подробности открываются нажатием на плитку --- */
+let atOpen = '';   // что раскрыто под плитками: '' | 'diff' | 'week' | 'loans'
+const cmpTxt = (d, a, b) => d === 0 ? 'столько же' : d > 300 && b > 0 ? 'в ' + Math.round(a / b) + ' ' + plural(Math.round(a / b), 'раз', 'раза', 'раз') + ' больше' : 'на ' + Math.abs(d) + '% ' + (d > 0 ? 'больше' : 'меньше');
+function monthFacts(st, m){
+  const mi = Number(m.slice(5)) - 1, isCur = m === curMonth();
+  const dim = new Date(Number(m.slice(0, 4)), mi + 1, 0).getDate(), days = isCur ? Math.min(dim, new Date().getDate()) : dim;
+  const spent = (st.sections || []).reduce((a, x) => a + x.sum, 0), gross = (st.income || []).reduce((a, x) => a + x.sum, 0), work = st.work || 0;
+  const R = getRates(), toP = (v, c) => R[c] && R.PRB ? v / R[c] * R.PRB : v;
+  const loans = (st.loans || []).filter(r => r.took || r.paid || r.lent || r.back);
+  const T = loans.reduce((t, r) => { t.took += toP(r.took, r.cur); t.paid += toP(r.paid, r.cur); t.lent += toP(r.lent, r.cur); t.back += toP(r.back, r.cur); return t; }, { took: 0, paid: 0, lent: 0, back: 0 });
+  return { mi, isCur, dim, days, spent, gross, work, earned: gross - work, diff: gross - work - spent, loans, T };
+}
+function monthTilesHtml(st, m){
+  const F = monthFacts(st, m), mi = F.mi, sym = (state && state.month && state.month.sym) || 'р. ПМР';
+  const sg = v => hideBal ? HID : (Math.round(v) > 0 ? '+' : Math.round(v) < 0 ? '−' : '') + fmt(Math.abs(v));
+  const nc = v => { const L = hideBal ? 0 : String(Math.round(Math.abs(v))).length; return L >= 7 ? ' xs' : L >= 6 ? ' sm' : ''; };
+  const chev = k => ic(atOpen === k ? 'chevron-down' : 'chevron-right');
+  const c = st.cmp;
+  let h = `<div class="ahero"><div class="ahd"><small>Потрачено в ${MONTHS_P[mi]}</small><i>${F.isCur ? (F.days > 1 ? '1–' + F.days : '1') + ' ' + MONTHS_G[mi] : 'весь месяц'}</i></div>
+    <b class="num${nc(F.spent)}">${fmt(F.spent)}<em>${esc(sym)}</em></b>
+    <div class="aft"><span class="af"><small>В среднем в день</small><b>${fmt(F.spent / F.days)}</b></span>` +
+    (c && c.total != null ? `<span class="af r"><small>${esc(c.label.charAt(0).toUpperCase() + c.label.slice(1))}</small><b class="${c.total > 0 ? 'neg' : c.total < 0 ? 'pos' : ''}">${cmpTxt(c.total, F.spent, c.prev)}</b></span>` : '') + `</div></div>`;
+  const t = [];
+  t.push(`<button class="atile${statMode === 'inc' ? ' on' : ''}" data-at="inc" type="button" aria-pressed="${statMode === 'inc'}"><small>Заработано${ic(statMode === 'inc' ? 'chevron-down' : 'chevron-right')}</small><b class="num${nc(F.earned)}">${sg(F.earned)}</b><span>${F.gross <= 0 ? 'поступлений пока нет' : F.work > 0 ? 'уже без расходов на работу' : 'все поступления за месяц'}</span></button>`);
+  t.push(`<button class="atile${atOpen === 'diff' ? ' on' : ''}" data-at="diff" type="button" aria-expanded="${atOpen === 'diff'}"><small>Разница${chev('diff')}</small><b class="num ${F.diff >= 0 ? 'pos' : 'neg'}${nc(F.diff)}">${sg(F.diff)}</b><span>${Math.round(F.diff) === 0 ? 'сколько заработали, столько потратили' : F.diff > 0 ? 'заработали больше, чем потратили' : 'потратили больше, чем заработали'}</span></button>`);
+  if (F.isCur) {
+    const w = weekData, d = w ? pctD(w.total, w.prev) : null;
+    t.push(`<button class="atile${atOpen === 'week' ? ' on' : ''}" data-at="week" type="button" aria-expanded="${atOpen === 'week'}"><small>За 7 дней${chev('week')}</small><b class="num${w ? nc(w.total) : ''}">${w ? fmt(w.total) : '…'}</b><span>${!w ? 'считаю' : d !== null ? `<em class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${dTxt(d, w.total, w.prev)}</em> к прошлой неделе` : w.total > 0 ? 'неделей раньше трат не было' : 'трат пока нет'}</span></button>`);
+  }
+  const T = F.T, tn = Math.round(T.took - T.paid);
+  if (T.took || T.paid) t.push(`<button class="atile${atOpen === 'loans' ? ' on' : ''}" data-at="loans" type="button" aria-expanded="${atOpen === 'loans'}"><small>Долги за месяц${chev('loans')}</small><b class="num ${tn > 0 ? 'neg' : tn < 0 ? 'pos' : ''}${nc(tn)}">${tn ? sg(tn) : '0'}</b><span>${tn > 0 ? 'взяли больше, чем вернули' : tn < 0 ? 'вернули больше, чем взяли' : 'сколько взяли, столько вернули'}</span></button>`);
+  else if (T.lent || T.back) t.push(`<button class="atile${atOpen === 'loans' ? ' on' : ''}" data-at="loans" type="button" aria-expanded="${atOpen === 'loans'}"><small>Дали в долг${chev('loans')}</small><b class="num${nc(T.lent)}">${fmt(T.lent)}</b><span>нам вернули ${fmt(T.back)}</span></button>`);
+  h += `<div class="awrap"><div class="atiles n${t.length}">${t.join('')}</div></div>`;
+  if (atOpen === 'diff') h += diffCardHtml(F);
+  else if (atOpen === 'week' && F.isCur) h += weekHtml();
+  else if (atOpen === 'loans' && F.loans.length) h += loansCardHtml(F, mi);
+  return h;
+}
+function diffCardHtml(F){
+  const sg = v => hideBal ? HID : (Math.round(v) > 0 ? '+' : Math.round(v) < 0 ? '−' : '') + fmt(Math.abs(v));
+  return `<div class="card netcard adet"><div class="lb">${ic('scale')}Откуда разница</div>
+    <div class="nrow"><span>Поступило за месяц</span><b>${sg(F.gross)}</b></div>` +
+    (F.work > 0 ? `<div class="nrow"><span>Расходы на работу</span><b>${sg(-F.work)}</b></div><div class="nrow sub"><span>Заработано</span><b>${sg(F.earned)}</b></div>` : '') +
+    `<div class="nrow"><span>Потрачено</span><b>${sg(-F.spent)}</b></div>
+    <div class="nrow tot"><span>Разница</span><b class="${F.diff >= 0 ? 'pos' : 'neg'}">${sg(F.diff)}</b></div>
+    <div class="note" style="margin:10px 0 0">${F.work > 0 ? 'Расходы на работу (зарплаты, сервисы, налоги) вычтены из заработка, в траты семьи они не входят. ' : ''}Кредиты, долги и переводы между своими кошельками здесь не считаются: это не заработок и не трата.</div></div>`;
+}
+function loansCardHtml(F, mi){
+  const loans = F.loans, T = F.T;
+  const tn = Math.round(T.took - T.paid), lo = openSec.has('#loans'), multi = loans.length > 1 || loans[0].cur !== 'PRB';
+  let h = `<div class="card netcard adet"><div class="lb">${ic('credit-card')}Кредиты и долги в ${MONTHS_P[mi]}</div>`;
+  if (T.took || T.paid) h += `<b class="big ${tn > 0 ? 'neg' : 'pos'}">${tn > 0 ? '+' + fmt(tn) : tn < 0 ? '−' + fmt(-tn) : '0'}<small style="white-space:nowrap">р. ПМР</small></b>
+      <div class="lverd ${tn > 0 ? 'neg' : 'pos'}">${tn > 0 ? 'Долгов стало больше' : tn < 0 ? 'Долгов стало меньше — понемногу отдаём' : 'Сколько взяли, столько и вернули'}</div>
+      <div class="nrow"><span>Взяли у банков и людей</span><b>+${fmt(Math.round(T.took))}</b></div><div class="nrow"><span>Вернули и погасили</span><b>−${fmt(Math.round(T.paid))}</b></div>`;
+  if (T.lent || T.back) h += `<div class="nrow"><span>Дали в долг / нам вернули</span><b>${fmt(Math.round(T.lent))} / ${fmt(Math.round(T.back))}</b></div>`;
+  if (multi) {
+    h += `<button class="nrow" data-sec="#loans" aria-expanded="${lo}"><span>По валютам ${ic(lo ? 'chevron-down' : 'chevron-right')}</span><b></b></button>`;
+    if (lo) loans.forEach(r => {
+      const mm = v => money(v, r.sym);
+      h += `<div class="lcur"><div class="lch"><span>${esc(r.sym)}</span><b class="${r.took || r.paid ? (r.net > 0 ? 'neg' : r.net < 0 ? 'pos' : '') : ''}">${r.took || r.paid ? (r.net > 0 ? 'взяли ' + mm(r.net) : r.net < 0 ? 'погасили ' + mm(-r.net) : 'поровну') : r.lentNet > 0 ? 'должны нам ' + mm(r.lentNet) : 'вернули ' + mm(-r.lentNet)}</b></div>`;
+      if (r.took || r.paid) h += `<div class="nrow sm"><span>Взяли</span><b>+${mm(r.took)}</b></div><div class="nrow sm"><span>Вернули</span><b>−${mm(r.paid)}</b></div>`;
+      if (r.lent || r.back) h += `<div class="nrow sm"><span>Дали в долг</span><b>${mm(r.lent)}</b></div><div class="nrow sm"><span>Нам вернули</span><b>${mm(r.back)}</b></div>`;
+      h += `</div>`;
+    });
+  }
+  return h + `<div class="note" style="margin:10px 0 0">Всё пересчитано в рубли ПМР по текущему курсу. Платежи по кредиту не входят в расходы — они уменьшают долг.</div></div>`;
+}
 function statsHtml(){
   const all = (state && state.stats) || [];
   const m = statMonth || (all[0] && all[0].m) || curMonth();
   const st = all.find(s => s.m === m);
   const mi = Number(m.slice(5)) - 1;
-  let h = secHead('Аналитика') + weekHtml() + monthsHtml(m) + `<div class="toggle" role="tablist"><button data-mode="exp" class="${statMode === 'exp' ? 'on' : ''}">Расходы</button><button data-mode="inc" class="${statMode === 'inc' ? 'on' : ''}">Доходы</button></div>`;
+  const hasAny = !!st && ((st.sections || []).some(x => x.sum > 0) || (st.income || []).some(x => x.sum > 0));
+  let h = secHead('Аналитика') + monthsHtml(m) + (hasAny ? monthTilesHtml(st, m) : '') + `<div class="toggle" role="tablist"><button data-mode="exp" class="${statMode === 'exp' ? 'on' : ''}">Расходы</button><button data-mode="inc" class="${statMode === 'inc' ? 'on' : ''}">Доходы</button></div>`;
   const inc = statMode === 'inc';
   const catOn = n => !statOff.has('c:' + n);
   const parts = !st ? [] : inc ? (st.income || []).map((c, i) => ({ name: c.name, sum: c.sum, full: c.sum, items: c.items || [], color: INC_COL[i % INC_COL.length] }))
@@ -3027,8 +3154,6 @@ function statsHtml(){
   const work = st.work || 0, workOn = work > 0 && isOn('#work'), shown = inc ? sumOn - (workOn ? work : 0) : sumOn;
   const offCats = inc ? 0 : parts.reduce((a, x) => a + x.cats.filter(c => !catOn(c.name)).length, 0);
   const offN = parts.filter(x => !isOn(x.name)).length + offCats + (work && inc && !workOn ? 1 : 0), allOn = offN === 0;
-  h += `<div class="sum"><div><div class="lb">${inc ? (workOn ? 'Поступило минус расходы на работу' : 'Поступило') : 'Потрачено'} в ${MONTHS_P[mi]}${allOn ? '' : ' · выбрано'}</div><b class="${inc ? (shown >= 0 ? 'pos' : 'neg') : 'neg'}">${inc ? (shown >= 0 ? '+' : '−') : '−'}${fmt(Math.abs(shown))}<small>р. ПМР</small></b></div>
-    <div class="cmp">${!allOn ? '' : !inc && st.cmp && st.cmp.total != null ? dl(st.cmp.total) + '<br>' + esc(st.cmp.label) : !inc && !st.cmp ? 'Сравнение появится<br>со второго месяца' : ''}</div></div>`;
   // Разбивка поступлений: каждый источник, затем расходы на работу и итог
   if (inc) h += `<div class="grossline">${parts.filter(x => x.sum > 0).map(x => `<span class="gs"><i style="background:${x.color}"></i>${esc(x.name)}<small>${pctOf(x.sum, sumOn)}</small></span><b class="pos">+${fmt(x.sum)}</b>`).join('')}` +
     (workOn ? `<span class="gt">Всего поступило</span><b class="pos gt">+${fmt(sumOn)}</b><span>Минус расходы на работу</span><b class="neg">−${fmt(work)}</b><span class="gt">Осталось</span><b class="${shown >= 0 ? 'pos' : 'neg'} gt">${shown >= 0 ? '+' : '−'}${fmt(Math.abs(shown))}</b>` : '') + '</div>';
@@ -3041,30 +3166,6 @@ function statsHtml(){
     if (o) (st.workCats || []).forEach(c => h += `<div class="its">${(c.items || []).map(i => `<span class="itc st">${esc(i[0])} <b>${fmt(i[1])}</b></span>`).join('') || esc(c.name) + ' ' + fmt(c.sum)}</div>`);
     h += `<div class="note" style="margin:10px 0 0">Без подарков и прочих поступлений. Оплаты от клиентов минус зарплаты, сервисы и налоги. Эти траты вычитаются отсюда, а не из трат семьи.</div></div>`;
   }
-  // Кредиты и долги за месяц: только разница «взяли − вернули», платежи по кредиту — не траты
-  const loans = (st.loans || []).filter(r => r.took || r.paid || r.lent || r.back);
-  if (!inc && loans.length) {
-    const R = getRates(), toP = (v, c) => R[c] && R.PRB ? v / R[c] * R.PRB : v;
-    const T = loans.reduce((t, r) => { t.took += toP(r.took, r.cur); t.paid += toP(r.paid, r.cur); t.lent += toP(r.lent, r.cur); t.back += toP(r.back, r.cur); return t; }, { took: 0, paid: 0, lent: 0, back: 0 });
-    const tn = Math.round(T.took - T.paid), lo = openSec.has('#loans'), multi = loans.length > 1 || loans[0].cur !== 'PRB';
-    h += `<div class="card netcard"><div class="lb">${ic('credit-card')}Кредиты и долги за ${MONTHS_P[mi]}</div>`;
-    if (T.took || T.paid) h += `<b class="big ${tn > 0 ? 'neg' : 'pos'}">${tn > 0 ? '+' + fmt(tn) : tn < 0 ? '−' + fmt(-tn) : '0'}<small style="white-space:nowrap">р. ПМР</small></b>
-      <div class="lverd ${tn > 0 ? 'neg' : 'pos'}">${tn > 0 ? 'Долгов стало больше — тратим больше, чем зарабатываем' : tn < 0 ? 'Долгов стало меньше — понемногу отдаём' : 'Сколько взяли, столько и вернули'}</div>
-      <div class="nrow"><span>Взяли у банков и людей</span><b>+${fmt(Math.round(T.took))}</b></div><div class="nrow"><span>Вернули и погасили</span><b>−${fmt(Math.round(T.paid))}</b></div>`;
-    if (T.lent || T.back) h += `<div class="nrow"><span>Дали в долг / нам вернули</span><b>${fmt(Math.round(T.lent))} / ${fmt(Math.round(T.back))}</b></div>`;
-    if (multi) {
-      h += `<button class="nrow" data-sec="#loans" aria-expanded="${lo}"><span>По валютам ${ic(lo ? 'chevron-down' : 'chevron-right')}</span><b></b></button>`;
-      if (lo) loans.forEach(r => {
-        const mm = v => money(v, r.sym);
-        h += `<div class="lcur"><div class="lch"><span>${esc(r.sym)}</span><b class="${r.took || r.paid ? (r.net > 0 ? 'neg' : r.net < 0 ? 'pos' : '') : ''}">${r.took || r.paid ? (r.net > 0 ? 'взяли ' + mm(r.net) : r.net < 0 ? 'погасили ' + mm(-r.net) : 'поровну') : r.lentNet > 0 ? 'должны нам ' + mm(r.lentNet) : 'вернули ' + mm(-r.lentNet)}</b></div>`;
-        if (r.took || r.paid) h += `<div class="nrow sm"><span>Взяли</span><b>+${mm(r.took)}</b></div><div class="nrow sm"><span>Вернули</span><b>−${mm(r.paid)}</b></div>`;
-        if (r.lent || r.back) h += `<div class="nrow sm"><span>Дали в долг</span><b>${mm(r.lent)}</b></div><div class="nrow sm"><span>Нам вернули</span><b>${mm(r.back)}</b></div>`;
-        h += `</div>`;
-      });
-    }
-    h += `<div class="note" style="margin:10px 0 0">Всё пересчитано в рубли ПМР по текущему курсу. Платежи по кредиту не входят в расходы — они уменьшают долг.</div></div>`;
-  }
-  if (!inc && work) h += `<div class="tip" style="margin-top:12px">${ic('briefcase')}<span>Расходы на работу (−${fmt(work)} р. ПМР: зарплаты, сервисы, налоги) сюда не входят — они вычтены из заработка. Смотрите «Доходы».</span></div>`;
   const top = onParts.slice(0, 4), rest = onParts.length - top.length;
   if (sumOn > 0) h += `<div class="chart"><div class="donut">${donutSvg(onParts, sumOn)}<div class="ctr"><div><b>${onParts.length}</b><small>${inc ? 'источн.' : 'разделов'}</small></div></div></div>
     <div class="legend">${top.map(x => `<div><i style="background:${x.color}"></i><span>${esc(x.name)}</span><b>${pctOf(x.sum, sumOn)}</b></div>`).join('')}${rest > 0 ? `<div><i style="background:var(--s4)"></i><span>ещё ${rest}</span></div>` : ''}</div></div>`;
@@ -3100,8 +3201,14 @@ function statsHtml(){
 }
 function bindStats(root){
   bindWeek(root); loadWeek();
-  bindMonths(root, m => { statMonth = m; renderPanel(); });
+  bindMonths(root, m => { statMonth = m; atOpen = ''; renderPanel(); });
   root.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { statMode = b.dataset.mode; renderPanel(); });
+  root.querySelectorAll('[data-at]').forEach(b => b.onclick = () => {
+    const k = b.dataset.at;
+    if (k === 'inc') { statMode = statMode === 'inc' ? 'exp' : 'inc'; atOpen = ''; renderPanel(); const tg = $('sheet').querySelector('.toggle'); if (tg && statMode === 'inc') tg.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+    atOpen = atOpen === k ? '' : k; renderPanel();
+    const d = atOpen && $('sheet').querySelector('.adet'); if (d) d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
   root.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => { const k = b.dataset.ck; statOff.has(k) ? statOff.delete(k) : statOff.add(k); saveOff(); renderPanel(); });
   root.querySelectorAll('[data-ckall]').forEach(b => b.onclick = () => { [...statOff].filter(k => statMode === 'inc' ? k.slice(0, 2) === 'i:' : (k.slice(0, 2) === 'e:' || k.slice(0, 2) === 'c:')).forEach(k => statOff.delete(k)); saveOff(); renderPanel(); });
   root.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { const n = b.dataset.sec; openSec.has(n) ? openSec.delete(n) : openSec.add(n); renderPanel(); });
@@ -5112,7 +5219,7 @@ function demoApi(b){
       holdings: [{ cur: 'USD', sym: '$', v: 450 }, { cur: 'PRB', sym: 'р. ПМР', v: 4670 }], usdTotal: 740,
       months: [{ m: '2026-11', put: 210, took: 0, by: [{ who: 'Марина', v: 120 }, { who: 'Андрей', v: 90 }] }, { m: '2026-10', put: 580, took: 50, by: [{ who: 'Андрей', v: 400 }, { who: 'Марина', v: 180 }] }],
       recent: [{ id: 30, type: 'в_копилку', who: 'Марина', amount: 1500, cur: 'PRB', sym: 'р. ПМР', wallet: 'Наличные ПМР', date: '03.11 19:20' }, { id: 29, type: 'в_копилку', who: 'Андрей', amount: 90, cur: 'USD', sym: '$', wallet: 'Наличные USD', date: '01.11 10:05' }, { id: 25, type: 'из_копилки', who: 'Андрей', amount: 50, cur: 'USD', sym: '$', wallet: 'Наличные USD', date: '20.10 14:12' }] } }, lastRec: { date: '02.11', who: 'Марина', days: 2 },
-    stats: [{ m: curMonth(), cmp: { label: 'к 1–4 октября', total: 12 }, title: 'Ноябрь', spent: 6240, earned: 14700, gross: 25000, work: 10300, workIncome: 21000, myNet: 10700, loans: [{ cur: 'RUB', sym: '₽', took: 30000, paid: 10000, net: 20000, lent: 0, back: 0 }, { cur: 'PRB', sym: 'р. ПМР', took: 0, paid: 0, lent: 400, back: 300, net: 0, lentNet: 100 }], workCats: [{ name: 'Работа и бизнес', sum: 10300, items: [['зарплата сотруднику', 10000], ['подписка ии', 300]] }], income: [{ name: 'Работа / клиенты', sum: 21000, items: [['оплата от клиента', 15000], ['проект сайта', 6000]] }, { name: 'Подарки и помощь', sum: 3000, items: [['мама', 2000], ['папа', 1000]] }, { name: 'Прочий доход', sum: 1000, items: [['пополнение кошелька', 1000]] }], sections: [
+    stats: [{ m: curMonth(), cmp: { label: 'к 1–' + new Date().getDate() + ' ' + MONTHS_G[(new Date().getMonth() + 11) % 12], total: 12, prev: 5773 }, title: 'Ноябрь', spent: 6240, earned: 14700, gross: 25000, work: 10300, workIncome: 21000, myNet: 10700, loans: [{ cur: 'RUB', sym: '₽', took: 30000, paid: 10000, net: 20000, lent: 0, back: 0 }, { cur: 'PRB', sym: 'р. ПМР', took: 0, paid: 0, lent: 400, back: 300, net: 0, lentNet: 100 }], workCats: [{ name: 'Работа и бизнес', sum: 10300, items: [['зарплата сотруднику', 10000], ['подписка ии', 300]] }], income: [{ name: 'Работа / клиенты', sum: 21000, items: [['оплата от клиента', 15000], ['проект сайта', 6000]] }, { name: 'Подарки и помощь', sum: 3000, items: [['мама', 2000], ['папа', 1000]] }, { name: 'Прочий доход', sum: 1000, items: [['пополнение кошелька', 1000]] }], sections: [
       { name: 'Дом и быт', icon: '🏠', color: '#dcaa6a', sum: 3780, d: -3, cats: [{ name: 'Квартира и коммуналка', sum: 3500, items: [['квартира', 3500]] }, { name: 'Бытовая химия и хозтовары', sum: 280, items: [['туалетная бумага', 145], ['мыло', 60], ['губки', 75]] }] },
       { name: 'Еда', icon: '🍽', color: '#e3141f', sum: 1840, d: 18, cats: [{ name: 'Базовые продукты', sum: 940, d: 5, items: [['хлеб', 120], ['молоко', 160], ['мясо', 420], ['овощи', 240]] }, { name: 'Алкоголь', sum: 120, items: [['пиво', 120]] }, { name: 'Вкусняшки и баловство', sum: 330, d: 64, items: [['энергетик', 150], ['семечки', 90], ['шоколад', 90]] }, { name: 'Кафе и рестораны', sum: 450, items: [['кафе', 450]] }] },
       { name: 'Ребёнок', icon: '👶', color: '#ff8fb1', sum: 420, d: 'new', cats: [{ name: 'Детские товары', sum: 420, items: [['подгузники', 420]] }] },
@@ -5191,8 +5298,8 @@ function demoApi(b){
     else if (b.action === 'search') { const q = String(b.q || '').toLowerCase(), d = new Date().toISOString().slice(0, 10), hits = [{ id: 13, date: d, d, who: 'Марина', type: 'расход', cur: 'PRB', sym: 'р. ПМР', name: 'Хлеб', cat: 'Базовые продукты', amount: 12, main: 12, store: 'Шериф' }, { id: 12, date: d, d, who: 'Марина', type: 'расход', cur: 'PRB', sym: 'р. ПМР', name: 'хлеб и молоко', cat: 'Базовые продукты', amount: 350, main: 350 }].filter(h => h.name.toLowerCase().indexOf(q) >= 0); r({ ok: true, q, sym: 'р. ПМР', total: hits.reduce((a, h) => a + h.main, 0), totalInc: 0, count: hits.length, cExp: hits.length, cInc: 0, months: [[d.slice(0, 7), hits.reduce((a, h) => a + h.main, 0)], ['2026-10', 140]], hits, more: 0 }); }
     else if (b.action === 'usdrub') { const pts = []; let v = 92; for (let i = 365; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); if (d.getDay() === 0 || d.getDay() === 1) continue; v += Math.sin(i / 23) * .35 + (Math.random() - .52) * .6; pts.push([d.toISOString().slice(0, 10), Math.round(v * 100) / 100]); } r({ ok: true, src: 'ЦБ РФ (демо)', at: 'демо-данные', pts }); }
     else if (b.action === 'week') { const dd = n => { const d = new Date(Date.now() - n * 864e5); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); };
-      r({ ok: true, sym: 'р. ПМР', from: dd(7), to: dd(0), n: 23, cash: 4120, total: 6890, prev: 5410, curs: [{ cur: 'PRB', sym: 'р. ПМР', v: 5320 }, { cur: 'MDL', sym: 'лей', v: 540 }, { cur: 'USD', sym: '$', v: 12 }],
-        cats: [{ name: 'Квартира и коммуналка', sum: 3500, prev: 0 }, { name: 'Базовые продукты', sum: 1240, prev: 1100 }, { name: 'Кафе и рестораны', sum: 820, prev: 1180 }, { name: 'Детские товары', sum: 420, prev: 380 }, { name: 'Авто и топливо', sum: 350, prev: 420 }, { name: 'Аптека', sum: 230, prev: 0 }, { name: 'Прочее', sum: 330, prev: 2330 }] }); }
+      r({ ok: true, sym: 'р. ПМР', from: dd(7), to: dd(0), n: 14, cash: 1480, total: 2300, prev: 2640, curs: [{ cur: 'PRB', sym: 'р. ПМР', v: 1620 }, { cur: 'MDL', sym: 'лей', v: 540 }, { cur: 'USD', sym: '$', v: 12 }],
+        cats: [{ name: 'Базовые продукты', sum: 940, prev: 830 }, { name: 'Кафе и рестораны', sum: 520, prev: 760 }, { name: 'Детские товары', sum: 420, prev: 380 }, { name: 'Авто и топливо', sum: 200, prev: 420 }, { name: 'Аптека', sum: 120, prev: 0 }, { name: 'Прочее', sum: 100, prev: 250 }] }); }
     else if (b.action === 'supList') r({ ok: true, msgs: (window.__demoSup = window.__demoSup || [{ id: 1, t: Date.now() - 864e5, from: 'user', text: 'Подскажите, где выгрузка в Excel?', ftype: '', fname: '', hasFile: false }, { id: 2, t: Date.now() - 80e6, from: 'support', text: 'Здравствуйте! «Ещё» → «Настройки» → «Выгрузить в Excel». Спасибо, что пишете 🙌', ftype: '', fname: '', hasFile: false }]) });
     else if (b.action === 'supSend') { const L = window.__demoSup || []; const id = L.reduce((m, x) => Math.max(m, x.id), 0) + 1; L.push({ id, t: Date.now(), from: 'user', text: b.text || '', ftype: b.file ? b.file.mime : '', fname: b.file ? b.file.name : '', hasFile: !!b.file }); window.__demoSup = L; r({ ok: true, msgs: L.slice(), sent: id, delivered: true }); }
     else if (b.action === 'supFile') r({ ok: false, error: 'В демо файлы не хранятся' });
@@ -5383,7 +5490,7 @@ const ONB = [
     ['history', 'Прошлые дни', '«вчера», «в субботу», «15-го»'] ] },
   { imgs: ['img/3d/receipt.webp', 'img/3d/notebook.webp'], t: 'Фото чека или списка трат', b: 'Чек — каждая позиция уйдёт в свою категорию: хлеб в продукты, шампунь в уход. Список из блокнота или скриншот заметок — Sota разнесёт его на отдельные траты. Можно выбрать фото из галереи.' },
   { vid: 'conv', t: 'Конвертер и живые курсы', b: 'Около 70 валют мира, курсы обновляются каждую минуту. Введите сумму в одной валюте — остальные пересчитаются сразу. Нужные валюты добавьте в «Ещё → Валюты».' },
-  { vid: 'stats', t: 'Аналитика и советы', b: 'В «Аналитике» — итог недели и месяца: на что ушли деньги и что изменилось к прошлому периоду. В «Советах» Sota подскажет, где можно сэкономить.' },
+  { vid: 'stats', t: 'Аналитика и советы', b: 'В «Аналитике» — месяц на сегодня: сколько потрачено и заработано, на что ушли деньги и что изменилось к прошлому месяцу. В «Советах» Sota подскажет, где можно сэкономить.' },
   { vid: 'rec', t: 'Сверка раз в неделю', b: 'Пересчитайте наличные и карты и введите, сколько есть на самом деле. Sota покажет расхождение и дни, когда что-то могли не записать. По воскресеньям бот сам напомнит.' },
   { vid: 'fam', t: 'Общий бюджет — вдвоём', b: 'Второй человек подключается по семейному ключу из настроек. Записи обоих сразу видны каждому, а подарок-сюрприз останется тайной до вручения.' },
   { vid: 'adv', t: 'Финсоветник и поддержка', b: 'В «Ещё» — финсоветник: разберёт ваш месяц и покажет сильные и слабые места. А если что-то не так — напишите в поддержку, можно со скриншотом или видео.' }
@@ -5412,7 +5519,7 @@ function maybeOnb(){ if (cfg && !LS.get('onb1') && !/[?&](go|noonb)\b/.test(loca
 const _showMain0 = showMain;
 showMain = function(){ const r = _showMain0.apply(this, arguments); setTimeout(maybeOnb, 600); return r; };
 
-/* --- итог недели (считает сервер по правилам аналитики) --- */
+/* --- последние 7 дней (считает сервер по правилам аналитики); показываются плиткой в «Аналитике» --- */
 let weekData = LS.get('week', null), weekAt = 0, weekBusy = false, wkOpen = false;
 async function loadWeek(force){
   if (weekBusy || !cfg) return;
@@ -5426,12 +5533,12 @@ const dTxt = (d, a, b) => { if (d > 300) { const n = Math.round(a / b); return '
 const wkCmp = (d, a, b) => { if (d > 300) { const n = Math.round(a / b); return 'В ' + n + ' ' + plural(n, 'раз', 'раза', 'раз') + ' больше, чем неделей раньше'; } if (d === 0) return 'Столько же, сколько неделей раньше'; return 'На ' + Math.abs(d) + '% ' + (d > 0 ? 'больше' : 'меньше') + ', чем неделей раньше'; };
 function weekHtml(){
   const w = weekData;
-  let h = `<div class="card wk">`;
-  if (!w) return h + `<div class="wkh">${ic('calendar-range')}<span><b>Итог недели</b><small>Считаю…</small></span></div></div>`;
+  let h = `<div class="card wk adet">`;
+  if (!w) return h + `<div class="wkh">${ic('calendar-range')}<span><b>Последние 7 дней</b><small>Считаю…</small></span></div></div>`;
   const d = pctD(w.total, w.prev), cats = (w.cats || []).filter(c => c.sum > 0), list = wkOpen ? cats : cats.slice(0, 4);
-  h += `<button class="wkh" id="wkT" type="button" aria-expanded="${wkOpen}">${ic('calendar-range')}<span><b>Итог недели</b><small>${esc(w.from)}–${esc(w.to)} · ${w.n} ${plural(w.n, 'запись', 'записи', 'записей')}</small></span>${ic(wkOpen ? 'chevron-down' : 'chevron-right')}</button>`;
+  h += `<div class="wkh">${ic('calendar-range')}<span><b>Последние 7 дней</b><small>${esc(w.from)}–${esc(w.to)} · ${w.n} ${plural(w.n, 'запись', 'записи', 'записей')}</small></span></div>`;
   const curs = (w.curs || []).filter(c => c.v > 0);
-  h += `<div class="wklab">Потрачено за неделю${curs.length > 1 ? ', всё в ' + esc(w.sym) : ''}</div>`;
+  h += `<div class="wklab">Потрачено за 7 дней${curs.length > 1 ? ', всё в ' + esc(w.sym) : ''}</div>`;
   h += `<div class="wksum"><b class="num">${fmt(w.total)}</b><small>${esc(w.sym)}</small></div>`;
   if (d !== null) h += `<div class="wkcmp ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${ic(d > 0 ? 'trending-up' : 'trending-down')}<span>${wkCmp(d, w.total, w.prev)} <i>(тогда ${esc(money(w.prev, w.sym)).replace(/ /g, '\u00a0')})</i></span></div>`;
   else if (w.total > 0) h += `<div class="wkcmp">${ic('info')}<span>Неделей раньше трат не было — сравнивать пока не с чем</span></div>`;
@@ -5439,7 +5546,7 @@ function weekHtml(){
   if (curs.length > 1) facts.push(`<div class="wkf"><span>Платили</span><b>${curs.map(c => `<span class="nw">${esc(money(c.v, c.sym))}</span>`).join(' + ')}</b></div>`);
   if (w.cash) facts.push(`<div class="wkf"><span>Из них наличными</span><b>${esc(money(w.cash, w.sym))}</b></div>`);
   if (facts.length) h += `<div class="wkfs">${facts.join('')}${curs.length > 1 ? `<div class="wkn">Другие валюты пересчитаны в ${esc(w.sym)} по курсу — поэтому общая сумма больше</div>` : ''}</div>`;
-  if (!cats.length) h += `<div class="note" style="margin:8px 0 0">За неделю трат пока нет.</div>`;
+  if (!cats.length) h += `<div class="note" style="margin:8px 0 0">За 7 дней трат пока нет.</div>`;
   else h += `<div class="wkl"><div class="wkhd"><span>На что ушло</span><span>к прошлой неделе</span></div>${list.map(c => { const dd = pctD(c.sum, c.prev); return `<div class="wkr"><span>${esc(c.name)}</span><b class="num">${fmt(c.sum)}</b><em class="${dd === null ? 'new' : dd > 0 ? 'up' : dd < 0 ? 'dn' : 'new'}">${dd === null ? 'не было' : dTxt(dd, c.sum, c.prev)}</em></div>`; }).join('')}</div>`;
   if (!wkOpen && cats.length > 4) h += `<button class="link" id="wkMore" type="button">Показать все ${cats.length} ${plural(cats.length, 'категорию', 'категории', 'категорий')} ${ic('chevron-right')}</button>`;
   return h + `</div>`;
