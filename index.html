@@ -2625,7 +2625,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '146';
+const APP_V = '147';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -5198,7 +5198,7 @@ const DEMO_RECS = [{ m: '2026-11', title: 'Ноябрь 2026', verdict: 'Хор�
   goals: [{ t: 'Отпуск летом', s: 'в копилке 740 из 2 000 $' }, { t: 'Без новых долгов', s: 'проверим по итогам декабря' }] }];
 function demoApi(b){
   if (b.action === 'dayLimSet' && DEMO) { (window.__demoDl = window.__demoDl || []).push(b); return Promise.resolve({ ok: true, dayLim: { mode: b.mode, v: b.v, from: b.from } }); }
-  if (b.action === 'advMem' && DEMO) { const d = (window.__demoMemDel || {})[b.persona]; return new Promise(r => setTimeout(() => r(d ? { ok: true, n: 0 } : { ok: true, note: 'Водит машину, копит на ноутбук сыну к лету; сам решил ездить на такси не больше двух раз в неделю; спорит, но потом соглашается; любит, когда хвалят за цифры.', mood: 'язвительно-заинтересованная', want: 'как держится его правило про такси', n: 14, at: Date.now() - 86400000 }), 300)); }
+  if (b.action === 'advMem' && DEMO) { const d = (window.__demoMemDel || {})[b.persona]; return new Promise(r => setTimeout(() => r(d ? { ok: true, n: 0 } : { ok: true, note: 'факт: водит машину; цель: ноутбук сыну к лету; слово 14.12: такси не больше двух раз в неделю; больное: кофе с собой по утрам; любит: когда хвалят за цифры', mood: 'язвительно-заинтересованная', want: 'как держится его правило про такси', n: 14, at: Date.now() - 86400000 }), 300)); }
   if (b.action === 'advMemSave' && DEMO) { (window.__demoMemSaved = window.__demoMemSaved || []).push(b); return new Promise(r => setTimeout(() => r({ ok: true }), 200)); }
   if (b.action === 'advMemDel' && DEMO) { (window.__demoMemDel = window.__demoMemDel || {})[b.persona] = 1; return new Promise(r => setTimeout(() => r({ ok: true }), 300)); }
   if (b.action === 'advHello' && DEMO) { const t = window.__demoHello || ''; window.__demoHello = ''; return new Promise(r => setTimeout(() => r({ ok: true, text: t, persona: b.persona }), 700)); }
@@ -6063,7 +6063,7 @@ const persMemC = {};
 function persMemHtml(P, m){
   if (!m) return `<div class="pmt dim">Не получилось загрузить. Проверьте связь.</div>`;
   const she = P.g === 'женском';
-  return `<textarea class="pmtx" id="pMemNote" rows="4" maxlength="1000" placeholder="Пока ничего. ${she ? 'Она' : 'Он'} начнёт запоминать ${she ? 'сама' : 'сам'}, а можно написать и вам: что ${she ? 'ей' : 'ему'} стоит знать о вас, о чём вы договорились">${esc(m.note || '')}</textarea>
+  return `<textarea class="pmtx" id="pMemNote" rows="4" maxlength="1000" placeholder="Пока ничего. ${she ? 'Она' : 'Он'} начнёт запоминать ${she ? 'сама' : 'сам'} короткими заметками, а можно дописать и вам: что ${she ? 'ей' : 'ему'} стоит знать о вас, о чём вы договорились. Одна строка — одна заметка">${esc(String(m.note || '').replace(/;\s+/g, '\n'))}</textarea>
     <label class="pmr"><span>Отношение к вам</span><input class="pmin" id="pMemMood" maxlength="60" value="${esc(m.mood || '')}" placeholder="${she ? 'сама решит' : 'сам решит'}"></label>
     <label class="pmr"><span>Хочет вернуться к</span><input class="pmin" id="pMemWant" maxlength="160" value="${esc(m.want || '')}" placeholder="тема для следующего разговора"></label>
     <div class="pmf"><small id="pMemSt">${m.n ? 'Разговоров: ' + m.n + ' · можно править' : 'Можно править — сохранится само'}</small><button type="button" class="pmdel" id="pMemDel">${ic('trash-2')}Стереть память</button></div>`;
