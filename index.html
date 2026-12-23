@@ -1518,6 +1518,13 @@ html[data-theme=light] .wkcmp.up{color:#B45309}
 .bb p{margin:0}.bb p+p{margin-top:9px}
 .bav{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;margin-bottom:20px;box-shadow:0 0 0 1.5px rgba(var(--acc-rgb),.4)}
 .brow .bub.typing+*{display:none}
+.pgrp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pgc{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 4px;border-radius:999px;background:var(--s2);border:1px solid var(--line);color:var(--text);font-size:12.5px;font-weight:600}
+.pgc img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+.pgc svg{width:13px;height:13px;color:var(--text-3)}
+.pgc.add{padding:0 12px 0 9px;color:var(--acc);border-style:dashed}
+.pgc.add svg{color:var(--acc)}
+html.kb body.in-chat .pgrp{display:none}
 .chdiv{align-self:center;font-size:12px;font-weight:600;color:var(--text-3);background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;margin:2px 0}
 .psel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 12px}
 .pcard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 9px;border-radius:18px;background:var(--s2);border:1.5px solid var(--line);text-align:center;color:var(--text)}
@@ -2626,7 +2633,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '149';
+const APP_V = '150';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -6047,15 +6054,28 @@ function callEnd(msg){
   if (msg) { callSt(msg); setTimeout(() => { b.classList.remove('open'); setTimeout(() => b.remove(), 300); }, 1600); }
   else { b.classList.remove('open'); setTimeout(() => b.remove(), 300); }
 }
+// --- общий чат: к главному советнику можно позвать ещё одного или двух, они отвечают вместе и спорят между собой ---
+let advGroup = LS.get('advGroup', []) || [];
+function advGroupIds(){ advGroup = (Array.isArray(advGroup) ? advGroup : []).filter((x, i, a) => x !== advP.id && PM.p.some(p => p.id === x) && a.indexOf(x) === i).slice(0, 2); return [advP.id].concat(advGroup); }
+function advGroupSet(ids, note){ advGroup = ids; advGroupIds(); LS.set('advGroup', advGroup); if (note) { advMsgs.push({ role: 'sys', content: note, t: Date.now() }); LS.set('advChat', advMsgs); } persRefresh(); if (panel === 'adv') advDraw(true); }
+const advGone = id => persOf(id).n + (persOf(id).g === 'женском' ? ' вышла из чата' : ' вышел из чата');
+function groupSheet(){
+  const rest = PM.p.filter(p => advGroupIds().indexOf(p.id) < 0);
+  const md = showModal('Кого позвать в чат', `<div class="pdesc">Советники ответят вместе: каждый со своей стороны, могут поспорить между собой. В чате помещаются трое.</div><div class="psel">${rest.map(p => `<button class="pcard" type="button" data-pid="${p.id}"><span class="pclip"><img src="img/pers/${p.id}.webp" alt=""></span><b>${esc(p.n)}</b><small>${esc(p.t)}</small></button>`).join('')}</div>`);
+  md.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => { const id = b.dataset.pid; closeModal(null); if (advGroupIds().length >= 3) return; advGroupSet(advGroup.concat([id]), persOf(id).n + ' в чате'); });
+}
 function persHead(){
   const P = persOf(advP.id);
   return `<button class="pav" type="button" id="chPers" aria-label="Выбрать характер советника"><span class="pclip" data-live="${P.id}"><img src="img/pers/${P.id}.webp" alt=""></span><i></i></button>
-    <div class="ptx"><h1>${esc(P.n)}</h1><p>Финсоветник · ${esc(P.t)}</p><div class="pmood">${persMood(P.id).map(w => `<span>${esc(w)}</span>`).join('')}<span class="len">${esc(lenLabel())}</span></div></div>
+    <div class="ptx"><h1>${esc(P.n)}</h1><p>Финсоветник · ${esc(P.t)}</p><div class="pmood">${persMood(P.id).map(w => `<span>${esc(w)}</span>`).join('')}<span class="len">${esc(lenLabel())}</span></div>
+      <div class="pgrp">${advGroupIds().slice(1).map(id => `<button type="button" class="pgc" data-out="${id}" aria-label="Попросить выйти из чата: ${esc(persOf(id).n)}"><img src="img/pers/${id}.webp" alt=""><b>${esc(persOf(id).n)}</b>${ic('x', 2.4)}</button>`).join('')}${advGroupIds().length < 3 ? `<button type="button" class="pgc add" id="chAdd" aria-label="Позвать в чат ещё одного советника">${ic('plus', 2.4)}<b>${advGroup.length ? 'Ещё' : 'Позвать советника'}</b></button>` : ''}</div></div>
     <div class="pbtns">${CALLS_ON ? `<button class="chclr chcall" type="button" id="chCall" aria-label="Позвонить советнику">${ic('phone')}</button>` : ''}<button class="chclr" type="button" id="chSet" aria-label="Настроить характер">${ic('sliders-horizontal')}</button><button class="chclr" type="button" id="chClr" aria-label="Начать заново">${ic('rotate-cw')}</button></div>`;
 }
 function bindPersHead(){
   const b = $('chPersBox'); if (!b) return;
   b.querySelector('#chPers').onclick = persSheet; b.querySelector('#chSet').onclick = persSheet; const cb = b.querySelector('#chCall'); if (cb) cb.onclick = () => callStart();
+  const ga = b.querySelector('#chAdd'); if (ga) ga.onclick = () => { if (!advBusy) groupSheet(); };
+  b.querySelectorAll('[data-out]').forEach(x => x.onclick = () => { if (advBusy) return; const id = x.dataset.out; advGroupSet(advGroup.filter(y => y !== id), advGone(id)); });
   b.querySelector('#chClr').onclick = () => { if (advBusy) return; advMsgs = []; LS.set('advChat', advMsgs); advDraw(); toast('Начали заново'); try { api({ action: 'advReset' }, 30000).catch(() => {}); } catch(e){} };
 }
 function persPh(){ return persOf(advP.id).o === 'ты' ? 'Спроси про свои деньги' : 'Спросите про свои деньги'; }
@@ -6247,7 +6267,7 @@ function advDraw(smooth){
     if (m.role === 'sys') { h += m.rec ? `<div class="chrec ${m.rec === 2 ? 'warn' : ''}">${esc(m.content)}</div>` : `<div class="chdiv">${esc(m.content)}</div>`; return; }
     h += m.role === 'user' ? bub(true, (m.voice ? `<span class="vmark">${ic('mic')}</span>` : '') + (m.pend ? 'Голосовое · ' + recDur(m.voice) + ' — разбираю…' : esc(m.content).replace(/\n/g, '<br>')), chTime(m.t), m.err ? 'err' : m.pend ? 'pend' : '') : (m.note ? `<div class="chnote">${ic('message-circle')}к записи «${esc(m.note)}»</div>` : '') + `<div class="brow">${av(m.p)}${bub(false, m.err ? mdLite(m.content) : advParas(m.content), chTime(m.t) + (m.p ? ' · ' + esc(persOf(m.p).n) : ''), m.err ? 'err' : '')}</div>`;
   });
-  if (advBusy || advHelloT === true) h += `<div class="brow">${av()}<div class="bub them typing"><div class="bb"><i></i><i></i><i></i></div><div class="bt">${esc(P.n)} печатает…</div></div></div>`;
+  if (advBusy || advHelloT === true) h += `<div class="brow">${av()}<div class="bub them typing"><div class="bb"><i></i><i></i><i></i></div><div class="bt">${advGroupIds().length > 1 ? 'Советники печатают…' : esc(P.n) + ' печатает…'}</div></div></div>`;
   box.innerHTML = h;
   chQuick('adv', !advMsgs.length && !advBusy);
   chatFit(); try { const hh = document.querySelector('#chPersBox'); if (hh && chatFit.ro && !hh.__ro) { chatFit.ro.observe(hh); hh.__ro = 1; } } catch(e){}
@@ -6330,10 +6350,10 @@ const advNap = ms => new Promise(r => setTimeout(r, ms));
 function advPendSet(p){ advPend = p; LS.set('advPend', p); }
 // история для советника: что уже записано — пометкой к его ответу, чтобы не записал второй раз
 function advHist(){
-  const out = [];
+  const out = [], grp = advGroupIds().length > 1;
   advMsgs.forEach(m => {
     if (m.role === 'sys' && m.rec === 1 && out.length && out[out.length - 1].role === 'assistant') { out[out.length - 1].content += '\n(' + m.content.replace(/^✅\s*/, '') + ')'; return; }
-    if (!m.err && !m.pend && m.content && (m.role === 'user' || m.role === 'assistant')) out.push(advHistOf(m));
+    if (!m.err && !m.pend && m.content && (m.role === 'user' || m.role === 'assistant')) { const h = advHistOf(m); if (grp && m.role === 'assistant' && m.p) h.content = persOf(m.p).n + ': ' + h.content; out.push(h); }
   });
   return out.slice(-14);
 }
@@ -6394,6 +6414,19 @@ function advFinish(rid, j, why){
     : why === 'voice' ? 'Голосовое не дошло до советника — запишите ещё раз.' : 'Не получилось связаться с советником. Попробуйте ещё раз.';
   let second = '';
   if (!advMsgs.some(m => m.rid === rid && m.role === 'assistant')) {
+    if (j && j.ok && Array.isArray(j.parts) && j.parts.length) {
+      // общий чат: реплики появляются по одной, как в мессенджере
+      const gp = j.parts.filter(x => x && x.text), fin = () => {
+        if (Array.isArray(j.join) && j.join.length) advGroupSet(advGroup.concat(j.join), '');
+        if (Array.isArray(j.leave) && j.leave.length) { if (j.leave.indexOf(advP.id) >= 0) { const nx = advGroupIds().filter(x => j.leave.indexOf(x) < 0)[0]; if (nx) { advP.id = nx; persSave(); } } j.leave.forEach(id => advMsgs.push({ role: 'sys', content: advGone(id), t: Date.now() })); advGroupSet(advGroup.filter(x => j.leave.indexOf(x) < 0), ''); }
+        advBusy = false; advMsgs = advMsgs.slice(-60); LS.set('advChat', advMsgs);
+        if (panel === 'adv' && !document.hidden) { advDraw(true); pushClear(); } else LS.set('advUnread', (LS.get('advUnread', 0) || 0) + 1);
+      };
+      if (Array.isArray(j.join)) j.join.forEach(id => advMsgs.push({ role: 'sys', content: persOf(id).n + ' в чате', t: Date.now() }));
+      const put = i => { advMsgs.push({ role: 'assistant', content: gp[i].text, t: Date.now(), p: gp[i].persona || pid, rid: i ? rid + '_' + i : rid }); LS.set('advChat', advMsgs); if (i + 1 < gp.length) { if (panel === 'adv' && !document.hidden) advDraw(true); setTimeout(() => put(i + 1), 1100); } else fin(); };
+      put(0);
+      return;
+    }
     if (j && j.ok) {
       const parts = String(j.text || '').split(/\s*⁂\s*/).map(x => x.trim()).filter(Boolean);
       advMsgs.push({ role: 'assistant', content: parts[0] || j.text, t: Date.now(), p: pid, rid });
@@ -6427,11 +6460,12 @@ document.addEventListener('visibilitychange', () => {
   else setTimeout(advResume, 300);
 });
 window.addEventListener('pagehide', advBeacon);
+function advGroupBody(body){ const ids = advGroupIds(); if (ids.length > 1) { body.group = ids; body.gscales = {}; ids.forEach(id => body.gscales[id] = persVals(id)); } return body; }
 async function advSendVoice(wav, dur){
   if (advBusy) return;
   const rid = advRid(), pid = advP.id; advHelloT = false;
   advMsgs.push({ role: 'user', content: '', voice: dur, pend: 1, t: Date.now(), rid }); advBusy = true; LS.set('advChat', advMsgs);
-  advBody = { action: 'adv', msgs: advHist(), audio: { mime: 'audio/wav', data: wav }, persona: pid, scales: persVals(pid), len: lenKey(), about: LS.get('advAbout', '') };
+  advBody = advGroupBody({ action: 'adv', msgs: advHist(), audio: { mime: 'audio/wav', data: wav }, persona: pid, scales: persVals(pid), len: lenKey(), about: LS.get('advAbout', '') });
   advPendSet({ rid, pid, t0: Date.now(), voice: dur || 1 });
   advDraw(true);
   await advAsk(advBody, 150000);
@@ -6441,7 +6475,7 @@ async function advSend(text){
   const ta = $('chText'); if (ta) { ta.value = ''; chGrow(ta); }
   const rid = advRid(), pid = advP.id; advHelloT = false;
   advMsgs.push({ role: 'user', content: text, t: Date.now(), rid }); advBusy = true; LS.set('advChat', advMsgs);
-  advBody = { action: 'adv', msgs: advHist(), persona: pid, scales: persVals(pid), len: lenKey(), about: LS.get('advAbout', '') };
+  advBody = advGroupBody({ action: 'adv', msgs: advHist(), persona: pid, scales: persVals(pid), len: lenKey(), about: LS.get('advAbout', '') });
   advPendSet({ rid, pid, t0: Date.now(), body: advBody });   // текст вопроса храним — если приложение перезапустится, отправим повторно
   advDraw(true);
   await advAsk(advBody, 120000);
