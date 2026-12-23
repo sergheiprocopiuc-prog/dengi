@@ -2626,7 +2626,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '148';
+const APP_V = '149';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -2742,7 +2742,7 @@ function openPanel(p){
   sh.classList.toggle('hidden', !p);
   if (prev !== p) { sh.innerHTML = ''; sh.style.animation = 'none'; void sh.offsetWidth; sh.style.animation = ''; window.scrollTo(0, 0); }
   renderPanel(); chatFit();
-  if (p === 'adv' && prev !== 'adv') setTimeout(() => { try { advHelloMaybe(); } catch(e){} }, 700);
+  if (p === 'adv' && prev !== 'adv') { try { advWarm(); } catch(e){} setTimeout(() => { try { advHelloMaybe(); } catch(e){} }, 700); }
   if (p === 'w' || p === 'h' || p === 's' || p === 'p') refresh();
   if (p === 'h') loadMonthLog(histMonth || curMonth());
   $('whoBtn').classList.toggle('on', p === 'set');
@@ -6149,6 +6149,9 @@ function persSheet(){
 
 /* --- финсоветник --- */
 let advMsgs = LS.get('advChat', []), advBusy = false, advHelloT = false;
+// чат советника открыли: сервер заранее считает отчёты, пока человек печатает вопрос, и первый ответ приходит на несколько секунд быстрее
+let advWarmAt = 0;
+function advWarm(){ if (DEMO || !cfg || !cfg.u || Date.now() - advWarmAt < 180000) return; advWarmAt = Date.now(); api({ action: 'advWarm' }, 30000).catch(() => {}); }
 /* --- советник сам пишет первым, если открыли чат после перерыва: из своего дневника о человеке или свежих данных.
        Не чаще раза в 10 часов на персонажа; начал печатать человек — приветствие отменяется --- */
 async function advHelloMaybe(){
