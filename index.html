@@ -1588,6 +1588,13 @@ html[data-theme=light] .bub.me .bb{color:#fff}
 .bt{font-size:11px;color:var(--text-3);margin:4px 8px 0}
 .bub.err .bt{color:var(--neg);font-weight:600}
 .bb b{font-weight:700}
+.bb .tbw{overflow-x:auto;margin:8px 0;-webkit-overflow-scrolling:touch}.bb .tbw:first-child{margin-top:2px}.bb .tbw:last-child{margin-bottom:2px}
+.bb .tb{border-collapse:collapse;width:100%;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums}
+.bb .tb th{font-size:11.5px;font-weight:600;color:var(--text-3);text-align:left;padding:0 0 6px;white-space:nowrap}
+.bb .tb td{padding:7px 0;border-top:1px solid var(--line)}
+.bb .tb th+th,.bb .tb td+td{padding-left:14px}
+.bb .tb .r{text-align:right;white-space:nowrap}
+.bb .tb td.r{font-weight:600}
 .bb .li{display:block;position:relative;padding-left:16px;margin:4px 0}
 .bb .li::before{content:"";position:absolute;left:4px;top:.62em;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.6}
 .bb .li.n::before{content:none}.bb .li.n i{position:absolute;left:0;font-style:normal;font-weight:700;opacity:.7}
@@ -2633,7 +2640,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '151';
+const APP_V = '152';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -6230,8 +6237,32 @@ function advNotesMerge(list){ (list || []).forEach(n => { try { advNoteAdd(n, tr
 const advHistOf = m => ({ role: m.role, content: m.note ? '(мой комментарий к записи «' + m.note + '») ' + m.content : m.content });
 // ответ советника абзацами: по пустым строкам, а сплошной длинный текст делим сами по две-три фразы
 const PARA_ABBR = /(?:^|[\s(])(?:р|руб|коп|т|г|гг|д|ул|млн|млрд|тыс|см|др|пр|им|ср|напр|т\.е|т\.к|т\.д|т\.п)\.$/i;
+// таблица в ответе советника: подряд идущие строки вида «| а | б |»
+const TB_ROW = /^\s*\|.*\|\s*$/;
+function advTable(rows){
+  const cells = rows.filter(r => !/^[\s|:–—-]+$/.test(r)).map(r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()));
+  if (cells.length < 2) return cells.map(c => mdLite(c.join(' · '))).join('');
+  const td = (c, i, tag) => `<${tag}${i && /\d/.test(c) || (tag === 'th' && i) ? ' class="r"' : ''}>${mdLite(c)}</${tag}>`;
+  return `<div class="tbw"><table class="tb"><thead><tr>${cells[0].map((c, i) => td(c, i, 'th')).join('')}</tr></thead><tbody>${cells.slice(1).map(r => `<tr>${r.map((c, i) => td(c, i, 'td')).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function advMsgSplit(s){
+  const out = [];
+  String(s || '').split(/\s*⁂\s*/).forEach(part => {
+    const ls = part.split('\n'); let last = -1; ls.forEach((l, i) => { if (TB_ROW.test(l)) last = i; });
+    const tail = last >= 0 ? ls.slice(last + 1).join('\n').trim() : '';
+    if (last >= 0 && tail) { out.push(ls.slice(0, last + 1).join('\n').trim()); out.push(tail); } else if (part.trim()) out.push(part.trim());
+  });
+  return out;
+}
 function advParas(s){
   s = String(s || '').trim();
+  if (s.split('\n').some(l => TB_ROW.test(l))) {
+    const out = []; let txt = [], rows = [];
+    const ft = () => { const x = txt.join('\n').trim(); if (x) out.push(advParas(x)); txt = []; }, fr = () => { if (rows.length) out.push(advTable(rows)); rows = []; };
+    s.split('\n').forEach(l => { if (TB_ROW.test(l)) { ft(); rows.push(l); } else { fr(); txt.push(l); } });
+    ft(); fr();
+    return out.join('');
+  }
   let ps = s.split(/\n[ \t]*\n+/);
   if (ps.length === 1 && s.indexOf('\n') < 0 && s.length > 200) {
     const sn = [];
@@ -6416,19 +6447,20 @@ function advFinish(rid, j, why){
   if (!advMsgs.some(m => m.rid === rid && m.role === 'assistant')) {
     if (j && j.ok && Array.isArray(j.parts) && j.parts.length) {
       // общий чат: реплики появляются по одной, как в мессенджере
-      const gp = j.parts.filter(x => x && x.text), fin = () => {
+      const gp = [], fin = () => {
         if (Array.isArray(j.join) && j.join.length) advGroupSet(advGroup.concat(j.join), '');
         if (Array.isArray(j.leave) && j.leave.length) { if (j.leave.indexOf(advP.id) >= 0) { const nx = advGroupIds().filter(x => j.leave.indexOf(x) < 0)[0]; if (nx) { advP.id = nx; persSave(); } } j.leave.forEach(id => advMsgs.push({ role: 'sys', content: advGone(id), t: Date.now() })); advGroupSet(advGroup.filter(x => j.leave.indexOf(x) < 0), ''); }
         advBusy = false; advMsgs = advMsgs.slice(-60); LS.set('advChat', advMsgs);
         if (panel === 'adv' && !document.hidden) { advDraw(true); pushClear(); } else LS.set('advUnread', (LS.get('advUnread', 0) || 0) + 1);
       };
       if (Array.isArray(j.join)) j.join.forEach(id => advMsgs.push({ role: 'sys', content: persOf(id).n + ' в чате', t: Date.now() }));
+      j.parts.filter(x => x && x.text).forEach(x => advMsgSplit(x.text).forEach(tx => gp.push({ persona: x.persona, text: tx })));
       const put = i => { advMsgs.push({ role: 'assistant', content: gp[i].text, t: Date.now(), p: gp[i].persona || pid, rid: i ? rid + '_' + i : rid }); LS.set('advChat', advMsgs); if (i + 1 < gp.length) { if (panel === 'adv' && !document.hidden) advDraw(true); setTimeout(() => put(i + 1), 1100); } else fin(); };
       put(0);
       return;
     }
     if (j && j.ok) {
-      const parts = String(j.text || '').split(/\s*⁂\s*/).map(x => x.trim()).filter(Boolean);
+      const parts = advMsgSplit(j.text);
       advMsgs.push({ role: 'assistant', content: parts[0] || j.text, t: Date.now(), p: pid, rid });
       second = parts.slice(1).join('\n\n');
       // советник записал операции — показываем, что именно ушло в учёт
