@@ -2090,6 +2090,7 @@ const LS = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
 };
 const DEMO = /[?&]demo\b/.test(location.search);
+const CALLS_ON = false;   // звонки советнику пока выключены: кнопка скрыта, код ниже оставлен, чтобы вернуть одной строкой
 const FORCE_SEASON = (location.search.match(/[?&]season=(\w+)/) || [])[1] || '';
 let cfg = LS.get('cfg', null);
 let hideBal = LS.get('hideBal', false);
@@ -2625,7 +2626,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '147';
+const APP_V = '148';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -5979,6 +5980,7 @@ function callUI(){
 }
 const callSt = (t, cls) => { const e = $('callSt'); if (e) e.textContent = t; const b = $('callBox'); if (b) { b.classList.toggle('talk', cls === 'talk'); b.classList.toggle('hear', cls === 'hear'); } };
 async function callStart(){
+  if (!CALLS_ON) return;
   if (CALL) return;
   if (!navigator.mediaDevices || !window.RTCPeerConnection) return toast('Этот браузер не умеет звонить');
   if (DEMO) { callUI(); callSt('В демо звонок не работает'); setTimeout(() => callEnd(), 1800); return; }
@@ -6049,11 +6051,11 @@ function persHead(){
   const P = persOf(advP.id);
   return `<button class="pav" type="button" id="chPers" aria-label="Выбрать характер советника"><span class="pclip" data-live="${P.id}"><img src="img/pers/${P.id}.webp" alt=""></span><i></i></button>
     <div class="ptx"><h1>${esc(P.n)}</h1><p>Финсоветник · ${esc(P.t)}</p><div class="pmood">${persMood(P.id).map(w => `<span>${esc(w)}</span>`).join('')}<span class="len">${esc(lenLabel())}</span></div></div>
-    <div class="pbtns"><button class="chclr chcall" type="button" id="chCall" aria-label="Позвонить советнику">${ic('phone')}</button><button class="chclr" type="button" id="chSet" aria-label="Настроить характер">${ic('sliders-horizontal')}</button><button class="chclr" type="button" id="chClr" aria-label="Начать заново">${ic('rotate-cw')}</button></div>`;
+    <div class="pbtns">${CALLS_ON ? `<button class="chclr chcall" type="button" id="chCall" aria-label="Позвонить советнику">${ic('phone')}</button>` : ''}<button class="chclr" type="button" id="chSet" aria-label="Настроить характер">${ic('sliders-horizontal')}</button><button class="chclr" type="button" id="chClr" aria-label="Начать заново">${ic('rotate-cw')}</button></div>`;
 }
 function bindPersHead(){
   const b = $('chPersBox'); if (!b) return;
-  b.querySelector('#chPers').onclick = persSheet; b.querySelector('#chSet').onclick = persSheet; b.querySelector('#chCall').onclick = () => callStart();
+  b.querySelector('#chPers').onclick = persSheet; b.querySelector('#chSet').onclick = persSheet; const cb = b.querySelector('#chCall'); if (cb) cb.onclick = () => callStart();
   b.querySelector('#chClr').onclick = () => { if (advBusy) return; advMsgs = []; LS.set('advChat', advMsgs); advDraw(); toast('Начали заново'); try { api({ action: 'advReset' }, 30000).catch(() => {}); } catch(e){} };
 }
 function persPh(){ return persOf(advP.id).o === 'ты' ? 'Спроси про свои деньги' : 'Спросите про свои деньги'; }
