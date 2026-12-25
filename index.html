@@ -2627,7 +2627,7 @@ async function hardRefresh(silent){
   if (!navigator.onLine) { toast('Нет интернета — обновлю, когда появится связь'); return; }
   if (queue.length || sending) { toast('Сначала дождитесь отправки записей — потом обновлю'); flush(true); return false; }
   if (!silent) toast('Обновляю…');
-  try { const j = await api({ action: 'state', fresh: true }, 20000); if (j && j.state) setState(j.state); } catch(e){}
+  try { const j = await api({ action: 'state', fresh: true, v: +APP_V }, 20000); if (j && j.state) setState(j.state); } catch(e){}
   ['logByMonth', 'usdrub'].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
   try { if (navigator.serviceWorker) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.update().catch(() => {}))); } } catch(e){}
   location.reload();
@@ -2640,7 +2640,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '152';
+const APP_V = '153';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4894,17 +4894,17 @@ async function api(body, timeoutMs, ctrl){
     return await r.json();
   } finally { clearTimeout(tm); }
 }
-let stateJson = '';
-function setState(s){ if (!s) return; const js = JSON.stringify(s); if (js === stateJson) return; stateJson = js; state = s; LS.set('state', s); if (s.rates) LS.set('rates', s.rates); renderAll(); try { checkLimits(); } catch(e){} try { advNotesMerge(s.advNotes); } catch(e){} }
+let stateJson = '', stateSig = '';      // stateSig — отпечаток сводки с сервера: не изменилась — сервер не присылает её заново
+function setState(s){ stateSig = ''; if (!s) return; const js = JSON.stringify(s); if (js === stateJson) return; stateJson = js; state = s; LS.set('state', s); if (s.rates) LS.set('rates', s.rates); renderAll(); try { checkLimits(); } catch(e){} try { advNotesMerge(s.advNotes); } catch(e){} }
 let refreshing = false;
 let refreshAgain = false;
 async function refresh(fresh){
   if (!cfg) return;
-  if (refreshing) { refreshAgain = true; return; }       // уже обновляемся — обновимся ещё раз сразу после (свежая запись не потеряется)
+  if (refreshing) { refreshAgain = fresh || refreshAgain === 'fresh' ? 'fresh' : true; return; }       // уже обновляемся — обновимся ещё раз сразу после (свежая запись не потеряется)
   refreshing = true;
-  try { const j = await api(fresh ? { action: 'state', fresh: true } : { action: 'state' }, 20000); if (j.ok !== false) setState(j.state); } catch(e){}
+  try { const q = { action: 'state', v: +APP_V, sig: stateSig }; if (fresh) q.fresh = true; const j = await api(q, 20000); if (j.ok !== false && !j.same) { setState(j.state); stateSig = j.sig || ''; } } catch(e){}
   refreshing = false;
-  if (refreshAgain) { refreshAgain = false; refresh(); }
+  if (refreshAgain) { const f = refreshAgain === 'fresh'; refreshAgain = false; refresh(f); }
 }
 
 /* --- очередь отправки: по одной записи, с таймаутом и автоповтором; сама ничего не удаляет --- */
@@ -4988,7 +4988,7 @@ setInterval(() => { flush(); if (drops.length) sendDrops(); }, 4000);
 // Экран перерисовывается, только если данные правда поменялись. Не трогаем, пока человек вводит текст, открыто окно или идёт запись.
 const busyUI = () => document.hidden || !navigator.onLine || document.body.classList.contains('modal-on')
   || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) || (typeof rec !== 'undefined' && !!rec);
-setInterval(() => { if (!busyUI()) refresh(true); }, 10000);
+setInterval(() => { if (!busyUI()) refresh(); }, 10000);
 
 async function answer(pid, keep){
   answered.add(pid); renderFeed();
