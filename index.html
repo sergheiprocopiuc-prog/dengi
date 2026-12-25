@@ -2643,7 +2643,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '154';
+const APP_V = '155';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -3828,7 +3828,11 @@ function renderFeed(){
   const byId = {}; ((state && state.recent) || []).forEach(r => byId[r.id] = r);
   const fresh = feed.filter(f => undoing.has(f.id) || life(feedKey(f.id && byId[f.id] ? byId[f.id] : f), f.ts || 0, f.bad ? 2 : !!f.reply)).slice(0, 3).map(f => f.id && byId[f.id] ? byId[f.id] : f);
   let h = '';
-  qs.forEach(q => h += `<div class="fi warn"><span class="ico" style="color:var(--warn)">${ic('triangle-alert')}</span><div class="t"><div class="tt">Похоже, это уже записано</div>
+  // сервер не уверен, что это было: вопрос с готовыми вариантами
+  qs.filter(q => q.ask).forEach(q => h += `<div class="fi warn"><span class="ico" style="color:var(--warn)">${ic('triangle-alert')}</span><div class="t"><div class="tt">${esc(q.ask.q)}</div>
+    <div class="m">${esc(stripEm(q.line))}</div>
+    <div class="btns" style="flex-wrap:wrap">${q.ask.opts.map((t, i) => `<button class="btn ${i ? '' : 'primary'}" data-pid="${q.pid}" data-k="1" data-o="${i}">${esc(t)}</button>`).join('')}<button class="btn" data-pid="${q.pid}" data-k="0" data-o="x">Не записывать</button></div></div></div>`);
+  qs.filter(q => !q.ask).forEach(q => h += `<div class="fi warn"><span class="ico" style="color:var(--warn)">${ic('triangle-alert')}</span><div class="t"><div class="tt">Похоже, это уже записано</div>
     <div class="m">Новое: ${esc(stripEm(q.line))}</div><div class="m" style="white-space:pre-line">Уже есть: ${esc(stripEm(q.dupLine))}</div>
     <div class="btns"><button class="btn primary" data-pid="${q.pid}" data-k="1">${ic('plus')}Другая трата</button><button class="btn" data-pid="${q.pid}" data-k="0">То же самое</button></div></div></div>`);
   queue.forEach(q => h += queueHtml(q));
@@ -3862,7 +3866,7 @@ function renderFeed(){
   box.querySelectorAll('.undo').forEach(b => b.onclick = () => askUndo(Number(b.dataset.id), b.dataset.line));
   box.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEdit(Number(b.dataset.edit), b.dataset.line, b.dataset.who));
   bindReveal(box);
-  box.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => answer(b.dataset.pid, b.dataset.k === '1'));
+  box.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => answer(b.dataset.pid, b.dataset.k === '1', b.dataset.o));
   box.querySelectorAll('[data-retry]').forEach(b => b.onclick = () => { const q = queue.find(x => x.cid === b.dataset.retry); if (q) { q.next = 0; q.status = 'retry'; } flush(true); });
   box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => removeQueued(b.dataset.del));
   renderNet();
@@ -4993,12 +4997,12 @@ const busyUI = () => document.hidden || !navigator.onLine || document.body.class
   || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) || (typeof rec !== 'undefined' && !!rec);
 setInterval(() => { if (!busyUI()) refresh(); }, 10000);
 
-async function answer(pid, keep){
+async function answer(pid, keep, opt){
   answered.add(pid); renderFeed();
   try {
-    const j = await api({ action: 'confirm', pid, keep }, 60000);
+    const j = await api({ action: 'confirm', pid, keep, opt: Number(opt) || 0 }, 60000);
     if (j.ok === false && j.error) { toast(j.error); refresh(); return; }
-    if (!keep) { feed.unshift({ reply: 'Не записал — это дубль', time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }), ts: Date.now() }); LS.set('feed', feed); }
+    if (!keep) { feed.unshift({ reply: opt === 'x' ? 'Не записал' : 'Не записал — это дубль', time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }), ts: Date.now() }); LS.set('feed', feed); }
     if (j.state) setState(j.state);
   } catch(e) { answered.delete(pid); renderFeed(); toast('Нет связи, попробуйте ещё раз'); }
 }
