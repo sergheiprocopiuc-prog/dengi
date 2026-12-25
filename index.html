@@ -2106,7 +2106,10 @@ const LS = {
 const DEMO = /[?&]demo\b/.test(location.search);
 const CALLS_ON = false;   // звонки советнику пока выключены: кнопка скрыта, код ниже оставлен, чтобы вернуть одной строкой
 const FORCE_SEASON = (location.search.match(/[?&]season=(\w+)/) || [])[1] || '';
+// Сервер переехал с Google на Supabase: старый адрес, сохранённый в телефоне или в старом коде подключения, меняем на новый
+const SRV = 'https://wqrsjrwpgahrzevcfaqj.supabase.co/functions/v1/sota', srvFix = c => { if (c && /^https:\/\/script\.google(usercontent)?\.com\//.test(c.u || '')) { c.u0 = c.u; c.u = SRV; } return c; };
 let cfg = LS.get('cfg', null);
+if (cfg && cfg.u && cfg.u !== srvFix(Object.assign({}, cfg)).u) { srvFix(cfg); LS.set('cfg', cfg); }
 let hideBal = LS.get('hideBal', false);
 let feed = LS.get('feed', []);
 let state = LS.get('state', null);
@@ -2616,7 +2619,7 @@ $('saveCfg').onclick = () => {
   if (!o) return toast('Вставьте код из бота');
   const who = $('whoName').value.trim();
   if (!who) return toast('Укажите, кто вы');
-  cfg = { u: o.u, k: o.k, who };
+  cfg = srvFix({ u: o.u, k: o.k, who });
   LS.set('cfg', cfg);
   queue.forEach(q => { if (q.status === 'auth') { q.status = 'retry'; q.next = 0; } });
   showMain(); refresh(); flush(true);
@@ -2640,7 +2643,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '153';
+const APP_V = '154';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -4238,7 +4241,7 @@ async function loadAvatars(){
   try { const j = await api({ action: 'avatars' }, 15000); if (j && j.avatars) { avatars = j.avatars; LS.set('avatars', avatars); renderPair(); if (panel === 'set') renderPanel(); } } catch(e){}
 }
 function famKey(){
-  const src = (cfg && (cfg.k + '|' + cfg.u)) || 'demo';
+  const src = (cfg && (cfg.k + '|' + (cfg.u0 || cfg.u))) || 'demo';
   let h1 = 2166136261, h2 = 52711;
   for (let i = 0; i < src.length; i++) { const c = src.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = Math.imul(h2 + c, 2654435761) >>> 0; }
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = n => { let o = ''; for (let i = 0; i < 4; i++) { o += A[n % 32]; n = Math.floor(n / 32); } return o; };
