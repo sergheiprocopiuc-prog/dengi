@@ -2108,6 +2108,8 @@ const CALLS_ON = false;   // звонки советнику пока выклю
 const FORCE_SEASON = (location.search.match(/[?&]season=(\w+)/) || [])[1] || '';
 // Сервер переехал с Google на Supabase: старый адрес, сохранённый в телефоне или в старом коде подключения, меняем на новый
 const SRV = 'https://wqrsjrwpgahrzevcfaqj.supabase.co/functions/v1/sota', srvFix = c => { if (c && /^https:\/\/script\.google(usercontent)?\.com\//.test(c.u || '')) { c.u0 = c.u; c.u = SRV; } return c; };
+// Сегодня: по Кишинёву (так считает сервер) или по часам телефона — что позже. Не по Гринвичу: с полуночи до двух он ещё показывает вчера
+function todayK(){ const f = o => new Date().toLocaleDateString('sv-SE', o); let a = f(), b = a; try { b = f({ timeZone: 'Europe/Chisinau' }); } catch(e){} return a > b ? a : b; }
 let cfg = LS.get('cfg', null);
 if (cfg && cfg.u && cfg.u !== srvFix(Object.assign({}, cfg)).u) { srvFix(cfg); LS.set('cfg', cfg); }
 let hideBal = LS.get('hideBal', false);
@@ -2643,7 +2645,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '155';
+const APP_V = '156';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -3582,7 +3584,7 @@ async function loadPairHist(){
 }
 function pairPts(a, b){
   const pts = pairDates().map(d => { const h = fxHist[d] || (DEMO ? DEMO_FX : null); if (!h) return null; const ra = a === 'USD' ? 1 : h[a], rb = b === 'USD' ? 1 : h[b]; return ra && rb ? [d, rb / ra * (DEMO ? 1 + Math.sin(d.slice(8) * .7) * .01 : 1)] : null; }).filter(Boolean);
-  const R = getRates(); if (R[a] && R[b]) pts.push([new Date().toISOString().slice(0, 10), R[b] / R[a]]);
+  const R = getRates(); if (R[a] && R[b]) pts.push([todayK(), R[b] / R[a]]);
   return pts;
 }
 function pairHtml(pr, i){
@@ -4738,7 +4740,7 @@ function fmtNum2(v){ return String(Math.round(v * 100) / 100).replace('.', ',');
 function openFxNew(){
   const ws = ((state && state.wallets) || []).map(w => ({ name: w.name, cur: w.cur }));
   const first = c => (ws.find(w => w.cur === c) || {}).name || '';
-  ed = { id: 0, type: 'обмен', amount: '', cur: 'RUB', wallet: first('RUB'), cat: '', desc: '', cp: '', who: (cfg && cfg.who) || '', date: new Date().toISOString().slice(0, 10), time: '',
+  ed = { id: 0, type: 'обмен', amount: '', cur: 'RUB', wallet: first('RUB'), cat: '', desc: '', cp: '', who: (cfg && cfg.who) || '', date: todayK(), time: '',
     amount2: '', cur2: 'PRB', wallet2: first('PRB'), hasItems: false, items: [], people: [], wallets: ws, orig: {}, fee: '', feeCur: '', isNew: true };
   ED_KEYS.forEach(k => ed.orig[k] = '');
   renderEdit();
@@ -4758,7 +4760,7 @@ async function saveFxNew(e, fee){
 }
 function renderEdit(){
   const e = ed; if (!e) return;
-  const rec = e.hasItems, fx = isFxT(e.type), today = new Date().toISOString().slice(0, 10);
+  const rec = e.hasItems, fx = isFxT(e.type), today = todayK();
   const chip = (attr, val, on, label, dis) => `<button class="chip ${on ? 'on' : ''}" ${attr}="${esc(val)}" aria-pressed="${on}" ${dis ? 'disabled' : ''}>${esc(label)}</button>`;
   const walletsOf = c => e.wallets.filter(w => w.cur === c);
   let h = e.id ? `<label class="lbl" style="margin-top:0">Тип записи</label><div class="chips wrapc">${(fx ? ED_FX : ED_TYPES).map(([t, l]) => chip('data-et', t, e.type === t, l, rec)).join('')}</div>` : '';
@@ -5262,7 +5264,7 @@ function demoApi(b){
       if (b.kind !== 'photo' && window.__demoLines) { const its = window.__demoLines.map(l => ({ id: Math.floor(Math.random() * 900 + 100), line: l })); its.slice().reverse().forEach(it => st.recent.unshift({ id: it.id, line: it.line, who: cfg.who, rec: cfg.who, date: 'сейчас' })); return r({ ok: true, items: its, state: st }); }
       const l = b.kind === 'text' ? '🔴 −' + (b.text.match(/\d+/) || ['0'])[0] + ' р. ПМР · Базовые продукты · ' + b.text.replace(/\d+/g, '').trim() : b.kind === 'photo' ? '🔴 −612 р. ПМР · Базовые продукты · Шериф: мясо, овощи' : '🔴 −1 000 р. ПМР · Базовые продукты · магазин';
       const id = Math.floor(Math.random() * 900 + 100); st.recent.unshift({ id, line: l, who: cfg.who, rec: cfg.who, date: 'сейчас' });
-      st.log.unshift({ t: 'сейчас', k: new Date().toISOString().slice(0, 10), who: cfg.who, a: '✅ записал(а)', id: '#' + id, d: l, src: 'приложение · ' + b.kind });
+      st.log.unshift({ t: 'сейчас', k: todayK(), who: cfg.who, a: '✅ записал(а)', id: '#' + id, d: l, src: 'приложение · ' + b.kind });
       r({ ok: true, items: [{ id, line: l }], state: st });
     } else if (b.action === 'confirm') { st.pending = []; if (b.keep) st.recent.unshift({ id: 777, line: '🔴 −3 500 р. ПМР · Квартира и коммуналка · квартира', who: cfg.who, rec: cfg.who, date: 'сейчас' }); r({ ok: true, items: [], state: st }); }
     else if (b.action === 'drop') { st.inbox = st.inbox.filter(x => x.cid !== b.cid); r({ ok: true, state: st }); }
@@ -5273,7 +5275,7 @@ function demoApi(b){
       const d = le.d, sym2cur = { 'р. ПМР': 'PRB', '$': 'USD', '€': 'EUR', '₽': 'RUB', 'лей': 'MDL' };
       const m = d.match(/[−+]?\s?\$?(\d[\d\s]*(?:,\d+)?)\s*(р\. ПМР|₽|€|лей)?/) || [], cur = /\$/.test(d.split(' · ')[0]) ? 'USD' : sym2cur[m[2]] || 'PRB';
       const parts = d.split(' · '), fx = /^🔁/.test(d), inc = /^🟢/.test(d), debt = /Долг|Кредит/.test(parts[1] || '') && false;
-      const type = fx ? 'обмен' : inc ? 'доход' : 'расход', dm = d.match(/дата (\d\d)\.(\d\d)/), dt = dm ? new Date().getFullYear() + '-' + dm[2] + '-' + dm[1] : new Date().toISOString().slice(0, 10);
+      const type = fx ? 'обмен' : inc ? 'доход' : 'расход', dm = d.match(/дата (\d\d)\.(\d\d)/), dt = dm ? new Date().getFullYear() + '-' + dm[2] + '-' + dm[1] : todayK();
       return r({ ok: true, op: { id: b.id, type, amount: Number((m[1] || '0').replace(/\s/g, '').replace(',', '.')), cur, wallet: st.wallets.find(w => w.cur === cur).name, category: fx ? '' : parts[1], desc: fx ? '' : (parts[2] || '').replace(/^дата.*/, ''), counterparty: '', who: le.who, date: dt, time: '12:00', amount2: fx ? 1610 : 0, cur2: fx ? 'PRB' : '', wallet2: fx ? 'Наличные ПМР' : '', hasItems: /состав:/.test(d) },
         wallets: st.wallets.map(w => ({ name: w.name, cur: w.cur })), people: ['Андрей', 'Марина'], curs: [] });
     }
@@ -5285,7 +5287,7 @@ function demoApi(b){
         const line = nm ? '🤝 ' + (b.amount || '?') + ' ' + sym[b.currency || 'PRB'] + ' · ' + nm + (b.counterparty ? ' · ' + b.counterparty : '') : old.replace(/[\d\s]+(,\d+)?(?= (р\. ПМР|₽|€|лей))/, ' ' + (b.amount || '$&').toString().trim());
         le0.d = line + (b.date ? ' · дата ' + b.date.slice(8) + '.' + b.date.slice(5, 7) : '') + (le0.d.indexOf(' · состав') >= 0 ? le0.d.slice(le0.d.indexOf(' · состав')) : '');
         if (b.person) le0.who = b.person;
-        st.log.unshift({ t: 'сейчас', k: new Date().toISOString().slice(0, 10), who: cfg.who, a: '✏️ исправил(а)', id: '#' + b.id, d: 'было: ' + old + ' → стало: ' + line, src: 'приложение · правка' });
+        st.log.unshift({ t: 'сейчас', k: todayK(), who: cfg.who, a: '✏️ исправил(а)', id: '#' + b.id, d: 'было: ' + old + ' → стало: ' + line, src: 'приложение · правка' });
         return r({ ok: true, state: st });
       }
       const rcv = st.recent.find(x => x.id === b.id), le = st.log.find(x => /^✅/.test(x.a) && x.id === '#' + b.id);
@@ -5293,14 +5295,14 @@ function demoApi(b){
       const amt = b.amount !== undefined ? fmt(parseFloat(String(b.amount).replace(',', '.'))) + ' ' + p.amount.replace(/[\d,]/g, '').trim() : p.amount;
       const line = (b.type === 'доход' ? '🟢 +' : '🔴 −') + amt + ' · ' + b.category + ' · ' + (b.desc || p.desc);
       if (rcv) { rcv.line = line; rcv.fix = true; }
-      st.log.unshift({ t: 'сейчас', k: new Date().toISOString().slice(0, 10), who: cfg.who, a: '✏️ исправил(а)', id: '#' + b.id, d: 'было: ' + oldLine + ' → стало: ' + line, src: 'приложение · правка' });
+      st.log.unshift({ t: 'сейчас', k: todayK(), who: cfg.who, a: '✏️ исправил(а)', id: '#' + b.id, d: 'было: ' + oldLine + ' → стало: ' + line, src: 'приложение · правка' });
       r({ ok: true, item: { id: b.id, line }, state: st }); }
     else if (b.action === 'rule') {
       let moved = 0;
       st.stats.forEach(S => { let take = null; S.sections.forEach(sec => sec.cats.forEach(c => { const i = (c.items || []).findIndex(x => x[0] === b.match); if (i >= 0 && c.name !== b.category) { take = c.items.splice(i, 1)[0]; c.sum -= take[1]; sec.sum -= take[1]; moved++; } }));
         if (take) { const tsec = (st.cats.find(c => c.n === b.category) || {}).s || 'Прочее'; let sec = S.sections.find(x => x.name === tsec); if (!sec) S.sections.push(sec = { name: tsec, sum: 0, cats: [] }); let c = sec.cats.find(x => x.name === b.category); if (!c) sec.cats.push(c = { name: b.category, sum: 0, items: [] }); c.items.push(take); c.sum += take[1]; sec.sum += take[1];
           S.sections.forEach(sec => sec.cats = sec.cats.filter(c => c.sum > 0)); S.sections = S.sections.filter(sec => sec.sum > 0).sort((x, y) => y.sum - x.sum); } });
-      st.log.unshift({ t: 'сейчас', k: new Date().toISOString().slice(0, 10), who: cfg.who, a: '📌 правило', id: '', d: b.match + ' → ' + b.category + ' · перенесено записей: ' + moved, src: '' });
+      st.log.unshift({ t: 'сейчас', k: todayK(), who: cfg.who, a: '📌 правило', id: '', d: b.match + ' → ' + b.category + ' · перенесено записей: ' + moved, src: '' });
       r({ ok: true, reply: '📌', state: st }); }
     else if (b.action === 'debtHide') { st.debts = st.debts.filter(x => !(x.who === b.name && x.cur === b.cur)); r({ ok: true, state: st }); }
     else if (b.action === 'debtPay') { const d = st.debts.find(x => x.who === b.name && x.cur === b.cur); const v = Number(String(b.amount || Math.abs(d.net)).replace(',', '.')); if (v > Math.abs(d.net)) return r({ ok: false, error: 'Долг — только ' + Math.abs(d.net) + ' ' + d.sym }); d.net += d.net < 0 ? v : -v; d.hist.push({ t: d.net <= 0 ? 'возврат_отдали' : 'возврат_получили', a: v, d: 'сегодня', w: cfg.who }); if (Math.abs(d.net) < 0.01) st.debts = st.debts.filter(x => x !== d); r({ ok: true, items: [{ id: 98, line: '✅ возврат ' + v }], state: st }); }
@@ -5317,7 +5319,7 @@ function demoApi(b){
     else if (b.action === 'reconcile') r({ ok: true, sid: 'demo', mismatches: 1, since: '02.11', emptyDays: ['03.11'], res: b.facts.map((f, i) => ({ wallet: f.wallet, sym: 'р. ПМР', diff: i ? 0 : -340 })), state: st });
     else if (b.action === 'settle') r({ ok: true, items: [{ id: 99, line: '🔴 −340 р. ПМР · Неучтённые траты' }], state: st });
     else if (b.action === 'log') r({ ok: true, log: st.log.filter(e => (e.k || '').slice(0, 7) === b.month) });
-    else if (b.action === 'search') { const q = String(b.q || '').toLowerCase(), d = new Date().toISOString().slice(0, 10), hits = [{ id: 13, date: d, d, who: 'Марина', type: 'расход', cur: 'PRB', sym: 'р. ПМР', name: 'Хлеб', cat: 'Базовые продукты', amount: 12, main: 12, store: 'Шериф' }, { id: 12, date: d, d, who: 'Марина', type: 'расход', cur: 'PRB', sym: 'р. ПМР', name: 'хлеб и молоко', cat: 'Базовые продукты', amount: 350, main: 350 }].filter(h => h.name.toLowerCase().indexOf(q) >= 0); r({ ok: true, q, sym: 'р. ПМР', total: hits.reduce((a, h) => a + h.main, 0), totalInc: 0, count: hits.length, cExp: hits.length, cInc: 0, months: [[d.slice(0, 7), hits.reduce((a, h) => a + h.main, 0)], ['2026-10', 140]], hits, more: 0 }); }
+    else if (b.action === 'search') { const q = String(b.q || '').toLowerCase(), d = todayK(), hits = [{ id: 13, date: d, d, who: 'Марина', type: 'расход', cur: 'PRB', sym: 'р. ПМР', name: 'Хлеб', cat: 'Базовые продукты', amount: 12, main: 12, store: 'Шериф' }, { id: 12, date: d, d, who: 'Марина', type: 'расход', cur: 'PRB', sym: 'р. ПМР', name: 'хлеб и молоко', cat: 'Базовые продукты', amount: 350, main: 350 }].filter(h => h.name.toLowerCase().indexOf(q) >= 0); r({ ok: true, q, sym: 'р. ПМР', total: hits.reduce((a, h) => a + h.main, 0), totalInc: 0, count: hits.length, cExp: hits.length, cInc: 0, months: [[d.slice(0, 7), hits.reduce((a, h) => a + h.main, 0)], ['2026-10', 140]], hits, more: 0 }); }
     else if (b.action === 'usdrub') { const pts = []; let v = 92; for (let i = 365; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); if (d.getDay() === 0 || d.getDay() === 1) continue; v += Math.sin(i / 23) * .35 + (Math.random() - .52) * .6; pts.push([d.toISOString().slice(0, 10), Math.round(v * 100) / 100]); } r({ ok: true, src: 'ЦБ РФ (демо)', at: 'демо-данные', pts }); }
     else if (b.action === 'week') { const dd = n => { const d = new Date(Date.now() - n * 864e5); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); };
       r({ ok: true, sym: 'р. ПМР', from: dd(7), to: dd(0), n: 14, cash: 1480, total: 2300, prev: 2640, curs: [{ cur: 'PRB', sym: 'р. ПМР', v: 1620 }, { cur: 'MDL', sym: 'лей', v: 540 }, { cur: 'USD', sym: '$', v: 12 }],
@@ -5332,7 +5334,7 @@ function demoApi(b){
         ? 'Начни с простого правила: откладывай 10% в день, когда приходят деньги, а не то, что останется в конце месяца. При твоих доходах это около 1 500 р. ПМР.\n\nЗаведи копилку «Подушка» с целью и сроком, Sota сама посчитает, сколько добавлять. Первые деньги можно найти в кафе: там в ноябре 1 240 р. ПМР, на треть больше октября.'
         : /больше всего|трачу/.test(q) ? 'Больше всего уходит на продукты: 2 100 р. ПМР, это 34% всех трат. Дальше кафе, 1 240, и такси, 610.\n\nКафе и такси выросли сильнее всего, на 38% и 25% к октябрю. Если вернуть их к октябрьскому уровню, останется около 470 р. ПМР в месяц.'
         : 'Ноябрь получился хорошим: пришло 14 700 р. ПМР, ушло 6 240, плюс 8 460. И траты на 12% ниже октября.\n\nСлабое место одно — кафе: 1 240 р. ПМР, на 38% больше, чем месяцем раньше. Копилка «Отпуск» уже заполнена на 37%.\n\nХочешь, поставим лимит на кафе 1 000 р. ПМР? Sota предупредит, когда подойдёшь к нему.' }), 1500); }
-    else if (b.action === 'export') r({ ok: true, head: ['Дата', 'Тип', 'Сумма', 'Валюта', 'Категория', 'Описание', 'Кто', 'Кошелёк', 'Сумма 2', 'Валюта 2', 'Кошелёк 2', 'Позиции чека'], rows: [[new Date().toISOString().slice(0, 10) + ' 09:12', 'расход', 350, 'PRB', 'Базовые продукты', 'Шериф', 'Марина', 'Наличные ПМР', '', '', '', 'хлеб 20; молоко 32,5'], [new Date().toISOString().slice(0, 10) + ' 10:40', 'расход', 60, 'PRB', 'Такси', 'такси', 'Андрей', 'Наличные ПМР', '', '', '', '']] });
+    else if (b.action === 'export') r({ ok: true, head: ['Дата', 'Тип', 'Сумма', 'Валюта', 'Категория', 'Описание', 'Кто', 'Кошелёк', 'Сумма 2', 'Валюта 2', 'Кошелёк 2', 'Позиции чека'], rows: [[todayK() + ' 09:12', 'расход', 350, 'PRB', 'Базовые продукты', 'Шериф', 'Марина', 'Наличные ПМР', '', '', '', 'хлеб 20; молоко 32,5'], [todayK() + ' 10:40', 'расход', 60, 'PRB', 'Такси', 'такси', 'Андрей', 'Наличные ПМР', '', '', '', '']] });
     else r({ ok: true, state: st });
   }, b.action === 'add' ? 1400 : 150));
 }
@@ -5652,7 +5654,7 @@ async function exportCsv(btn){
     if (!j || !j.ok || !j.rows) throw new Error('export');
     const q = v => { const s = typeof v === 'number' ? String(v).replace('.', ',') : String(v == null ? '' : v); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const csv = '﻿' + [j.head].concat(j.rows).map(r => r.map(q).join(';')).join('\r\n');
-    const name = 'sota-' + new Date().toISOString().slice(0, 10) + '.csv';
+    const name = 'sota-' + todayK() + '.csv';
     const file = new File([csv], name, { type: 'text/csv' });
     const dl = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); };
     const canShare = !FINE && navigator.canShare && navigator.canShare({ files: [file] });
