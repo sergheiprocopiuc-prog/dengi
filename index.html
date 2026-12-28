@@ -1223,7 +1223,7 @@ html[data-theme=light] .tabbar{box-shadow:0 14px 36px -16px rgba(20,40,30,.35),i
 .tabbar button.on svg.lc{color:var(--acc)!important}
 .tabbar .tmic.on{background:transparent}
 .tabbar .tmic b{width:54px!important;height:54px!important;margin-top:-26px!important;border-radius:50%!important;color:#fff!important;
-  background:url(img/orb.webp) center/cover,#0A2A1C!important;
+  background:url(img/orb2.webp?v=158) center/cover,#0A2A1C!important;
   box-shadow:0 0 0 4px var(--bg),0 10px 24px -6px rgba(46,229,157,.65),inset 0 0 0 1px rgba(160,255,215,.35)!important}
 .tabbar .tmic b svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
 
@@ -1252,7 +1252,7 @@ html[data-theme=light] .hsum .nums>span:nth-of-type(3){background:linear-gradien
 .ring{border-color:rgba(var(--acc-rgb),.7)!important}
 .mic{background:#06221A!important;overflow:hidden;isolation:isolate;
   box-shadow:0 0 0 1px rgba(150,255,210,.22),0 30px 70px -20px rgba(46,229,157,.55),0 0 90px -10px rgba(46,229,157,.35)!important}
-.mic::before,.mic::after{content:"";position:absolute;inset:0;border-radius:50%;background:url(img/orb.webp) center/cover;z-index:-1;pointer-events:none}
+.mic::before,.mic::after{content:"";position:absolute;inset:0;border-radius:50%;background:url(img/orb2.webp?v=158) center/cover;z-index:-1;pointer-events:none}
 .mic::before{animation:orb-breath 7s ease-in-out infinite}
 .mic::after{opacity:.35;mix-blend-mode:screen;animation:orb-spin 38s linear infinite}
 .mic.rec::after{opacity:.6;animation-duration:7s}
@@ -1981,6 +1981,40 @@ html[data-theme=light] .atile>span em.up{color:#B45309}
   .atile small{font-size:12px;gap:2px;white-space:nowrap}.atile small svg.lc{width:14px;height:14px;margin-right:0}
 }
 /* ===== /v146 ===== */
+
+/* ===== v158: сцена отрендерена трассировкой лучей — каменные соты и стеклянный шар с жидкостью ===== */
+.vbg .hvid{filter:none!important;object-position:50% 50%}
+.vbg::after{background:linear-gradient(180deg,rgba(3,8,6,.72) 0%,rgba(3,8,6,.44) 22%,rgba(3,8,6,.10) 42%,rgba(3,8,6,.10) 62%,rgba(3,8,6,.50) 84%,rgba(3,8,6,.78) 100%)!important}
+body:not(.ny):not(.val) .mic{background:#03140E!important;
+  box-shadow:0 0 0 1px rgba(170,255,218,.16),0 34px 46px -14px rgba(0,0,0,.85),0 60px 90px -30px rgba(24,220,140,.55),0 0 70px -6px rgba(46,229,157,.30)!important}
+body:not(.ny):not(.val) .mic.rec{box-shadow:0 0 0 6px rgba(46,229,157,.18),0 0 0 1px rgba(190,255,226,.5),0 34px 46px -14px rgba(0,0,0,.8),0 0 calc(70px + var(--lvl,0) * 90px) rgba(46,229,157,.75)!important}
+body:not(.ny):not(.val) .mic>svg:not(.ok-ic){display:none}                      /* микрофон теперь объёмный, внутри шара */
+.mic::before{animation:none}.mic::after{display:none!important}
+.mic .orbv{left:-.6%;top:-.6%;width:101.2%;height:101.2%;animation:none;transition:filter .3s var(--ease),transform .3s var(--ease)}
+.mic.rec .orbv{animation:none;filter:brightness(calc(1.12 + var(--lvl,0) * .55)) saturate(1.1);transform:scale(calc(1 + var(--lvl,0) * .03))}
+.mic.done .orbv{filter:brightness(.38) blur(5px)}
+.mic.done .ok-ic{z-index:3}
+.micwrap::before,.micwrap::after{inset:-11px}
+/* надпись под шаром — на тёмном стекле, чтобы читалась поверх сот */
+.stage .hint{position:relative;z-index:4;min-height:0;line-height:1.3;flex:none;max-height:none;color:#E9FFF5!important;padding:8px 16px;border-radius:999px;background:rgba(4,16,12,.58);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 1px rgba(150,255,210,.10),0 10px 24px -12px rgba(0,0,0,.8)}
+.stage .hint2{position:relative;z-index:4;color:rgba(233,255,245,.82)!important;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+/* стекло карточек: светлая фаска сверху, тень снизу, лёгкий блик */
+html:not([data-theme=light]) .home .hsum .tdy,html:not([data-theme=light]) .composer,html:not([data-theme=light]) .tabbar{
+  -webkit-backdrop-filter:blur(20px) saturate(1.5)!important;backdrop-filter:blur(20px) saturate(1.5)!important;border:0!important;
+  box-shadow:inset 0 1px 0 rgba(210,255,235,.20),inset 0 0 0 1px rgba(150,255,210,.07),inset 0 -14px 24px -16px rgba(0,0,0,.65),0 18px 34px -18px rgba(0,0,0,.95)!important}
+html:not([data-theme=light]) .composer,html:not([data-theme=light]) .tabbar{background:linear-gradient(168deg,rgba(40,66,56,.62),rgba(9,18,15,.74) 46%,rgba(6,12,10,.80))!important}
+html:not([data-theme=light]) .home .hsum .tdy{background:radial-gradient(120% 160% at 12% -30%,rgba(110,255,195,.30),transparent 46%),linear-gradient(168deg,rgba(24,128,88,.80),rgba(8,58,40,.84) 60%,rgba(5,38,27,.88))!important}
+.composer .send{background:radial-gradient(circle at 34% 22%,#B9FFE0 0%,#46EDAA 26%,#1FC585 62%,#0C8A59 100%)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -5px 9px rgba(0,60,36,.45),0 8px 18px -6px rgba(30,220,145,.65)!important;color:#032A1B!important}
+@media (max-width:999px){html:not([data-theme=light]) .home .piggy{border:0!important;background:linear-gradient(168deg,rgba(40,66,56,.62),rgba(9,18,15,.74) 46%,rgba(6,12,10,.80))!important;-webkit-backdrop-filter:blur(20px) saturate(1.5)!important;backdrop-filter:blur(20px) saturate(1.5)!important;
+  box-shadow:inset 0 1px 0 rgba(210,255,235,.20),inset 0 0 0 1px rgba(150,255,210,.07),inset 0 -14px 24px -16px rgba(0,0,0,.65),0 18px 34px -18px rgba(0,0,0,.95)!important}}
+@media (min-width:1000px){.hsum .tdy.v2,.hsum .tdy.set{margin-top:36px!important}}
+html[data-theme=light] body:not(.ny):not(.val) .mic:not(.rec){box-shadow:0 0 0 1px rgba(14,163,113,.25),0 26px 44px -20px rgba(10,70,48,.55)!important}
+html[data-theme=light] .stage .hint2{color:#3C5A4C!important;text-shadow:none}
+html[data-theme=light] .stage .hint{color:#0B3A28!important;background:rgba(255,255,255,.8);box-shadow:0 8px 20px -12px rgba(20,60,40,.4)}
+html:not([data-theme=light]) .composer .cattach{background:linear-gradient(165deg,rgba(255,255,255,.13),rgba(255,255,255,.03))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 6px 12px -8px rgba(0,0,0,.9)}
+body:not(.ny):not(.val) .tabbar .tmic b svg{display:none}
+body:not(.ny):not(.val) .tabbar .tmic b{box-shadow:0 0 0 4px rgba(6,14,11,.9),0 0 0 5px rgba(150,255,210,.16),0 10px 22px -6px rgba(30,220,145,.6)!important}
 </style>
 </head>
 <body>
@@ -2015,7 +2049,7 @@ html[data-theme=light] .atile>span em.up{color:#B45309}
 
   <!-- главный экран: запись -->
   <div class="hive" id="hive" aria-hidden="true"><div class="hl far"></div><div class="hl near"></div></div>
-  <div class="vbg" aria-hidden="true"><video class="hvid" src="img/hive.mp4?v=98" poster="img/hive.jpg" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video></div>
+  <div class="vbg" aria-hidden="true"><video class="hvid" src="img/hive2.mp4?v=158" poster="img/hive2.jpg?v=158" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video></div>
   <div class="home" id="home">
     <button class="hsum" id="hsum" type="button" aria-label="Открыть кошелёк"></button>
     <div class="htiles" id="htiles"></div>
@@ -2024,7 +2058,7 @@ html[data-theme=light] .atile>span em.up{color:#B45309}
       <div class="micwrap" id="micwrap"><canvas class="sparks" id="sparks" aria-hidden="true"></canvas>
                 <div class="ring"></div><div class="ring r2"></div>
         <button class="piggy" id="piggyBtn" type="button" aria-label="Копилка"></button>
-        <button class="mic" id="mic" aria-label="Удерживайте, чтобы записать голос"><video class="orbv" src="img/orb.mp4?v=104" poster="img/orb.webp" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+        <button class="mic" id="mic" aria-label="Удерживайте, чтобы записать голос"><video class="orbv" src="img/orb2.mp4?v=158" poster="img/orb2.webp?v=158" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/> <path d="M19 10v2a7 7 0 0 1-14 0v-2"/> <line x1="12" x2="12" y1="19" y2="22"/></svg>
           <svg class="ok-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         </button>
@@ -2645,7 +2679,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '156';
+const APP_V = '158';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
@@ -5020,12 +5054,52 @@ let rec = null, tapMode = false, downAt = 0, timerInt = null;
 const mic = $('mic'), stage = $('stage'), hint = $('hint');
 const HINT = 'Зажмите и расскажите, что записать';
 const micwrap = $('micwrap');
-let micStream = null;
-async function getMic(){
-  if (micStream && micStream.getAudioTracks().some(t => t.readyState === 'live')) return micStream;
+let micStream = null, micBad = false;
+// Канал микрофона переиспользуем, чтобы запись начиналась сразу. Но на iPhone после звонка или другого приложения он бывает «живым» и при этом немым — тогда берём новый
+async function getMic(fresh){
+  const tr = micStream && micStream.getAudioTracks()[0];
+  if (!fresh && !micBad && tr && tr.readyState === 'live' && !tr.muted) return micStream;
+  releaseMic(); micBad = false;
   micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
   return micStream;
 }
+// Собираем цепочку «микрофон → буфер» для записи rc; повторный вызов заменяет замолчавший микрофон новым, уже записанное остаётся
+async function micRig(rc, fresh){
+  try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch(e){}
+  const stream = await getMic(fresh), tr = stream.getAudioTracks()[0];
+  if (rc.over) return;
+  micUnrig(rc);
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => {}), new Promise(z => setTimeout(z, 700))]);
+  if (rc.over) { try { ctx.close(); } catch(e){} return; }
+  const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1);
+  if (rc.rate && rc.rate !== ctx.sampleRate) { rc.chunks.length = 0; rc.peak = 0; }      // другой темп звука с прежним не склеить
+  Object.assign(rc, { ctx, src, proc, rate: ctx.sampleRate, muted: false, heard: 0 });
+  proc.onaudioprocess = e => {
+    const d = e.inputBuffer.getChannelData(0); rc.chunks.push(new Float32Array(d));
+    let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] * d[i];
+    const lv = Math.sqrt(s / (d.length / 4));
+    rc.peak = Math.max(rc.peak, lv); rc.heard = Math.max(rc.heard, lv); rc.lvl = Math.min(1, lv * 9);
+    if (lv > 1e-5) rc.last = Date.now();
+  };
+  src.connect(proc); proc.connect(ctx.destination);
+  if (tr) tr.onmute = () => { if (rc.proc === proc) rc.muted = true; };
+  rc.last = Date.now();
+}
+function micUnrig(rc){ try { rc.proc.onaudioprocess = null; rc.proc.disconnect(); rc.src.disconnect(); } catch(e){} try { rc.ctx.close(); } catch(e){} }
+// Живой микрофон не отдаёт ровных нулей. Нули дольше 0,7 с — канал немой: берём новый прямо во время записи (до трёх раз)
+function micWatch(rc, onFix){
+  rc.wd = setInterval(async () => {
+    if (rc.over) return clearInterval(rc.wd);
+    if (rc.fixing || Date.now() - rc.last < (rc.heard > 1e-4 ? 2500 : 700) || (rc.fixes || 0) >= 3) return;
+    rc.fixing = true; rc.fixes = (rc.fixes || 0) + 1;
+    try { if (onFix) onFix(); await micRig(rc, true); } catch(e){}
+    rc.last = Date.now(); rc.fixing = false;
+  }, 200);
+}
+function micDone(rc){ rc.over = true; clearInterval(rc.wd); micUnrig(rc); if (rc.muted || rc.peak < 1e-4) { micBad = true; releaseMic(); } try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch(e){} }
+const MIC_QUIET = 0.003;            // тише — точно не речь
+const micSilent = rc => rc.peak < 1e-4 ? 'Телефон не отдал звук с микрофона. Я его переподключил — скажите ещё раз' : 'Очень тихо, слов не слышно — скажите чуть громче';
 function releaseMic(){ if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (rec) stopRec(true); releaseMic(); } });
 window.addEventListener('pagehide', () => { if (rec) stopRec(true); releaseMic(); });
@@ -5033,23 +5107,11 @@ window.addEventListener('pagehide', () => { if (rec) stopRec(true); releaseMic()
 async function startRec(){
   if (rec) return;
   try {
-    const stream = await getMic();
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') await ctx.resume();
-    const src = ctx.createMediaStreamSource(stream);
-    const proc = ctx.createScriptProcessor(4096, 1, 1);
-    const chunks = [];
-    const rc = { ctx, src, proc, chunks, rate: ctx.sampleRate, t0: Date.now(), peak: 0 };
-    proc.onaudioprocess = e => {
-      const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d));
-      let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] * d[i];
-      const lv = Math.sqrt(s / (d.length / 4));
-      rc.peak = Math.max(rc.peak, lv);              // громкость — чтобы не отправлять тишину
-      rc.lvl = Math.min(1, lv * 9);
-    };
-    src.connect(proc); proc.connect(ctx.destination);
+    const rc = { chunks: [], t0: Date.now(), peak: 0 };
+    await micRig(rc); rc.t0 = Date.now();
     rec = rc;
-    try { const tr = stream.getAudioTracks()[0]; if (tr) tr.onmute = () => { if (rec === rc) rc.muted = true; }; liveStart(rc); } catch(e){}
+    try { liveStart(rc); } catch(e){}
+    micWatch(rc, () => { if (srec) { liveBad++; LS.set('liveBad', liveBad); liveStop(); } });      // живой текст отобрал микрофон — запись важнее
     mic.classList.add('rec'); stage.classList.add('rec-on'); document.body.classList.add('recing');
     if (navigator.vibrate) navigator.vibrate(15);
     const lvTick = () => { if (rec !== rc) { micwrap.style.setProperty('--lvl', 0); return; } micwrap.style.setProperty('--lvl', (rc.lvl || 0).toFixed(3)); requestAnimationFrame(lvTick); };
@@ -5068,16 +5130,15 @@ function stopRec(send){
   let lt = ''; try { lt = liveText.trim(); liveStop(); } catch(e){}
   clearInterval(timerInt); hint.textContent = HINT;
   mic.classList.remove('rec'); stage.classList.remove('rec-on', 'willx'); document.body.classList.remove('recing'); willX = false;
-  try { r.proc.disconnect(); r.src.disconnect(); } catch(e){}
-  try { r.ctx.close(); } catch(e){}
+  micDone(r);
   const dur = (Date.now() - r.t0) / 1000;
   if (!send) return toast('Запись отменена');
   if (dur < 0.8) return toast('Слишком коротко — зажмите и говорите');
-  if ((r.peak < 0.006 || r.muted) && lt.length >= 3) {      // микрофон отдали распознаванию — записываем по распознанному тексту, ничего не теряем
+  if ((r.peak < MIC_QUIET || (r.muted && r.peak < 0.01)) && lt.length >= 3) {      // микрофон отдали распознаванию — записываем по распознанному тексту, ничего не теряем
     mic.classList.add('done'); setTimeout(() => mic.classList.remove('done'), 900);
     return enqueue({ kind: 'text', text: lt, label: lt });
   }
-  if (r.peak < 0.006) return toast('Тишина — ничего не отправил');
+  if (r.peak < MIC_QUIET) return toast(micSilent(r));
   mic.classList.add('done'); setTimeout(() => mic.classList.remove('done'), 900);
   enqueue({ kind: 'voice', mime: 'audio/wav', data: encodeWav(r.chunks, r.rate, 16000), dur: Math.round(dur), label: 'Голосовое' });
 }
@@ -5357,7 +5418,7 @@ function demoApi(b){
 (function(){
   const cv = $('sparks'), mic = $('mic'); if (!cv || !mic || !cv.getContext) return;
   const ctx = cv.getContext('2d'), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const COLS = [[239,255,247], [46,229,157], [120,245,190], [14,122,78], [9,92,58]], W8 = [22, 34, 16, 16, 12];
+  const COLS = [[255,244,214], [255,190,92], [120,245,190], [46,229,157], [14,122,78]], W8 = [16, 34, 24, 18, 8];
   const sprite = c => { const s = document.createElement('canvas'); s.width = s.height = 32; const g = s.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
     r.addColorStop(0, `rgba(${c},1)`); r.addColorStop(.25, `rgba(${c},.85)`); r.addColorStop(.6, `rgba(${c},.18)`); r.addColorStop(1, `rgba(${c},0)`); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return s; };
   const SPR = COLS.map(sprite);
@@ -5368,7 +5429,7 @@ function demoApi(b){
     cv.style.width = SW + 'px'; cv.style.height = S + 'px'; cv.width = Math.round(SW * dpr); cv.height = Math.round(S * dpr); };
   const spawn = boost => { const a = Math.random() * Math.PI * 2, r0 = R * (.86 + Math.random() * .16), sp = (5 + Math.random() * 11) * boost;
     P.push({ x: Math.cos(a) * r0, y: Math.sin(a) * r0, vx: Math.cos(a) * sp + Math.sin(a) * 3, vy: Math.sin(a) * sp - Math.cos(a) * 3 - 3,
-      t: 0, life: 4.5 + Math.random() * 4.5, z: .5 + Math.random() * 1.9, c: pickC(), tw: Math.random() * 6.28, tws: 1.5 + Math.random() * 3 }); };
+      t: 0, life: 4.5 + Math.random() * 4.5, z: .28 + Math.pow(Math.random(), 3) * .95, c: pickC(), tw: Math.random() * 6.28, tws: 1.5 + Math.random() * 3 }); };
   const on = () => !document.hidden && !document.body.classList.contains('in-sec') && !$('main').classList.contains('hidden');
   const tick = now => {
     raf = 0; if (!on()) { last = 0; return; }
@@ -5381,7 +5442,7 @@ function demoApi(b){
     ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
     const maxR = S / 2;
     for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.t += dt;
-      p.vx *= (1 - .12 * dt); p.vy = p.vy * (1 - .12 * dt) - 1.2 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= (1 - .12 * dt); p.vy = p.vy * (1 - .12 * dt) - 5 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
       const k = p.t / p.life, d = Math.hypot(p.x, p.y);
       const hx = SW / 2 - Math.abs(p.x); if (k >= 1 || d > maxR || hx < 0) { P.splice(i, 1); continue; }
       let a = Math.min(1, p.t / .6) * (1 - k) * (1 - Math.max(0, (d - maxR * .78) / (maxR * .22))) * (.65 + .35 * Math.sin(p.tw + p.t * p.tws)) * Math.min(1, hx / 24);
@@ -5427,11 +5488,11 @@ function perfInfo(){
 
 /* --- живой текст во время записи: распознавание в браузере, только для показа --- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let liveOn = LS.get('liveTx', true), srec = null, liveText = '';
+let liveBad = LS.get('liveBad', 0), liveOn = LS.get('liveTx', true), srec = null, liveText = '';
 const hint2 = $('hint2');
 function liveStart(rc){
   liveText = '';
-  if (!SR || !liveOn || !hint2) return;
+  if (!SR || !liveOn || !hint2 || liveBad >= 2) return;      // на этом телефоне живой текст глушит запись — не включаем
   hint2.textContent = ''; hint2.classList.add('live');
   try {
     const r = new SR(); r.lang = 'ru-RU'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
@@ -5711,7 +5772,7 @@ function bindSettings2(sh){
   if (g('#stData')) g('#stData').onclick = showDataInfo;
   if (g('#stLic')) g('#stLic').onclick = showLicenses;
   if (g('#stOnb')) g('#stOnb').onclick = () => { openPanel(''); setTimeout(showOnb, 200); };
-  if (g('#stLive')) g('#stLive').onclick = () => { liveOn = !liveOn; LS.set('liveTx', liveOn); renderPanel(); };
+  if (g('#stLive')) g('#stLive').onclick = () => { liveOn = !liveOn; LS.set('liveTx', liveOn); liveBad = 0; LS.set('liveBad', 0); renderPanel(); };
 }
 
 /* --- ярлыки на иконке: ?go=voice | photo | week --- */
@@ -6324,32 +6385,28 @@ function advRecUI(on){
 }
 async function advRecStart(){
   if (advRec || advBusy) return;
-  let stream;
-  try { stream = await getMic(); } catch(e){ toast('Нет доступа к микрофону — разрешите его в настройках'); return; }
+  try { await getMic(); } catch(e){ toast('Нет доступа к микрофону — разрешите его в настройках'); return; }
   if (!advHold) { toast('Микрофон готов — зажмите кнопку и говорите'); return; }      // отпустили, пока спрашивали разрешение
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') await ctx.resume();
-    const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1), chunks = [];
-    const r = { ctx, src, proc, chunks, rate: ctx.sampleRate, t0: Date.now(), peak: 0, lvl: 0 };
-    proc.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d));
-      let q = 0; for (let i = 0; i < d.length; i += 4) q += d[i] * d[i]; const lv = Math.sqrt(q / (d.length / 4)); r.peak = Math.max(r.peak, lv); r.lvl = Math.min(1, lv * 9); };
-    src.connect(proc); proc.connect(ctx.destination);
+    const r = { chunks: [], t0: Date.now(), peak: 0, lvl: 0 };
+    await micRig(r); r.t0 = Date.now();
+    if (!advHold) { micDone(r); return; }
     advRec = r; advRecUI(true); if (navigator.vibrate) navigator.vibrate(15);
     const row = document.querySelector('.chat.adv .chrow');
     const lv = () => { if (advRec !== r) { if (row) row.style.setProperty('--lvl', 0); return; } if (row) row.style.setProperty('--lvl', r.lvl.toFixed(3)); requestAnimationFrame(lv); };
     requestAnimationFrame(lv);
+    micWatch(r);
     r.tick = setInterval(() => { const sec = (Date.now() - r.t0) / 1000, t = $('chRecT'); if (t) t.textContent = recDur(Math.floor(sec)); if (sec >= 60) advRecStop(true); }, 200);
   } catch(e){ advRec = null; advRecUI(false); toast('Не получилось включить запись'); }
 }
 function advRecStop(send){
   const r = advRec; if (!r) return; advRec = null;
-  clearInterval(r.tick); try { r.proc.disconnect(); r.src.disconnect(); } catch(e){} try { r.ctx.close(); } catch(e){}
+  clearInterval(r.tick); micDone(r);
   advRecUI(false);
   const dur = (Date.now() - r.t0) / 1000;
   if (!send) return toast('Голосовое отменено');
   if (dur < 0.8) return toast('Слишком коротко — держите кнопку и говорите');
-  if (r.peak < 0.006) return toast('Тишина — ничего не отправил');
+  if (r.peak < MIC_QUIET) return toast(micSilent(r));
   advSendVoice(encodeWav(r.chunks, r.rate, 16000), Math.round(dur));
 }
 function bindAdvVoice(btn){
