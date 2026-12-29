@@ -1223,7 +1223,7 @@ html[data-theme=light] .tabbar{box-shadow:0 14px 36px -16px rgba(20,40,30,.35),i
 .tabbar button.on svg.lc{color:var(--acc)!important}
 .tabbar .tmic.on{background:transparent}
 .tabbar .tmic b{width:54px!important;height:54px!important;margin-top:-26px!important;border-radius:50%!important;color:#fff!important;
-  background:url(img/orb3.webp?v=159) center/cover,#0A2A1C!important;
+  background:url(img/orb4.webp?v=160) center/cover,#0A2A1C!important;
   box-shadow:0 0 0 4px var(--bg),0 10px 24px -6px rgba(46,229,157,.65),inset 0 0 0 1px rgba(160,255,215,.35)!important}
 .tabbar .tmic b svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
 
@@ -1252,7 +1252,7 @@ html[data-theme=light] .hsum .nums>span:nth-of-type(3){background:linear-gradien
 .ring{border-color:rgba(var(--acc-rgb),.7)!important}
 .mic{background:#06221A!important;overflow:hidden;isolation:isolate;
   box-shadow:0 0 0 1px rgba(150,255,210,.22),0 30px 70px -20px rgba(46,229,157,.55),0 0 90px -10px rgba(46,229,157,.35)!important}
-.mic::before,.mic::after{content:"";position:absolute;inset:0;border-radius:50%;background:url(img/orb3.webp?v=159) center/cover;z-index:-1;pointer-events:none}
+.mic::before,.mic::after{content:"";position:absolute;inset:0;border-radius:50%;background:url(img/orb4.webp?v=160) center/cover;z-index:-1;pointer-events:none}
 .mic::before{animation:orb-breath 7s ease-in-out infinite}
 .mic::after{opacity:.35;mix-blend-mode:screen;animation:orb-spin 38s linear infinite}
 .mic.rec::after{opacity:.6;animation-duration:7s}
@@ -2032,7 +2032,7 @@ body:not(.ny):not(.val) .mic>svg:not(.ok-ic)>path:first-child,.tabbar .tmic b sv
       <div class="micwrap" id="micwrap"><canvas class="sparks" id="sparks" aria-hidden="true"></canvas>
                 <div class="ring"></div><div class="ring r2"></div>
         <button class="piggy" id="piggyBtn" type="button" aria-label="Копилка"></button>
-        <button class="mic" id="mic" aria-label="Удерживайте, чтобы записать голос"><video class="orbv" src="img/orb3.mp4?v=159" poster="img/orb3.webp?v=159" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+        <button class="mic" id="mic" aria-label="Удерживайте, чтобы записать голос"><video class="orbv" src="img/orb4.mp4?v=160" poster="img/orb4.webp?v=160" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
           <svg class="ok-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         </button>
@@ -2653,7 +2653,7 @@ function showMain(){
   renderQuote(false);
   renderAll();
 }
-const APP_V = '159';
+const APP_V = '160';
 $('setupBack').onclick = () => { $('setupBack').classList.add('hidden'); if (cfg) { showMain(); openPanel('set'); } };
 $('whoBtn').onclick = () => openPanel(panel === 'set' ? '' : 'set');
 $('fab').onclick = () => openPanel('');
